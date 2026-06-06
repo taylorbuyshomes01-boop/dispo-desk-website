@@ -1,0 +1,119 @@
+/* Dispo Desk — main.js */
+
+document.addEventListener('DOMContentLoaded', function () {
+
+  /* === MOBILE NAV === */
+  const hamburger = document.getElementById('hamburger');
+  const mobileNav = document.getElementById('nav-mobile');
+
+  if (hamburger && mobileNav) {
+    hamburger.addEventListener('click', function () {
+      const isOpen = mobileNav.classList.toggle('open');
+      hamburger.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    /* Close mobile nav when a link is clicked */
+    mobileNav.querySelectorAll('a').forEach(function (link) {
+      link.addEventListener('click', function () {
+        mobileNav.classList.remove('open');
+        hamburger.setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
+
+  /* === NAV SCROLL STYLE === */
+  const nav = document.getElementById('nav');
+
+  if (nav) {
+    function updateNavScroll() {
+      if (window.scrollY > 20) {
+        nav.classList.add('scrolled');
+      } else {
+        nav.classList.remove('scrolled');
+      }
+    }
+
+    window.addEventListener('scroll', updateNavScroll, { passive: true });
+    updateNavScroll();
+  }
+
+  /* === ACTIVE NAV LINK === */
+  const currentPath = window.location.pathname.split('/').pop() || 'index.html';
+  document.querySelectorAll('.nav-link').forEach(function (link) {
+    const href = link.getAttribute('href');
+    if (href === currentPath || (currentPath === '' && href === 'index.html')) {
+      link.classList.add('active');
+    }
+  });
+
+  /* === SCROLL ANIMATIONS (Intersection Observer) === */
+  const fadeEls = document.querySelectorAll('.fade-up');
+
+  if (fadeEls.length > 0 && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    );
+
+    fadeEls.forEach(function (el) {
+      observer.observe(el);
+    });
+  } else {
+    /* Fallback: show all elements if IntersectionObserver isn't supported */
+    fadeEls.forEach(function (el) {
+      el.classList.add('visible');
+    });
+  }
+
+  /* === JV FORM — mark selects as selected for color change === */
+  document.querySelectorAll('.form-select').forEach(function (sel) {
+    sel.addEventListener('change', function () {
+      sel.classList.toggle('selected', sel.value !== '');
+    });
+  });
+
+  /* === JV FORM SUBMIT — posts to GHL webhook === */
+  var jvForm      = document.getElementById('jv-form');
+  var formSuccess = document.getElementById('form-success');
+
+  if (jvForm && formSuccess) {
+    jvForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      var data = {};
+      new FormData(jvForm).forEach(function (val, key) { data[key] = val; });
+
+      fetch('https://services.leadconnectorhq.com/hooks/JWrxhCfzKypakgaWZVom/webhook-trigger/f730990a-142e-409c-b03a-74fdf3cf6633', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      }).finally(function () {
+        jvForm.classList.add('hidden');
+        formSuccess.classList.add('visible');
+        formSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
+  }
+
+  /* === PARTNER INQUIRY FORM SUBMIT (shows success; swap action="#" for GHL webhook later) === */
+  var partnerForm        = document.getElementById('partner-form');
+  var partnerFormSuccess = document.getElementById('partner-form-success');
+
+  if (partnerForm && partnerFormSuccess) {
+    partnerForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      /* TODO: add fetch() to GHL webhook here, then show success on response */
+      partnerForm.classList.add('hidden');
+      partnerFormSuccess.classList.add('visible');
+      partnerFormSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }
+
+});

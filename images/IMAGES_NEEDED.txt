@@ -1,0 +1,57 @@
+IMAGES NEEDED — Dispo Desk Website
+===================================
+
+Save each image below to this /images/ folder with the exact filename shown.
+All four source images are visible in your Claude conversation from today.
+
+---
+
+1. logo.png
+   - What: The Dispo Desk "DD" logo (green/gold monogram)
+   - Source: The standalone logo images shared in this chat
+   - Tip: Use the version on the dark/black background for best results
+   - Used in: Navigation bar + Footer on all 3 pages
+
+2. joe-hero.jpg
+   - What: The wide marketing banner — Joe's face on the left,
+             "Dispo Desk | Your Profits Partner | Let's JV" with
+             Novations / Creative / Cash icons across the bottom
+   - Source: First wide image shared in this chat
+   - Used in: Home page hero section (right side)
+
+3. joe-about.jpg
+   - What: Joe's clean portrait photo — his face/shoulders,
+             Dispo Desk logo visible on the right side of frame
+   - Source: Second image shared in this chat (portrait style)
+   - Used in: Home page "Who We Are" section
+
+4. joe-headshot.jpg
+   - What: Joe's headshot for the About page team card
+   - Source: Same portrait image as joe-about.jpg, or use a different one
+   - Used in: About page — Joe's team card
+
+5. taylor-headshot.jpg
+   - What: Taylor Ford's headshot for the About page team card
+   - Source: Take or use an existing photo of Taylor
+   - Used in: About page — Taylor's team card
+
+6. joe-banner.jpg
+   - What: The "Dispo Joe Gets Deals Done" banner or any wide
+             photo of Joe for the Partnerships page section
+   - Source: Wide banner image from this chat
+   - Used in: Partnerships page — 30 for 30 section image
+
+---
+
+TIPS:
+- Right-click/Save As any image from the Claude chat to this folder
+- JPG format for photos, PNG for logos with transparency
+- Recommended minimum sizes:
+    logo.png        →  200x200px minimum
+    joe-hero.jpg    →  1040x960px recommended
+    joe-about.jpg   →  960x1200px recommended
+    joe-headshot.jpg→  600x750px minimum
+    taylor-headshot →  600x750px minimum
+    joe-banner.jpg  →  1040x780px recommended
+
+The site looks great even while images load — gradient placeholders are built in.
