@@ -90,6 +90,10 @@ document.addEventListener('DOMContentLoaded', function () {
       var data = {};
       new FormData(jvForm).forEach(function (val, key) { data[key] = val; });
 
+      /* Build a combined full_address field for GHL */
+      var parts = [data.property_address, data.city, data.state].filter(Boolean);
+      data.full_address = parts.join(', ');
+
       fetch('https://services.leadconnectorhq.com/hooks/JWrxhCfzKypakgaWZVom/webhook-trigger/f730990a-142e-409c-b03a-74fdf3cf6633', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
