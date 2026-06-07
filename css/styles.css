@@ -2484,6 +2484,18 @@ strong { font-weight: 600; color: var(--white); }
   opacity: 0.55;
   margin-bottom: -0.25rem;
 }
+.review-quote-close {
+  font-family: 'Oswald', sans-serif;
+  font-size: 5.5rem;
+  font-weight: 700;
+  color: var(--gold);
+  line-height: 0.7;
+  display: block;
+  text-align: right;
+  user-select: none;
+  opacity: 0.55;
+  margin-top: -0.25rem;
+}
 
 .review-body {
   font-size: 0.9375rem;
