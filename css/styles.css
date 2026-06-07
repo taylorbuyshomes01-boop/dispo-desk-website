@@ -1386,14 +1386,16 @@ strong { font-weight: 600; color: var(--white); }
   display: grid;
   grid-template-columns: 360px 1fr;
   gap: 4.5rem;
-  align-items: start;
+  align-items: center;
   max-width: var(--max-width);
   margin: 0 auto;
   padding: 0 var(--container-pad);
 }
 
 .joe-featured-photo-wrap {
-  position: static;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .joe-featured-photo {
