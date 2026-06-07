@@ -2768,10 +2768,7 @@ strong { font-weight: 600; color: var(--white); }
   .split-card { padding: 1.75rem 1rem; }
   .split-pct { font-size: 3.25rem; }
 
-  /* Team card photo — shorter on narrow screens to show bio without too much scroll */
-  .team-card-v2-photo { aspect-ratio: 4 / 3; }
-  /* Moe's portrait photo needs a taller crop on mobile to avoid zooming into his face */
-  .team-card-v2-photo.moe-photo { aspect-ratio: 3 / 4; object-position: center top; }
+  /* Team card photos keep portrait ratio on mobile to match desktop */
 
   /* Wider nav logo — hide sub-text on very small screens */
   .nav-logo-sub { display: none; }
