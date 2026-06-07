@@ -247,22 +247,29 @@ document.addEventListener('DOMContentLoaded', function () {
   var buyersFormSuccess = document.getElementById('buyers-form-success');
 
   if (buyersFormEl && buyersFormSuccess) {
-    var bStepCurrent  = document.getElementById('b-step-current');
-    var bStepTitle    = document.getElementById('b-step-title');
-    var bProgressFill = document.getElementById('b-progress-fill');
-    var bFieldsets    = buyersFormEl.querySelectorAll('.form-fieldset[data-step]');
-    var bStep         = 1;
-    var bTitles       = ['Contact Info', 'Buying Criteria', 'Additional Details'];
-    var bWidths       = ['33%', '66%', '100%'];
+    var bFieldsets = buyersFormEl.querySelectorAll('.form-fieldset[data-step]');
+    var bStep      = 1;
 
     function showBStep(n) {
       bFieldsets.forEach(function (fs) {
         fs.classList.toggle('step-active', parseInt(fs.dataset.step, 10) === n);
       });
       bStep = n;
-      if (bStepCurrent) bStepCurrent.textContent = n;
-      if (bStepTitle)    bStepTitle.textContent   = bTitles[n - 1];
-      if (bProgressFill) bProgressFill.style.width = bWidths[n - 1];
+
+      /* Update step dots */
+      [1, 2, 3].forEach(function (i) {
+        var dot = document.getElementById('b-dot-' + i);
+        if (!dot) return;
+        dot.classList.remove('active', 'done');
+        if (i < n)      dot.classList.add('done');
+        else if (i === n) dot.classList.add('active');
+      });
+
+      /* Update connecting lines */
+      var l1 = document.getElementById('b-line-1');
+      var l2 = document.getElementById('b-line-2');
+      if (l1) l1.style.width = n > 1 ? '100%' : '0%';
+      if (l2) l2.style.width = n > 2 ? '100%' : '0%';
     }
 
     function scrollToForm() {
