@@ -5,7 +5,9 @@
       "Bash(date)",
       "Bash(git add *)",
       "Bash(git commit *)",
-      "Bash(git push *)"
+      "Bash(git push *)",
+      "Bash(sed -i '' 's/styles\\\\.css?v=47/styles.css?v=48/g' about.html buyers.html deals.html index.html jv.html operator-assist.html partner-inquiry.html partnerships.html)",
+      "Bash(sed -i '' 's/main\\\\.js?v=30/main.js?v=31/g' about.html buyers.html deals.html index.html jv.html operator-assist.html partner-inquiry.html partnerships.html)"
     ]
   }
 }
