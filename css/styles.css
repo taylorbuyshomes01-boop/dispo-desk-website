@@ -1758,6 +1758,13 @@ strong { font-weight: 600; color: var(--white); }
   object-position: center;
 }
 
+.scale-avatar img.logo-fill {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
 /* Black background avatar — for logos with light/white elements */
 .avatar-black {
   background: #000;
