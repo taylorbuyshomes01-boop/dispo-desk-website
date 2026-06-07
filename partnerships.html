@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=19">
+  <link rel="stylesheet" href="css/styles.css?v=20">
   <link rel="prefetch" href="/" as="document">
   <link rel="prefetch" href="/about" as="document">
   <link rel="prefetch" href="/jv" as="document">
@@ -102,7 +102,9 @@
 
         <div class="scale-grid mt-xl">
 
-          <!-- ── 1: MOJO CAPITAL ── -->
+          <!-- ══ ROW 1: CAPITAL ══════════════════════════════════════════ -->
+
+          <!-- ── 1: MOJO CAPITAL (Private Money) ── -->
           <article class="scale-card fade-up delay-1" aria-labelledby="partner-mojo">
             <div class="scale-avatar avatar-black" aria-hidden="true">
               <img src="images/logo-mojo.png" alt="MOJO Capital" class="logo" loading="lazy">
@@ -123,29 +125,8 @@
             </a>
           </article>
 
-          <!-- ── 2: $1 CRM ── -->
-          <article class="scale-card fade-up delay-2" aria-labelledby="partner-crm">
-            <div class="scale-avatar avatar-black" aria-hidden="true">
-              <img src="images/logo-crm.png" alt="Real Flow Systems CRM" class="logo" loading="lazy">
-            </div>
-            <p class="scale-card-category">Business Tools</p>
-            <h2 class="scale-card-name" id="partner-crm">$1 CRM</h2>
-            <p class="scale-card-tagline">Scale Your Business</p>
-            <p class="scale-card-bio">
-              The CRM built for real estate operators who want to scale without bloated software costs.
-              Get started for just $1 and run your entire pipeline &mdash; leads, follow-ups, dispositions,
-              and team management all in one place.
-            </p>
-            <a href="https://calendly.com/thedispojoe/30min"
-               target="_blank" rel="noopener noreferrer"
-               class="scale-card-link"
-               aria-label="Book a call to learn about $1 CRM (opens in new tab)">
-              Book a Call
-            </a>
-          </article>
-
-          <!-- ── 3: INVESTOR LOANS (RICK DEWS) ── -->
-          <article class="scale-card fade-up delay-3" aria-labelledby="partner-rick">
+          <!-- ── 2: RICK DEWS (Investor Loans) ── -->
+          <article class="scale-card fade-up delay-2" aria-labelledby="partner-rick">
             <div class="scale-avatar avatar-black" aria-hidden="true">
               <img src="images/logo-lfg.png" alt="LFG Lending" class="logo" loading="lazy">
             </div>
@@ -165,14 +146,57 @@
             </a>
           </article>
 
-          <!-- ── 4: TAYLOR FORD MARKETING ── -->
-          <article class="scale-card fade-up delay-1" aria-labelledby="partner-taylor">
+          <!-- ── 3: MOJO CAPITAL (Transactional Funding) ── -->
+          <article class="scale-card fade-up delay-3" aria-labelledby="partner-mojo-tc">
+            <div class="scale-avatar avatar-black" aria-hidden="true">
+              <img src="images/logo-submit-deal.png" alt="MOJO Capital Transactional Funding" class="logo-fill" loading="lazy">
+            </div>
+            <p class="scale-card-category">Transactional Funding</p>
+            <h2 class="scale-card-name" id="partner-mojo-tc">MOJO Capital</h2>
+            <p class="scale-card-tagline">Double Close &middot; Same-Day Funding &middot; POF</p>
+            <p class="scale-card-bio">
+              Need to fund both legs of a double close or need a Proof of Funds letter to lock
+              up a contract? MOJO Capital's transactional program keeps deals moving. Submit your
+              deal and get funded fast.
+            </p>
+            <a href="/deals"
+               class="scale-card-link"
+               aria-label="Submit a deal for MOJO Capital transactional funding">
+              Submit a Deal
+            </a>
+          </article>
+
+          <!-- ══ ROW 2: TOOLS & MARKETING ══════════════════════════════ -->
+
+          <!-- ── 4: $1 CRM ── -->
+          <article class="scale-card fade-up delay-1" aria-labelledby="partner-crm">
+            <div class="scale-avatar avatar-black" aria-hidden="true">
+              <img src="images/logo-crm.png" alt="Real Flow Systems CRM" class="logo" loading="lazy">
+            </div>
+            <p class="scale-card-category">Business Tools</p>
+            <h2 class="scale-card-name" id="partner-crm">$1 CRM</h2>
+            <p class="scale-card-tagline">Full Pipeline Management</p>
+            <p class="scale-card-bio">
+              The CRM built for real estate operators who want to scale without bloated software costs.
+              Get started for just $1 and run your entire pipeline &mdash; leads, follow-ups, dispositions,
+              and team management all in one place.
+            </p>
+            <a href="https://calendly.com/thedispojoe/30min"
+               target="_blank" rel="noopener noreferrer"
+               class="scale-card-link"
+               aria-label="Book a call to learn about $1 CRM (opens in new tab)">
+              Book a Call
+            </a>
+          </article>
+
+          <!-- ── 5: TAYLOR FORD MARKETING ── -->
+          <article class="scale-card fade-up delay-2" aria-labelledby="partner-taylor">
             <div class="scale-avatar avatar-black" aria-hidden="true">
               <img src="images/logo-taylor-marketing.png" alt="Taylor Ford Marketing" class="logo" loading="lazy">
             </div>
             <p class="scale-card-category">Marketing</p>
             <h2 class="scale-card-name" id="partner-taylor">Taylor Ford Marketing</h2>
-            <p class="scale-card-tagline">Facebook Marketing Strategy Session</p>
+            <p class="scale-card-tagline">Facebook &middot; Lead Generation &middot; Strategy</p>
             <p class="scale-card-bio">
               Taylor Ford is a Facebook marketing strategist specializing in real estate investor
               lead generation. Book a free strategy session to learn how to generate consistent,
@@ -186,29 +210,31 @@
             </a>
           </article>
 
-          <!-- ── 5: ZACH THOMAS — NATIONWIDE ESCROW & TITLE ── -->
-          <article class="scale-card fade-up delay-2" aria-labelledby="partner-zach">
+          <!-- ── 6: DEAL MACHINE ── -->
+          <article class="scale-card fade-up delay-3" aria-labelledby="partner-dealmachine">
             <div class="scale-avatar avatar-black" aria-hidden="true">
-              <img src="images/logo-zach.png" alt="Hiraeth Ventures" class="logo-fill logo-zach" loading="lazy">
+              <img src="images/logo-deal-machine.png" alt="Deal Machine" class="logo-fill" loading="lazy">
             </div>
-            <p class="scale-card-category">Nationwide Escrow &amp; Title</p>
-            <h2 class="scale-card-name" id="partner-zach">Zach Thomas</h2>
-            <p class="scale-card-tagline">Cash &middot; Creative &middot; Novations &middot; Heirship</p>
+            <p class="scale-card-category">Lead Generation</p>
+            <h2 class="scale-card-name" id="partner-dealmachine">Deal Machine</h2>
+            <p class="scale-card-tagline">Drive for Dollars &middot; Skip Trace &middot; Direct Mail</p>
             <p class="scale-card-bio">
-              Zach Thomas handles the deals other title companies won't touch. Dirty titles, heirship
-              searches, creative finance, novations, cash closings &mdash; if it's complex, Zach closes it.
-              Nationwide coverage, investor-friendly every step of the way.
+              Deal Machine is the all-in-one real estate investor platform for finding off-market
+              deals. Drive for dollars, skip trace owners, send direct mail, and manage your entire
+              lead pipeline &mdash; all from one app. Built for operators who move.
             </p>
-            <a href="https://closewithzach.com"
+            <a href="https://www.dealmachine.com/"
                target="_blank" rel="noopener noreferrer"
                class="scale-card-link"
-               aria-label="Close with Zach Thomas (opens in new tab)">
-              Close with Zach
+               aria-label="Get started with Deal Machine (opens in new tab)">
+              Get Deal Machine
             </a>
           </article>
 
-          <!-- ── 6: EZREI — TRANSACTION COORDINATOR ── -->
-          <article class="scale-card fade-up delay-3" aria-labelledby="partner-ezrei">
+          <!-- ══ ROW 3: CLOSINGS ════════════════════════════════════════ -->
+
+          <!-- ── 7: EZREI CLOSINGS ── -->
+          <article class="scale-card fade-up delay-1" aria-labelledby="partner-ezrei">
             <div class="scale-avatar avatar-black" aria-hidden="true">
               <img src="images/logo-ezrei.png" alt="EZREI Closings" class="logo" loading="lazy">
             </div>
@@ -228,29 +254,47 @@
             </a>
           </article>
 
-          <!-- ── 7: BUSINESS FUNDING — COLIN ── -->
-          <article class="scale-card fade-up delay-1" aria-labelledby="partner-colin">
+          <!-- ── 8: ZACH THOMAS ── -->
+          <article class="scale-card fade-up delay-2" aria-labelledby="partner-zach">
             <div class="scale-avatar avatar-black" aria-hidden="true">
-              <img src="images/logo-colin.png" alt="BCA Business Credacademy" class="logo-fill" loading="lazy">
+              <img src="images/logo-zach.png" alt="Hiraeth Ventures" class="logo-fill logo-zach" loading="lazy">
             </div>
-            <p class="scale-card-category">Business Funding</p>
-            <h2 class="scale-card-name" id="partner-colin">Business Funding with Colin</h2>
-            <p class="scale-card-tagline">EIN Loans &middot; Credit Stacking &middot; 10x &amp; Scale</p>
+            <p class="scale-card-category">Nationwide Escrow &amp; Title</p>
+            <h2 class="scale-card-name" id="partner-zach">Zach Thomas</h2>
+            <p class="scale-card-tagline">Cash &middot; Creative &middot; Novations &middot; Heirship</p>
             <p class="scale-card-bio">
-              Colin helps entrepreneurs and investors build business credit and access EIN-based funding
-              to 10x their capacity. Stop using your personal credit for business. Build a credit stack
-              that lets you fund more deals, faster, with less risk.
+              Zach Thomas handles the deals other title companies won&rsquo;t touch. Dirty titles,
+              heirship searches, creative finance, novations, cash closings &mdash; if it&rsquo;s
+              complex, Zach closes it. Nationwide coverage, investor-friendly every step.
             </p>
-            <a href="https://funding.businesscredacademy.com/dispodesk/"
+            <a href="https://closewithzach.com"
                target="_blank" rel="noopener noreferrer"
                class="scale-card-link"
-               aria-label="Get business funding with Colin (opens in new tab)">
-              Get Funded
+               aria-label="Close with Zach Thomas (opens in new tab)">
+              Close with Zach
             </a>
           </article>
 
-          <!-- ── 8: TITANIUM UNIVERSITY ── -->
-          <article class="scale-card fade-up delay-2" aria-labelledby="partner-titanium">
+          <!-- ── 9: SHORT SALES (COMING SOON) ── -->
+          <article class="scale-card coming-soon fade-up delay-3" aria-labelledby="partner-shortsales">
+            <span class="coming-soon-badge" aria-label="Coming soon">Coming Soon</span>
+            <div class="scale-avatar" aria-hidden="true">
+              <span class="scale-avatar-initials">SS</span>
+            </div>
+            <p class="scale-card-category">Short Sales</p>
+            <h2 class="scale-card-name" id="partner-shortsales">Short Sales</h2>
+            <p class="scale-card-tagline">Full-Service Short Sale Solutions</p>
+            <p class="scale-card-bio">
+              Expert short sale negotiation and disposition services. Bio and booking details coming soon &mdash;
+              this partnership is actively being finalized. Check back shortly for full access.
+            </p>
+            <span class="scale-card-link disabled" aria-hidden="true">Coming Soon</span>
+          </article>
+
+          <!-- ══ ROW 4: EDUCATION & FUNDING ════════════════════════════ -->
+
+          <!-- ── 10: TITANIUM UNIVERSITY ── -->
+          <article class="scale-card fade-up delay-1" aria-labelledby="partner-titanium">
             <div class="scale-avatar avatar-black" aria-hidden="true">
               <img src="images/logo-titanium.png" alt="Titanium University" class="logo" loading="lazy">
             </div>
@@ -270,43 +314,7 @@
             </a>
           </article>
 
-          <!-- ── 9: VELOCITY ADVANTAGE CAPITAL ── -->
-          <article class="scale-card fade-up delay-3" aria-labelledby="partner-vac">
-            <div class="scale-avatar avatar-black" aria-hidden="true">
-              <span class="scale-avatar-initials">VAC</span>
-            </div>
-            <p class="scale-card-category">Private Money Lending</p>
-            <h2 class="scale-card-name" id="partner-vac">Velocity Advantage Capital</h2>
-            <p class="scale-card-tagline">Submit a Deal &middot; Proof of Funds</p>
-            <p class="scale-card-bio">
-              Fast private money for your next deal. Submit for a funding review or request
-              a Proof of Funds letter directly through Dispo Desk &mdash; real capital, real
-              speed, zero friction.
-            </p>
-            <a href="/deals"
-               class="scale-card-link"
-               aria-label="Submit a deal or request proof of funds">
-              Submit a Deal
-            </a>
-          </article>
-
-          <!-- ── 10: SHORT SALES (COMING SOON) ── -->
-          <article class="scale-card coming-soon fade-up delay-1" aria-labelledby="partner-shortsales">
-            <span class="coming-soon-badge" aria-label="Coming soon">Coming Soon</span>
-            <div class="scale-avatar" aria-hidden="true">
-              <span class="scale-avatar-initials">SS</span>
-            </div>
-            <p class="scale-card-category">Short Sales</p>
-            <h2 class="scale-card-name" id="partner-shortsales">Short Sales</h2>
-            <p class="scale-card-tagline">Full-Service Short Sale Solutions</p>
-            <p class="scale-card-bio">
-              Expert short sale negotiation and disposition services. Bio and booking details coming soon &mdash;
-              this partnership is actively being finalized. Check back shortly for full access.
-            </p>
-            <span class="scale-card-link disabled" aria-hidden="true">Coming Soon</span>
-          </article>
-
-          <!-- ── 11: PHILIP LOUDEN — SELLER FINANCE ── -->
+          <!-- ── 11: PHILIP LOUDEN — SELLER FINANCE (COMING SOON) ── -->
           <article class="scale-card coming-soon fade-up delay-2" aria-labelledby="partner-philip">
             <span class="coming-soon-badge" aria-label="Coming soon">Coming Soon</span>
             <div class="scale-avatar" aria-hidden="true">
@@ -321,6 +329,27 @@
               dropping soon. Stay tuned.
             </p>
             <span class="scale-card-link disabled" aria-hidden="true">Coming Soon</span>
+          </article>
+
+          <!-- ── 12: BUSINESS FUNDING — COLIN ── -->
+          <article class="scale-card fade-up delay-3" aria-labelledby="partner-colin">
+            <div class="scale-avatar avatar-black" aria-hidden="true">
+              <img src="images/logo-colin.png" alt="BCA Business Credacademy" class="logo-fill" loading="lazy">
+            </div>
+            <p class="scale-card-category">Business Funding</p>
+            <h2 class="scale-card-name" id="partner-colin">Business Funding with Colin</h2>
+            <p class="scale-card-tagline">EIN Loans &middot; Credit Stacking &middot; 10x &amp; Scale</p>
+            <p class="scale-card-bio">
+              Colin helps entrepreneurs and investors build business credit and access EIN-based
+              funding to 10x their capacity. Stop using personal credit for business. Build a credit
+              stack that funds more deals, faster, with less risk.
+            </p>
+            <a href="https://funding.businesscredacademy.com/dispodesk/"
+               target="_blank" rel="noopener noreferrer"
+               class="scale-card-link"
+               aria-label="Get business funding with Colin (opens in new tab)">
+              Get Funded
+            </a>
           </article>
 
         </div><!-- /.scale-grid -->
@@ -370,6 +399,6 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=5"></script>
+  <script src="js/main.js?v=6"></script>
 </body>
 </html>
