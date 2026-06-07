@@ -6,7 +6,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; script-src 'self'; connect-src https://services.leadconnectorhq.com;">
+        content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.basemaps.cartocdn.com; script-src 'self'; connect-src 'self' https://services.leadconnectorhq.com;">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="description"
         content="Join the Dispo Desk Buyers List and get first access to off-market deals nationwide. Single family, multi-fam, commercial, and more. Free to join.">
@@ -21,7 +21,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=35">
+  <link rel="stylesheet" href="css/styles.css?v=36">
+  <link rel="stylesheet" href="css/leaflet.css?v=1">
   <link rel="prefetch" href="/" as="document">
   <link rel="prefetch" href="/deals" as="document">
 </head>
@@ -289,6 +290,52 @@
       </div>
     </section>
 
+    <!-- ═══════════════════════ MARKET HEAT MAP ═══════════════════════ -->
+    <section class="market-map-section" id="buyers-map-section" aria-labelledby="map-heading">
+      <div class="container">
+        <div class="section-header centered fade-up">
+          <div class="section-label-wrap">
+            <span class="section-label">447 Metros Tracked &middot; Live Market Data</span>
+          </div>
+          <h2 id="map-heading">WHERE WE MOVE <span class="text-gold">DEALS</span></h2>
+          <p class="muted-body">Every bubble is a real US metro. Size = market population. Color = heat. Click any city for full data.</p>
+        </div>
+
+        <div class="map-controls fade-up mt-lg">
+          <span class="map-controls-label">Heat by:</span>
+          <div class="map-metric-toggle" role="group" aria-label="Select heat metric">
+            <button class="map-metric-btn active" id="map-btn-hv">Home Value</button>
+            <button class="map-metric-btn" id="map-btn-hvg">YoY Growth</button>
+          </div>
+        </div>
+
+        <div class="map-wrapper fade-up mt-md">
+          <div id="buyers-map-el" class="buyers-map-el" aria-label="US real estate heat map"></div>
+
+          <!-- Legend -->
+          <div class="map-legend" aria-label="Map color legend">
+            <div class="map-legend-title">HEAT SCALE</div>
+            <div class="map-legend-track">
+              <div class="map-legend-bar"></div>
+              <div class="map-legend-labels">
+                <span class="map-legend-label">&#60;$150K</span>
+                <span class="map-legend-label">$250K</span>
+                <span class="map-legend-label">$350K</span>
+                <span class="map-legend-label">$500K</span>
+                <span class="map-legend-label">$700K+</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="map-bubble-key" aria-label="Bubble size key">
+            <span class="map-bubble-key-label">Bubble size = population</span>
+          </div>
+        </div>
+
+        <p class="map-attribution fade-up">Data sourced from Reventure &middot; 447 US metro markets &middot; Updated periodically</p>
+      </div>
+    </section>
+
     <!-- ═══════════════════════ FORM ═══════════════════════ -->
     <section class="buyers-form-section" id="buyers-form" aria-labelledby="buyers-form-heading">
       <div class="container">
@@ -496,5 +543,7 @@
   </footer>
 
   <script src="js/main.js?v=22"></script>
+  <script src="js/leaflet.min.js?v=1"></script>
+  <script src="js/buyers-map.js?v=1"></script>
 </body>
 </html>
