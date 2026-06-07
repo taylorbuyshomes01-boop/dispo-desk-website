@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=40">
+  <link rel="stylesheet" href="css/styles.css?v=41">
 </head>
 <body>
 
@@ -67,41 +67,62 @@
 
   <main>
 
-    <!-- ═══════════════════════ PAGE HERO ═══════════════════════ -->
-    <div class="page-hero">
-      <div class="page-hero-inner" style="text-align:center;">
+    <!-- ═══════════════════════ HERO ═══════════════════════ -->
+    <div class="page-hero hero-deals">
+      <div class="page-hero-inner">
 
-        <p class="page-hero-breadcrumb" style="justify-content:center; display:flex; gap:0.5rem;">
+        <p class="page-hero-breadcrumb">
           <a href="/">Home</a>
           <span aria-hidden="true">/</span>
           <a href="/partnerships">Scale Your Business</a>
           <span aria-hidden="true">/</span>
-          <span style="color:var(--gold);">Operator Assist</span>
+          <span class="text-gold">Operator Assist</span>
         </p>
 
         <div class="section-label-wrap" style="justify-content:center; margin-bottom:1.25rem;">
           <span class="section-label">Virtual Contractors &middot; Real Estate Operations</span>
         </div>
 
-        <h1>OPERATOR <span class="text-gold">ASSIST</span></h1>
+        <h1>BUILT FOR REAL ESTATE.<br><span class="text-gold">POWERED BY PROFESSIONALS.</span></h1>
 
-        <p class="muted-body mt-sm" style="max-width:520px; margin:0.75rem auto 0; font-size:1.05rem;">
-          Built for Real Estate Operators.<br>Powered by Professionals.
+        <p class="muted-body mt-sm" style="max-width:560px; font-size:1.125rem;">
+          Stop doing everything yourself. Operator Assist puts trained, REI-specialized
+          virtual contractors on your team &mdash; so you can focus on closing deals.
         </p>
 
-        <div style="display:flex; gap:0.5rem; justify-content:center; flex-wrap:wrap; margin:1.75rem auto 0; max-width:580px;">
-          <span class="deals-trust-badge">Free Consultation</span>
-          <span class="deals-trust-badge">Global Talent Network</span>
-          <span class="deals-trust-badge">REI-Industry Trained</span>
-          <span class="deals-trust-badge">Scalable Teams</span>
-          <span class="deals-trust-badge">Integrity-Driven</span>
-        </div>
-
-        <div class="hero-btns mt-lg" style="justify-content:center;">
+        <div class="hero-btns mt-lg">
           <a href="https://go.realflowsystems.com/widget/bookings/demo_request_realflowsystems"
              target="_blank" rel="noopener noreferrer"
              class="btn btn-primary btn-lg">Book Your Free Consultation &rarr;</a>
           <a href="/partnerships" class="btn btn-outline btn-lg">All Partners</a>
+        </div>
+
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <span class="hero-stat-num">Global</span>
+            <span class="hero-stat-label">Talent Network</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-num">100%</span>
+            <span class="hero-stat-label">REI-Industry Trained</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-num">6</span>
+            <span class="hero-stat-label">Specialized Roles</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-num">Free</span>
+            <span class="hero-stat-label">First Consultation</span>
+          </div>
+        </div>
+
+        <div class="deals-trust-badges">
+          <span class="deals-trust-badge">Cold Callers</span>
+          <span class="deals-trust-badge">Lead Setters</span>
+          <span class="deals-trust-badge">Dispositions Assistants</span>
+          <span class="deals-trust-badge">Novations Specialists</span>
+          <span class="deals-trust-badge">Executive Assistants</span>
+          <span class="deals-trust-badge">Business Systems</span>
         </div>
 
       </div>
@@ -115,44 +136,65 @@
       </div>
     </div>
 
-    <!-- ═══════════════════════ ABOUT ═══════════════════════ -->
+    <!-- ═══════════════════════ WHO IS OPERATOR ASSIST ═══════════════════════ -->
     <section class="section section-dark" aria-labelledby="oa-about-heading">
       <div class="container">
 
-        <div class="section-header centered fade-up">
-          <div class="section-label-wrap">
-            <span class="section-label">Who We Are</span>
-          </div>
-          <h2 id="oa-about-heading">WHO IS <span class="text-gold">OPERATOR ASSIST</span></h2>
-        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:4rem; max-width:var(--max-width); margin:0 auto; align-items:start;">
 
-        <p class="muted-body fade-up" style="max-width:740px; margin:0 auto 3rem; font-size:1rem; line-height:1.9; text-align:center;">
-          Operator Assist was founded on a simple belief: the right professionals, systems, and training
-          can transform a real estate business. We connect real estate entrepreneurs with highly trained
-          Virtual Independent Contractors who operate with integrity, professionalism, and a commitment to
-          results. Our global talent network spans multiple continents &mdash; sourcing, training, and
-          deploying specialized team members who understand the unique demands of real estate investing.
-          Whether you&rsquo;re a wholesaler, flipper, landlord, creative finance operator, or lender,
-          Operator Assist provides the support you need to scale and stay focused on closing deals.
-        </p>
+          <!-- Left: Story -->
+          <div class="fade-up">
+            <div class="section-label-wrap" style="margin-bottom:1rem;">
+              <span class="section-label">Who We Are</span>
+            </div>
+            <h2 id="oa-about-heading" style="margin-bottom:1.5rem;">WHO IS <span class="text-gold">OPERATOR ASSIST</span></h2>
 
-        <div class="fade-up" style="display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; max-width:820px; margin:0 auto;">
+            <p style="font-family:'Oswald',sans-serif; font-size:1.25rem; font-weight:500; color:var(--white); line-height:1.5; border-left:3px solid var(--gold); padding-left:1.25rem; margin-bottom:1.75rem;">
+              The right people, the right systems, and the right training &mdash; that&rsquo;s what transforms a real estate business.
+            </p>
 
-          <div style="background:var(--card); border:1px solid var(--border); border-top:3px solid var(--gold); padding:2rem 1.25rem; text-align:center;">
-            <p style="font-family:'Oswald',sans-serif; font-size:2rem; font-weight:700; color:var(--gold); margin-bottom:0.35rem; line-height:1;">Global</p>
-            <p style="font-family:'Oswald',sans-serif; font-size:0.65rem; font-weight:600; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted);">Multi-Continent Talent Network</p>
-          </div>
+            <p class="muted-body" style="font-size:0.975rem; line-height:1.85; margin-bottom:1.25rem;">
+              Operator Assist connects real estate entrepreneurs with highly trained Virtual Independent
+              Contractors who operate with integrity, professionalism, and a relentless commitment to
+              results. Our global talent network spans multiple continents, sourcing and deploying
+              specialists who understand the unique demands of real estate investing from day one.
+            </p>
 
-          <div style="background:var(--card); border:1px solid var(--gold); border-top:3px solid var(--gold); padding:2rem 1.25rem; text-align:center;">
-            <p style="font-family:'Oswald',sans-serif; font-size:2rem; font-weight:700; color:var(--gold); margin-bottom:0.35rem; line-height:1;">100%</p>
-            <p style="font-family:'Oswald',sans-serif; font-size:0.65rem; font-weight:600; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted);">REI-Industry Trained</p>
+            <p class="muted-body" style="font-size:0.975rem; line-height:1.85;">
+              Whether you&rsquo;re a wholesaler, flipper, landlord, creative finance operator, or
+              lender &mdash; Operator Assist builds the operational team behind your growth, so you
+              can stay focused on what you do best: closing deals.
+            </p>
           </div>
 
-          <div style="background:var(--card); border:1px solid var(--border); border-top:3px solid var(--gold); padding:2rem 1.25rem; text-align:center;">
-            <p style="font-family:'Oswald',sans-serif; font-size:2rem; font-weight:700; color:var(--gold); margin-bottom:0.35rem; line-height:1;">Built By</p>
-            <p style="font-family:'Oswald',sans-serif; font-size:0.65rem; font-weight:600; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted);">Operators, For Operators</p>
-          </div>
+          <!-- Right: Key stats -->
+          <div class="fade-up" style="display:flex; flex-direction:column; gap:1rem;">
 
+            <div style="background:var(--card); border:1px solid var(--border); border-left:4px solid var(--gold); padding:1.75rem 1.5rem; display:flex; align-items:center; gap:1.5rem;">
+              <p style="font-family:'Oswald',sans-serif; font-size:2.25rem; font-weight:700; color:var(--gold); line-height:1; flex-shrink:0;">&#127760;&#xFE0E;</p>
+              <div>
+                <p style="font-family:'Oswald',sans-serif; font-size:1rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--white); margin-bottom:0.3rem;">Global Talent Network</p>
+                <p style="font-size:0.825rem; color:var(--muted); line-height:1.5;">Multi-continent sourcing — specialists on every REI role, ready to deploy.</p>
+              </div>
+            </div>
+
+            <div style="background:var(--card); border:1px solid var(--gold); border-left:4px solid var(--gold); padding:1.75rem 1.5rem; display:flex; align-items:center; gap:1.5rem;">
+              <p style="font-family:'Oswald',sans-serif; font-size:2.25rem; font-weight:700; color:var(--gold); line-height:1; flex-shrink:0;">100%</p>
+              <div>
+                <p style="font-family:'Oswald',sans-serif; font-size:1rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--white); margin-bottom:0.3rem;">REI-Industry Trained</p>
+                <p style="font-size:0.825rem; color:var(--muted); line-height:1.5;">Every contractor trained specifically for real estate — not generic VA work.</p>
+              </div>
+            </div>
+
+            <div style="background:var(--card); border:1px solid var(--border); border-left:4px solid var(--gold); padding:1.75rem 1.5rem; display:flex; align-items:center; gap:1.5rem;">
+              <p style="font-family:'Oswald',sans-serif; font-size:2.25rem; font-weight:700; color:var(--gold); line-height:1; flex-shrink:0;">Built By</p>
+              <div>
+                <p style="font-family:'Oswald',sans-serif; font-size:1rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--white); margin-bottom:0.3rem;">Operators, For Operators</p>
+                <p style="font-size:0.825rem; color:var(--muted); line-height:1.5;">Founded by real estate operators who know exactly what support teams need to perform.</p>
+              </div>
+            </div>
+
+          </div>
         </div>
       </div>
     </section>
@@ -241,46 +283,60 @@
           <p class="muted-body">We don&rsquo;t just place VAs. We build operational teams designed for real estate.</p>
         </div>
 
-        <div class="fade-up mt-xl" style="display:grid; grid-template-columns:repeat(2,1fr); gap:0.75rem; max-width:800px; margin:0 auto;">
+        <!-- 4 featured numbered cards -->
+        <div class="fade-up mt-xl" style="display:grid; grid-template-columns:repeat(2,1fr); gap:1.25rem; max-width:900px; margin:0 auto 1.25rem;">
 
-          <div style="display:flex; align-items:center; gap:1rem; padding:1.25rem 1.5rem; background:var(--card); border:1px solid var(--border);">
-            <span style="color:var(--gold); font-weight:700; flex-shrink:0;">&#10003;&#xFE0E;</span>
-            <span style="font-family:'Oswald',sans-serif; font-size:0.85rem; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; color:var(--white);">Industry-Specific Real Estate Training</span>
+          <div style="background:var(--card); border:1px solid var(--border); border-top:3px solid var(--gold); padding:2rem 1.75rem; position:relative; overflow:hidden;">
+            <span style="font-family:'Oswald',sans-serif; font-size:4.5rem; font-weight:700; color:var(--gold); opacity:0.12; position:absolute; top:-0.5rem; right:1rem; line-height:1; pointer-events:none;" aria-hidden="true">01</span>
+            <p style="font-family:'Oswald',sans-serif; font-size:0.65rem; font-weight:600; letter-spacing:0.16em; text-transform:uppercase; color:var(--gold); margin-bottom:0.6rem;">01</p>
+            <h3 style="font-family:'Oswald',sans-serif; font-size:1.125rem; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; color:var(--white); margin-bottom:0.75rem;">Industry-Specific Real Estate Training</h3>
+            <p style="font-size:0.875rem; color:var(--muted); line-height:1.7;">Every contractor we place goes through REI-specific training before they touch your business — no learning curve on your dime.</p>
           </div>
 
-          <div style="display:flex; align-items:center; gap:1rem; padding:1.25rem 1.5rem; background:var(--card); border:1px solid var(--border);">
-            <span style="color:var(--gold); font-weight:700; flex-shrink:0;">&#10003;&#xFE0E;</span>
-            <span style="font-family:'Oswald',sans-serif; font-size:0.85rem; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; color:var(--white);">Integrity-Driven Culture</span>
+          <div style="background:var(--card); border:1px solid var(--border); border-top:3px solid var(--gold); padding:2rem 1.75rem; position:relative; overflow:hidden;">
+            <span style="font-family:'Oswald',sans-serif; font-size:4.5rem; font-weight:700; color:var(--gold); opacity:0.12; position:absolute; top:-0.5rem; right:1rem; line-height:1; pointer-events:none;" aria-hidden="true">02</span>
+            <p style="font-family:'Oswald',sans-serif; font-size:0.65rem; font-weight:600; letter-spacing:0.16em; text-transform:uppercase; color:var(--gold); margin-bottom:0.6rem;">02</p>
+            <h3 style="font-family:'Oswald',sans-serif; font-size:1.125rem; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; color:var(--white); margin-bottom:0.75rem;">Built by Operators, For Operators</h3>
+            <p style="font-size:0.875rem; color:var(--muted); line-height:1.7;">We know what a real estate operation actually needs because we&rsquo;ve run them. That context shapes everything we do.</p>
           </div>
 
-          <div style="display:flex; align-items:center; gap:1rem; padding:1.25rem 1.5rem; background:var(--card); border:1px solid var(--border);">
-            <span style="color:var(--gold); font-weight:700; flex-shrink:0;">&#10003;&#xFE0E;</span>
-            <span style="font-family:'Oswald',sans-serif; font-size:0.85rem; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; color:var(--white);">Proven Systems &amp; Accountability</span>
+          <div style="background:var(--card); border:1px solid var(--border); border-top:3px solid var(--gold); padding:2rem 1.75rem; position:relative; overflow:hidden;">
+            <span style="font-family:'Oswald',sans-serif; font-size:4.5rem; font-weight:700; color:var(--gold); opacity:0.12; position:absolute; top:-0.5rem; right:1rem; line-height:1; pointer-events:none;" aria-hidden="true">03</span>
+            <p style="font-family:'Oswald',sans-serif; font-size:0.65rem; font-weight:600; letter-spacing:0.16em; text-transform:uppercase; color:var(--gold); margin-bottom:0.6rem;">03</p>
+            <h3 style="font-family:'Oswald',sans-serif; font-size:1.125rem; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; color:var(--white); margin-bottom:0.75rem;">Proven Systems &amp; Accountability</h3>
+            <p style="font-size:0.875rem; color:var(--muted); line-height:1.7;">Our contractors work within structured systems with clear KPIs and ongoing oversight &mdash; you get performance, not promises.</p>
           </div>
 
-          <div style="display:flex; align-items:center; gap:1rem; padding:1.25rem 1.5rem; background:var(--card); border:1px solid var(--border);">
-            <span style="color:var(--gold); font-weight:700; flex-shrink:0;">&#10003;&#xFE0E;</span>
-            <span style="font-family:'Oswald',sans-serif; font-size:0.85rem; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; color:var(--white);">Scalable Staffing Solutions</span>
+          <div style="background:var(--card); border:1px solid var(--border); border-top:3px solid var(--gold); padding:2rem 1.75rem; position:relative; overflow:hidden;">
+            <span style="font-family:'Oswald',sans-serif; font-size:4.5rem; font-weight:700; color:var(--gold); opacity:0.12; position:absolute; top:-0.5rem; right:1rem; line-height:1; pointer-events:none;" aria-hidden="true">04</span>
+            <p style="font-family:'Oswald',sans-serif; font-size:0.65rem; font-weight:600; letter-spacing:0.16em; text-transform:uppercase; color:var(--gold); margin-bottom:0.6rem;">04</p>
+            <h3 style="font-family:'Oswald',sans-serif; font-size:1.125rem; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; color:var(--white); margin-bottom:0.75rem;">Scalable from Day One</h3>
+            <p style="font-size:0.875rem; color:var(--muted); line-height:1.7;">Start with one contractor. Scale to a full team. Operator Assist grows with your business without adding overhead.</p>
           </div>
 
-          <div style="display:flex; align-items:center; gap:1rem; padding:1.25rem 1.5rem; background:var(--card); border:1px solid var(--border);">
-            <span style="color:var(--gold); font-weight:700; flex-shrink:0;">&#10003;&#xFE0E;</span>
-            <span style="font-family:'Oswald',sans-serif; font-size:0.85rem; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; color:var(--white);">Global Talent Network</span>
+        </div>
+
+        <!-- 4 compact supporting points -->
+        <div class="fade-up" style="display:grid; grid-template-columns:repeat(4,1fr); gap:0.75rem; max-width:900px; margin:0 auto;">
+
+          <div style="background:var(--surface); border:1px solid var(--border); padding:1rem 1.25rem; text-align:center;">
+            <p style="font-family:'Oswald',sans-serif; font-size:0.75rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--gold); margin-bottom:0.25rem;">&#10003;&#xFE0E;</p>
+            <p style="font-family:'Oswald',sans-serif; font-size:0.75rem; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color:var(--white);">Global Talent Network</p>
           </div>
 
-          <div style="display:flex; align-items:center; gap:1rem; padding:1.25rem 1.5rem; background:var(--card); border:1px solid var(--border);">
-            <span style="color:var(--gold); font-weight:700; flex-shrink:0;">&#10003;&#xFE0E;</span>
-            <span style="font-family:'Oswald',sans-serif; font-size:0.85rem; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; color:var(--white);">Ongoing Coaching &amp; Development</span>
+          <div style="background:var(--surface); border:1px solid var(--border); padding:1rem 1.25rem; text-align:center;">
+            <p style="font-family:'Oswald',sans-serif; font-size:0.75rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--gold); margin-bottom:0.25rem;">&#10003;&#xFE0E;</p>
+            <p style="font-family:'Oswald',sans-serif; font-size:0.75rem; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color:var(--white);">Integrity-Driven Culture</p>
           </div>
 
-          <div style="display:flex; align-items:center; gap:1rem; padding:1.25rem 1.5rem; background:var(--card); border:1px solid var(--border);">
-            <span style="color:var(--gold); font-weight:700; flex-shrink:0;">&#10003;&#xFE0E;</span>
-            <span style="font-family:'Oswald',sans-serif; font-size:0.85rem; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; color:var(--white);">Specialized REI Roles Only</span>
+          <div style="background:var(--surface); border:1px solid var(--border); padding:1rem 1.25rem; text-align:center;">
+            <p style="font-family:'Oswald',sans-serif; font-size:0.75rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--gold); margin-bottom:0.25rem;">&#10003;&#xFE0E;</p>
+            <p style="font-family:'Oswald',sans-serif; font-size:0.75rem; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color:var(--white);">Ongoing Coaching &amp; Dev</p>
           </div>
 
-          <div style="display:flex; align-items:center; gap:1rem; padding:1.25rem 1.5rem; background:var(--card); border:1px solid var(--border);">
-            <span style="color:var(--gold); font-weight:700; flex-shrink:0;">&#10003;&#xFE0E;</span>
-            <span style="font-family:'Oswald',sans-serif; font-size:0.85rem; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; color:var(--white);">Built by Operators, for Operators</span>
+          <div style="background:var(--surface); border:1px solid var(--border); padding:1rem 1.25rem; text-align:center;">
+            <p style="font-family:'Oswald',sans-serif; font-size:0.75rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--gold); margin-bottom:0.25rem;">&#10003;&#xFE0E;</p>
+            <p style="font-family:'Oswald',sans-serif; font-size:0.75rem; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color:var(--white);">Specialized REI Roles</p>
           </div>
 
         </div>
@@ -318,7 +374,7 @@
 
           <div class="review-card fade-up delay-2">
             <div class="review-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-            <span class="review-quote-char" aria-hidden="true">&ldquo;</span>
+            <span class="review-quote-char" aria-hidden="true">&rdquo;</span>
             <p class="review-body">
               My dispositions assistant completely transformed how I manage my buyer database. She took over
               follow-up, kept the CRM clean, handled all buyer communication, and helped us close 3 deals in
@@ -359,7 +415,7 @@
             &ldquo;Helping Operators Operate&rdquo;
           </p>
 
-          <p class="muted-body" style="max-width:620px; margin:0 auto 1.75rem; font-size:1rem; line-height:1.9;">
+          <p class="muted-body" style="max-width:600px; margin:0 auto 1.75rem; font-size:1rem; line-height:1.9;">
             To empower real estate entrepreneurs with world-class operational support, helping them close more
             deals, build stronger businesses, and create freedom through scalable systems and exceptional people.
           </p>
@@ -407,6 +463,6 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=23"></script>
+  <script src="js/main.js?v=24"></script>
 </body>
 </html>
