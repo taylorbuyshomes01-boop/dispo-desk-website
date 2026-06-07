@@ -172,13 +172,22 @@
           <p class="muted-body">All fields are required. A team member will reach out within 24 hours.</p>
         </div>
 
+        <div class="form-progress-wrap fade-up">
+          <div class="form-progress-steps">
+            <span class="form-progress-label">Step <span id="step-current">1</span> of 5</span>
+            <span class="form-progress-title" id="step-title">Your Info</span>
+          </div>
+          <div class="form-progress-bar">
+            <div class="form-progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
         <div class="form-card fade-up">
 
           <!-- TODO: Replace action="#" with your GHL webhook URL when ready -->
           <form action="#" method="POST" id="jv-form" aria-label="Deal submission form">
 
             <!-- ── YOUR CONTACT INFO ── -->
-            <fieldset class="form-fieldset">
+            <fieldset class="form-fieldset" data-step="1">
               <legend class="form-legend">Your Contact Info</legend>
               <div class="form-grid">
                 <div class="form-group">
@@ -205,7 +214,7 @@
             </fieldset>
 
             <!-- ── PROPERTY INFO ── -->
-            <fieldset class="form-fieldset">
+            <fieldset class="form-fieldset" data-step="1">
               <legend class="form-legend">Property Info</legend>
               <div class="form-grid">
                 <div class="form-group form-grid-full">
@@ -240,7 +249,7 @@
             </fieldset>
 
             <!-- ── SELLER INFO ── -->
-            <fieldset class="form-fieldset">
+            <fieldset class="form-fieldset" data-step="2">
               <legend class="form-legend">Seller Info</legend>
               <div class="form-grid">
                 <div class="form-group">
@@ -272,7 +281,7 @@
             </fieldset>
 
             <!-- ── FINANCIALS ── -->
-            <fieldset class="form-fieldset">
+            <fieldset class="form-fieldset" data-step="2">
               <legend class="form-legend">Financials</legend>
               <div class="form-grid">
                 <div class="form-group">
@@ -304,7 +313,7 @@
             </fieldset>
 
             <!-- ── STAMP ── -->
-            <fieldset class="form-fieldset">
+            <fieldset class="form-fieldset" data-step="3">
               <legend class="form-legend">STAMP &mdash; Seller Intelligence</legend>
               <div class="form-grid">
                 <div class="form-group form-grid-full">
@@ -336,7 +345,7 @@
             </fieldset>
 
             <!-- ── PROPERTY DETAILS ── -->
-            <fieldset class="form-fieldset">
+            <fieldset class="form-fieldset" data-step="4">
               <legend class="form-legend">Property Details</legend>
               <div class="form-grid">
                 <div class="form-group">
@@ -384,7 +393,7 @@
             </fieldset>
 
             <!-- ── CONDITION & REHAB ── -->
-            <fieldset class="form-fieldset">
+            <fieldset class="form-fieldset" data-step="4">
               <legend class="form-legend">Condition &amp; Rehab</legend>
               <div class="form-grid">
                 <div class="form-group">
@@ -451,7 +460,7 @@
             </fieldset>
 
             <!-- ── OCCUPANCY & ACCESS ── -->
-            <fieldset class="form-fieldset">
+            <fieldset class="form-fieldset" data-step="5">
               <legend class="form-legend">Occupancy &amp; Accessibility</legend>
               <div class="form-grid">
                 <div class="form-group">
@@ -483,7 +492,7 @@
             </fieldset>
 
             <!-- ── COMPS ── -->
-            <fieldset class="form-fieldset">
+            <fieldset class="form-fieldset" data-step="5">
               <legend class="form-legend">Comparable Sales</legend>
               <div class="form-grid">
                 <div class="form-group form-grid-full">
@@ -505,7 +514,7 @@
             </fieldset>
 
             <!-- ── FINAL DETAILS ── -->
-            <fieldset class="form-fieldset">
+            <fieldset class="form-fieldset" data-step="5">
               <legend class="form-legend">Final Details</legend>
               <div class="form-grid">
                 <div class="form-group">
@@ -548,8 +557,10 @@
               </div>
             </fieldset>
 
-            <div class="form-submit-wrap">
-              <button type="submit" class="btn btn-primary btn-lg">Submit My Deal &#9733;</button>
+            <div class="form-step-nav">
+              <button type="button" class="btn btn-outline" id="form-prev">&#8592; Back</button>
+              <button type="button" class="btn btn-primary" id="form-next">Next &#8594;</button>
+              <button type="submit" class="btn btn-primary btn-lg" id="form-submit">Submit My Deal &#9733;</button>
             </div>
             <p class="form-note">By submitting, you agree to be contacted by Dispo Desk / LSC Home Investments regarding your deal.</p>
 
