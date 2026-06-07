@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(sed -i '' 's|css/styles.css?v=8|css/styles.css?v=9|g' index.html about.html jv.html partnerships.html partner-inquiry.html)",
+      "Bash(date)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git push *)"
+    ]
+  }
+}
