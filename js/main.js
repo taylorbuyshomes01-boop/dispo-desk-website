@@ -38,10 +38,10 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   /* === ACTIVE NAV LINK === */
-  const currentPath = window.location.pathname.split('/').pop() || 'index.html';
+  const currentPath = window.location.pathname.replace(/\/$/, '') || '/';
   document.querySelectorAll('.nav-link').forEach(function (link) {
-    const href = link.getAttribute('href');
-    if (href === currentPath || (currentPath === '' && href === 'index.html')) {
+    const href = link.getAttribute('href').replace(/\/$/, '') || '/';
+    if (href === currentPath) {
       link.classList.add('active');
     }
   });
