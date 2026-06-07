@@ -1477,6 +1477,18 @@ strong { font-weight: 600; color: var(--white); }
   line-height: 1;
 }
 
+.joe-quote::after {
+  content: '\201D';
+  font-family: 'Oswald', sans-serif;
+  font-size: 4rem;
+  color: var(--gold);
+  opacity: 0.25;
+  position: absolute;
+  bottom: -1.75rem;
+  right: 0.75rem;
+  line-height: 1;
+}
+
 .joe-quote p, .joe-quote {
   font-family: 'Oswald', sans-serif;
   font-size: 1.05rem;
