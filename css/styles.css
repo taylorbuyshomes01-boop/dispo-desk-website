@@ -1936,6 +1936,11 @@ strong { font-weight: 600; color: var(--white); }
   margin-right: auto;
 }
 
+.splits-grid-3 {
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 1100px;
+}
+
 .split-card {
   background: var(--card);
   border: 2px solid var(--gold);
@@ -1982,6 +1987,37 @@ strong { font-weight: 600; color: var(--white); }
   flex-wrap: wrap;
   gap: 0.5rem;
   justify-content: center;
+}
+
+.split-card--featured {
+  position: relative;
+  border-color: var(--gold);
+  box-shadow: 0 0 40px rgba(201,162,39,0.28), 0 0 10px rgba(201,162,39,0.12), inset 0 0 30px rgba(201,162,39,0.04);
+  transform: translateY(-6px);
+}
+
+.split-featured-badge {
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--gold);
+  color: #000;
+  font-family: 'Oswald', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.3rem 1rem;
+  border-radius: 0 0 6px 6px;
+  white-space: nowrap;
+}
+
+.splits-cta-row {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
 }
 
 /* === MULTI-STEP FORM === */
@@ -2467,6 +2503,9 @@ strong { font-weight: 600; color: var(--white); }
 @media (max-width: 768px) {
   .jv-steps { grid-template-columns: 1fr; }
   .splits-grid { grid-template-columns: 1fr; }
+  .splits-grid-3 { grid-template-columns: 1fr; }
+  .split-card--featured { transform: none; }
+  .splits-cta-row { flex-direction: column; align-items: center; }
   .jv-step { border-right: 1px solid var(--border); border-bottom: none; }
   .jv-step:last-child { border-bottom: 1px solid var(--border); }
   .jv-step::after {
