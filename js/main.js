@@ -1,5 +1,32 @@
 /* Dispo Desk — main.js */
 
+/* === PREFETCH ON HOVER — makes page clicks feel instant === */
+(function () {
+  var prefetched = {};
+  function prefetch(url) {
+    if (prefetched[url]) return;
+    prefetched[url] = true;
+    var link = document.createElement('link');
+    link.rel = 'prefetch';
+    link.href = url;
+    link.as = 'document';
+    document.head.appendChild(link);
+  }
+  document.addEventListener('mouseover', function (e) {
+    var a = e.target.closest('a[href]');
+    if (!a) return;
+    var href = a.getAttribute('href');
+    if (href && href.startsWith('/') && !href.startsWith('//')) prefetch(href);
+  }, { passive: true });
+  /* Also prefetch on touchstart for mobile */
+  document.addEventListener('touchstart', function (e) {
+    var a = e.target.closest('a[href]');
+    if (!a) return;
+    var href = a.getAttribute('href');
+    if (href && href.startsWith('/') && !href.startsWith('//')) prefetch(href);
+  }, { passive: true });
+})();
+
 document.addEventListener('DOMContentLoaded', function () {
 
   /* === MOBILE NAV === */
