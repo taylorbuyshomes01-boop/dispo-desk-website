@@ -1,0 +1,17 @@
+/*.html
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/about
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/jv
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/partnerships
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/partner-inquiry
+  Cache-Control: no-cache, no-store, must-revalidate
