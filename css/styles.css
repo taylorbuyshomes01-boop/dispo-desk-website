@@ -2286,3 +2286,4 @@ strong { font-weight: 600; color: var(--white); }
   /* Wider nav logo — hide sub-text on very small screens */
   .nav-logo-sub { display: none; }
 }
+
