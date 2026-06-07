@@ -1580,7 +1580,7 @@ strong { font-weight: 600; color: var(--white); }
 /* Marc's photo: face sits ~48% down the image due to building above him.
    Shift crop down so face rises to match other cards. */
 .team-photo-marc {
-  object-position: center 5%;
+  object-position: 35% 5%;
 }
 
 .team-photo-kevin {
