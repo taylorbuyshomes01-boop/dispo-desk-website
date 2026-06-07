@@ -2435,18 +2435,35 @@ strong { font-weight: 600; color: var(--white); }
 .review-card {
   background: var(--card);
   border: 1px solid var(--border);
-  border-top: 3px solid var(--gold);
-  padding: 2rem;
+  border-left: 4px solid var(--gold);
+  padding: 2rem 2rem 1.75rem;
   display: flex;
   flex-direction: column;
-  gap: 0.875rem;
-  transition: border-color 0.25s ease, transform 0.25s ease;
+  gap: 0.75rem;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.review-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--gold-dim), transparent);
+  opacity: 0;
+  transition: opacity 0.3s ease;
 }
 
 .review-card:hover {
-  border-color: var(--gold);
-  transform: translateY(-3px);
+  border-left-color: var(--gold-light);
+  transform: translateY(-4px);
+  box-shadow: -4px 0 20px rgba(201, 162, 39, 0.12), 0 12px 32px rgba(0,0,0,0.35);
 }
+
+.review-card:hover::after { opacity: 1; }
 
 .review-stars {
   display: flex;
@@ -2456,26 +2473,24 @@ strong { font-weight: 600; color: var(--white); }
   line-height: 1;
 }
 
+.review-quote-char {
+  font-family: 'Oswald', sans-serif;
+  font-size: 5.5rem;
+  font-weight: 700;
+  color: var(--gold);
+  line-height: 0.7;
+  display: block;
+  user-select: none;
+  opacity: 0.55;
+  margin-bottom: -0.25rem;
+}
+
 .review-body {
   font-size: 0.9375rem;
   color: var(--muted-light);
   line-height: 1.8;
   flex: 1;
   font-style: italic;
-  position: relative;
-  padding-top: 0.5rem;
-}
-
-.review-body::before {
-  content: '\201C';
-  font-family: 'Oswald', sans-serif;
-  font-size: 3.5rem;
-  color: var(--gold);
-  opacity: 0.15;
-  position: absolute;
-  top: -0.5rem;
-  left: -0.25rem;
-  line-height: 1;
 }
 
 .review-footer {
@@ -2484,6 +2499,7 @@ strong { font-weight: 600; color: var(--white); }
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
+  margin-top: 0.25rem;
 }
 
 .review-name {
