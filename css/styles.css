@@ -1765,6 +1765,13 @@ strong { font-weight: 600; color: var(--white); }
   object-position: center;
 }
 
+.scale-avatar img.logo-zach {
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+  object-position: center;
+}
+
 /* Black background avatar — for logos with light/white elements */
 .avatar-black {
   background: #000;
