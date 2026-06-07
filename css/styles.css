@@ -1683,6 +1683,17 @@ strong { font-weight: 600; color: var(--white); }
   margin: 0 auto;
 }
 
+/* 6-col foundation: each card spans 2 cols; last 2 of 8 auto-center */
+.scale-grid-center {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1.5rem;
+  max-width: var(--max-width);
+  margin: 0 auto;
+}
+.scale-grid-center .scale-card { grid-column: span 2; }
+.scale-grid-center .scale-card:nth-child(7) { grid-column: 2 / span 2; }
+
 .scale-card {
   background: var(--card);
   border: 1px solid var(--border);
@@ -1855,10 +1866,16 @@ strong { font-weight: 600; color: var(--white); }
 
 @media (max-width: 1024px) {
   .scale-grid { grid-template-columns: repeat(2, 1fr); }
+  .scale-grid-center { grid-template-columns: repeat(2, 1fr); }
+  .scale-grid-center .scale-card { grid-column: span 1; }
+  .scale-grid-center .scale-card:nth-child(7) { grid-column: span 1; }
 }
 
 @media (max-width: 480px) {
   .scale-grid { grid-template-columns: 1fr; }
+  .scale-grid-center { grid-template-columns: 1fr; }
+  .scale-grid-center .scale-card { grid-column: span 1; }
+  .scale-grid-center .scale-card:nth-child(7) { grid-column: span 1; }
 }
 
 /* === JV PAGE === */
