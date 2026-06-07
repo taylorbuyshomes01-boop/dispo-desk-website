@@ -242,4 +242,70 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  /* === BUYERS LIST FORM === */
+  var buyersFormEl      = document.getElementById('buyers-form-el');
+  var buyersFormSuccess = document.getElementById('buyers-form-success');
+
+  if (buyersFormEl && buyersFormSuccess) {
+    var bStepCurrent  = document.getElementById('b-step-current');
+    var bStepTitle    = document.getElementById('b-step-title');
+    var bProgressFill = document.getElementById('b-progress-fill');
+    var bFieldsets    = buyersFormEl.querySelectorAll('.form-fieldset[data-step]');
+    var bStep         = 1;
+    var bTitles       = ['Contact Info', 'Buying Criteria', 'Additional Details'];
+    var bWidths       = ['33%', '66%', '100%'];
+
+    function showBStep(n) {
+      bFieldsets.forEach(function (fs) {
+        fs.classList.toggle('step-active', parseInt(fs.dataset.step, 10) === n);
+      });
+      bStep = n;
+      if (bStepCurrent) bStepCurrent.textContent = n;
+      if (bStepTitle)    bStepTitle.textContent   = bTitles[n - 1];
+      if (bProgressFill) bProgressFill.style.width = bWidths[n - 1];
+    }
+
+    function scrollToForm() {
+      var formSection = document.getElementById('buyers-form');
+      if (formSection) formSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    var bNext1 = document.getElementById('b-next-1');
+    var bPrev2 = document.getElementById('b-prev-2');
+    var bNext2 = document.getElementById('b-next-2');
+    var bPrev3 = document.getElementById('b-prev-3');
+
+    if (bNext1) bNext1.addEventListener('click', function () { showBStep(2); scrollToForm(); });
+    if (bPrev2) bPrev2.addEventListener('click', function () { showBStep(1); scrollToForm(); });
+    if (bNext2) bNext2.addEventListener('click', function () { showBStep(3); scrollToForm(); });
+    if (bPrev3) bPrev3.addEventListener('click', function () { showBStep(2); scrollToForm(); });
+
+    buyersFormEl.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var data = {};
+      new FormData(buyersFormEl).forEach(function (val, key) { data[key] = val; });
+
+      /* Collect multi-select checkbox fields as comma-separated strings */
+      var getChecked = function (name) {
+        return Array.from(buyersFormEl.querySelectorAll('input[name="' + name + '"]:checked'))
+          .map(function (cb) { return cb.value; }).join(', ');
+      };
+      data.propertyType       = getChecked('propertyType');
+      data.exitStrategy       = getChecked('exitStrategy');
+      data.acquisitionMethod  = getChecked('acquisitionMethod');
+
+      /* TODO: Replace BUYERS_WEBHOOK_ID with actual GHL buyers list webhook URL */
+      fetch('https://services.leadconnectorhq.com/hooks/JWrxhCfzKypakgaWZVom/webhook-trigger/BUYERS_WEBHOOK_ID', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      }).finally(function () {
+        buyersFormEl.classList.add('hidden');
+        buyersFormSuccess.classList.remove('hidden');
+        buyersFormSuccess.classList.add('visible');
+        buyersFormSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
+  }
+
 });
