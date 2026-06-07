@@ -106,6 +106,54 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
+  /* === MULTI-STEP FORM === */
+  var stepTitles = ['Your Info', 'Seller & Financials', 'STAMP', 'Property & Condition', 'Comps & Final'];
+  var totalSteps = 5;
+  var currentStep = 1;
+
+  var prevBtn     = document.getElementById('form-prev');
+  var nextBtn     = document.getElementById('form-next');
+  var submitBtn   = document.getElementById('form-submit');
+  var stepCurrent = document.getElementById('step-current');
+  var stepTitle   = document.getElementById('step-title');
+  var progressFill = document.getElementById('progress-fill');
+
+  function showStep(n) {
+    document.querySelectorAll('.form-fieldset[data-step]').forEach(function (fs) {
+      fs.classList.toggle('step-active', fs.getAttribute('data-step') === String(n));
+    });
+    if (stepCurrent)  stepCurrent.textContent  = n;
+    if (stepTitle)    stepTitle.textContent     = stepTitles[n - 1];
+    if (progressFill) progressFill.style.width  = (n / totalSteps * 100) + '%';
+    if (prevBtn)   prevBtn.style.display   = n === 1 ? 'none' : '';
+    if (nextBtn)   nextBtn.style.display   = n === totalSteps ? 'none' : '';
+    if (submitBtn) submitBtn.style.display = n === totalSteps ? '' : 'none';
+    window.scrollTo({ top: document.getElementById('form-heading') ?
+      document.getElementById('form-heading').getBoundingClientRect().top + window.scrollY - 100 : 0,
+      behavior: 'smooth' });
+  }
+
+  function validateStep(n) {
+    var valid = true;
+    document.querySelectorAll('.form-fieldset[data-step="' + n + '"] [required]').forEach(function (el) {
+      if (!el.value.trim()) {
+        el.reportValidity();
+        valid = false;
+      }
+    });
+    return valid;
+  }
+
+  if (prevBtn && nextBtn) {
+    showStep(1);
+    prevBtn.addEventListener('click', function () {
+      if (currentStep > 1) { currentStep--; showStep(currentStep); }
+    });
+    nextBtn.addEventListener('click', function () {
+      if (validateStep(currentStep) && currentStep < totalSteps) { currentStep++; showStep(currentStep); }
+    });
+  }
+
   /* === JV FORM SUBMIT — posts to GHL webhook === */
   var jvForm      = document.getElementById('jv-form');
   var formSuccess = document.getElementById('form-success');
