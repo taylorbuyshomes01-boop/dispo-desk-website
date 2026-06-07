@@ -956,7 +956,7 @@ strong { font-weight: 600; color: var(--white); }
 
 .footer-grid {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr;
+  grid-template-columns: 2fr 1fr;
   gap: 3rem;
   max-width: var(--max-width);
   margin: 0 auto;
