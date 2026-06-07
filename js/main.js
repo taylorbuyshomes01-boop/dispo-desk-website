@@ -301,8 +301,7 @@ document.addEventListener('DOMContentLoaded', function () {
       data.exitStrategy       = getChecked('exitStrategy');
       data.acquisitionMethod  = getChecked('acquisitionMethod');
 
-      /* TODO: Replace BUYERS_WEBHOOK_ID with actual GHL buyers list webhook URL */
-      fetch('https://services.leadconnectorhq.com/hooks/JWrxhCfzKypakgaWZVom/webhook-trigger/BUYERS_WEBHOOK_ID', {
+      fetch('https://services.leadconnectorhq.com/hooks/JWrxhCfzKypakgaWZVom/webhook-trigger/e7230e36-d843-4970-b50f-57ec510d11c6', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
