@@ -54,15 +54,8 @@
 
   function transactionLabel(raw) {
     const labels = {
-      'cash-purchase': 'Cash Purchase',
-      'transactional-funding': 'Transactional Funding',
-      'double-close': 'Double Close',
-      'fix-flip': 'Fix & Flip',
-      brrrr: 'BRRRR / Buy & Hold',
-      creative: 'Creative Finance / Subject-To / Novation',
-      land: 'Land / Lot Purchase',
-      commercial: 'Commercial Acquisition',
-      other: 'Other'
+      emd: 'EMD',
+      'cash-purchase': 'Cash Purchase'
     };
     return labels[raw] || raw || 'Real Estate Acquisition';
   }
