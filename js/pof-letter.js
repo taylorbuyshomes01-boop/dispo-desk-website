@@ -40,6 +40,18 @@
     }).format(num);
   }
 
+  function moneyNumber(raw) {
+    const cleaned = String(raw || '').replace(/[^0-9.]/g, '');
+    const num = Number(cleaned);
+    return Number.isFinite(num) && num > 0 ? num : 0;
+  }
+
+  function bufferedFunds(raw) {
+    const purchasePrice = moneyNumber(raw);
+    if (!purchasePrice) return formatMoney(raw);
+    return formatMoney(String(Math.ceil(purchasePrice * 1.1)));
+  }
+
   function transactionLabel(raw) {
     const labels = {
       'cash-purchase': 'Cash Purchase',
@@ -73,9 +85,34 @@
   }
 
   function requesterName(data) {
-    return [value(data, 'first_name', ''), value(data, 'last_name', '')].filter(Boolean).join(' ') ||
-      value(data, 'company_name', '') ||
+    return value(data, 'company_name', '') ||
+      [value(data, 'first_name', ''), value(data, 'last_name', '')].filter(Boolean).join(' ') ||
       'Buyer';
+  }
+
+  function drawCenteredText(page, text, opts) {
+    const minSize = opts.minSize || 6.5;
+    let size = opts.size || 8.5;
+    let display = truncateText(text, opts.maxLength || 60);
+    let width = opts.font.widthOfTextAtSize(display, size);
+
+    while (width > opts.width && size > minSize) {
+      size -= 0.25;
+      width = opts.font.widthOfTextAtSize(display, size);
+    }
+
+    while (width > opts.width && display.length > 4) {
+      display = truncateText(display.slice(0, -4), display.length - 1);
+      width = opts.font.widthOfTextAtSize(display, size);
+    }
+
+    page.drawText(display, {
+      x: opts.x + Math.max(0, (opts.width - width) / 2),
+      y: opts.y,
+      size: size,
+      font: opts.font,
+      color: opts.color
+    });
   }
 
   async function loadTemplateDocument() {
@@ -105,10 +142,11 @@
 
   async function fillTemplate(pdfDoc, data) {
     const form = pdfDoc.getForm();
-    const applicant = borrowerName(data);
-    const requester = requesterName(data);
+    const buyer = requesterName(data);
     const address = value(data, 'pof_property_address', 'Property address TBD');
-    const price = formatMoney(value(data, 'pof_purchase_price', ''));
+    const purchasePriceRaw = value(data, 'pof_purchase_price', '');
+    const price = formatMoney(purchasePriceRaw);
+    const fundsAvailable = bufferedFunds(purchasePriceRaw);
     const closeDate = dateLabel(value(data, 'pof_closing_date', ''));
     const transaction = transactionLabel(value(data, 'pof_transaction_type', ''));
     const issued = todayLabel();
@@ -116,7 +154,7 @@
 
     const filledFields = [
       setTextField(form, ['date', 'issued'], issued),
-      setTextField(form, ['name', 'buyer', 'borrower', 'entity', 'company'], applicant),
+      setTextField(form, ['name', 'buyer', 'borrower', 'entity', 'company'], buyer),
       setTextField(form, ['address', 'property'], address),
       setTextField(form, ['price', 'amount', 'funds', 'purchase'], price),
       setTextField(form, ['closing', 'close'], closeDate),
@@ -151,14 +189,15 @@
     const ink = PDFLib.rgb(0.04, 0.04, 0.04);
     const muted = PDFLib.rgb(0.22, 0.22, 0.22);
 
-    page.drawText(truncateText(issued, 28), { x: 104, y: 604, size: 8.5, font: bold, color: ink });
-    page.drawText(truncateText(address, 48), { x: 184, y: 577, size: 8.5, font: bold, color: ink });
-    page.drawText(truncateText(requester, 26), { x: 190, y: 529, size: 8.5, font: bold, color: ink });
-    page.drawText(truncateText(applicant, 22), { x: 466, y: 529, size: 7.5, font: bold, color: ink });
-    page.drawText(truncateText(address, 46), { x: 245, y: 494, size: 8.5, font: bold, color: ink });
-    page.drawText(truncateText(price, 22), { x: 358, y: 473, size: 8.5, font: bold, color: ink });
-    page.drawText(truncateText(transaction, 22), { x: 285, y: 398, size: 8, font: bold, color: ink });
-    page.drawText(truncateText(closeDate, 22), { x: 106, y: 380, size: 8.5, font: bold, color: ink });
+    drawCenteredText(page, issued, { x: 104, y: 604, width: 166, size: 8.5, font: bold, color: ink, maxLength: 28 });
+    drawCenteredText(page, address, { x: 184, y: 577, width: 230, size: 8.5, font: bold, color: ink, maxLength: 50 });
+    drawCenteredText(page, 'MOJO Capital LLC', { x: 188, y: 529, width: 174, size: 8.5, font: bold, color: ink, maxLength: 30 });
+    drawCenteredText(page, buyer, { x: 66, y: 506, width: 174, size: 8.5, minSize: 6, font: bold, color: ink, maxLength: 36 });
+    drawCenteredText(page, address, { x: 245, y: 494, width: 253, size: 8.5, minSize: 6, font: bold, color: ink, maxLength: 50 });
+    drawCenteredText(page, fundsAvailable, { x: 1038 / 3, y: 473, width: 195, size: 8.5, font: bold, color: ink, maxLength: 22 });
+    drawCenteredText(page, price, { x: 276, y: 452, width: 110, size: 8.5, font: bold, color: ink, maxLength: 22 });
+    drawCenteredText(page, transaction, { x: 285, y: 398, width: 105, size: 8, minSize: 6, font: bold, color: ink, maxLength: 28 });
+    drawCenteredText(page, closeDate, { x: 106, y: 380, width: 103, size: 8.5, font: bold, color: ink, maxLength: 22 });
 
     if (submissionId) {
       page.drawText('Verification ID: ' + submissionId, {
