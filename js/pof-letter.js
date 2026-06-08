@@ -55,7 +55,8 @@
   function transactionLabel(raw) {
     const labels = {
       'cash-purchase': 'Cash Purchase',
-      wholesale: 'Wholesale / Double Close',
+      'transactional-funding': 'Transactional Funding',
+      'double-close': 'Double Close',
       'fix-flip': 'Fix & Flip',
       brrrr: 'BRRRR / Buy & Hold',
       creative: 'Creative Finance / Subject-To / Novation',
