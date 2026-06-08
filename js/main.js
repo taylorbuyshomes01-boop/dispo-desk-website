@@ -215,6 +215,12 @@ document.addEventListener('DOMContentLoaded', function () {
     var pofPreviewFrame = document.getElementById('pof-preview-frame');
     var pofActions = document.getElementById('pof-actions');
     var pofStartOver = document.getElementById('pof-start-over');
+    var pofOpen = document.getElementById('pof-open');
+    var pofPreviewDownload = document.getElementById('pof-preview-download');
+    var pofResultCard = document.getElementById('pof-result-card');
+    var pofVerificationId = document.getElementById('pof-verification-id');
+    var pofFileName = document.getElementById('pof-file-name');
+    var pofTemplateStatus = document.getElementById('pof-template-status');
     var pofBlobUrl = null;
     var mojoCapitalEmail = 'mojocapitalfunding@gmail.com';
 
@@ -234,7 +240,16 @@ document.addEventListener('DOMContentLoaded', function () {
         pofDownload.href = pofBlobUrl;
         pofDownload.download = result.filename;
       }
+      if (pofOpen) pofOpen.href = pofBlobUrl;
+      if (pofPreviewDownload) {
+        pofPreviewDownload.href = pofBlobUrl;
+        pofPreviewDownload.download = result.filename;
+      }
+      if (pofVerificationId) pofVerificationId.textContent = result.submissionId || 'Generated';
+      if (pofFileName) pofFileName.textContent = result.filename;
+      if (pofTemplateStatus) pofTemplateStatus.textContent = result.usedTemplate ? 'Exact MOJO template' : 'Fallback letter';
       if (pofPreviewFrame) pofPreviewFrame.src = pofBlobUrl;
+      if (pofResultCard) pofResultCard.hidden = false;
       if (pofActions) pofActions.hidden = false;
       if (pofPreview) pofPreview.hidden = false;
 
@@ -302,7 +317,11 @@ document.addEventListener('DOMContentLoaded', function () {
       pofStartOver.addEventListener('click', function () {
         if (pofBlobUrl) URL.revokeObjectURL(pofBlobUrl);
         pofBlobUrl = null;
+        if (pofDownload) pofDownload.removeAttribute('href');
+        if (pofOpen) pofOpen.removeAttribute('href');
+        if (pofPreviewDownload) pofPreviewDownload.removeAttribute('href');
         if (pofPreviewFrame) pofPreviewFrame.removeAttribute('src');
+        if (pofResultCard) pofResultCard.hidden = true;
         if (pofActions) pofActions.hidden = true;
         if (pofPreview) pofPreview.hidden = true;
         pofForm.reset();

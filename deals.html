@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=51">
+  <link rel="stylesheet" href="css/styles.css?v=52">
   <link rel="prefetch" href="/" as="document">
   <link rel="prefetch" href="/partnerships" as="document">
 </head>
@@ -607,14 +607,40 @@
             <span class="success-icon" aria-hidden="true">&#10003;</span>
             <h3 class="success-title">POF LETTER READY</h3>
             <p class="success-desc">
-              Your Proof of Funds letter has been generated. Preview it below and download
-              the PDF when you are ready to move.
+              Your Proof of Funds letter has been generated from the MOJO Capital template.
             </p>
-            <div class="pof-actions" id="pof-actions" hidden>
-              <a class="btn btn-primary btn-lg" id="pof-download" href="#" download="MOJO-Capital-Proof-of-Funds.pdf">Download PDF</a>
-              <button class="btn btn-outline btn-lg" type="button" id="pof-start-over">Create Another</button>
+
+            <div class="pof-result-card" id="pof-result-card" hidden>
+              <div class="pof-result-meta" aria-label="Generated proof of funds details">
+                <div>
+                  <span>Verification ID</span>
+                  <strong id="pof-verification-id">Pending</strong>
+                </div>
+                <div>
+                  <span>PDF File</span>
+                  <strong id="pof-file-name">MOJO-Capital-Proof-of-Funds.pdf</strong>
+                </div>
+                <div>
+                  <span>Template</span>
+                  <strong id="pof-template-status">MOJO Capital</strong>
+                </div>
+              </div>
+
+              <div class="pof-actions" id="pof-actions" hidden>
+                <a class="btn btn-primary btn-lg" id="pof-download" href="#" download="MOJO-Capital-Proof-of-Funds.pdf">Download PDF</a>
+                <a class="btn btn-outline btn-lg" id="pof-open" href="#" target="_blank" rel="noopener">Open Preview</a>
+                <button class="btn btn-outline btn-lg" type="button" id="pof-start-over">Create Another</button>
+              </div>
             </div>
+
             <div class="pof-preview" id="pof-preview" hidden>
+              <div class="pof-preview-header">
+                <div>
+                  <span>Document Preview</span>
+                  <strong>MOJO Capital Proof of Funds</strong>
+                </div>
+                <a id="pof-preview-download" href="#" download="MOJO-Capital-Proof-of-Funds.pdf">Download</a>
+              </div>
               <iframe id="pof-preview-frame" title="Proof of Funds PDF preview"></iframe>
             </div>
           </div>
@@ -816,7 +842,7 @@
   </footer>
 
   <script src="js/pdf-lib.min.js?v=1"></script>
-  <script src="js/pof-letter.js?v=1"></script>
-  <script src="js/main.js?v=34"></script>
+  <script src="js/pof-letter.js?v=2"></script>
+  <script src="js/main.js?v=35"></script>
 </body>
 </html>

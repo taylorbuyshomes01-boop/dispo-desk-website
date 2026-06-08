@@ -2514,29 +2514,109 @@ strong { font-weight: 600; color: var(--white); }
   line-height: 1.75;
 }
 
+.pof-result-card {
+  width: min(100%, 860px);
+  margin: 2rem auto 0;
+  padding: 1.25rem;
+  background: rgba(10, 10, 10, 0.55);
+  border: 1px solid rgba(201, 162, 39, 0.32);
+}
+
+.pof-result-meta {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr;
+  gap: 1px;
+  background: rgba(201, 162, 39, 0.18);
+  border: 1px solid rgba(201, 162, 39, 0.2);
+}
+
+.pof-result-meta div {
+  min-width: 0;
+  padding: 1rem;
+  background: #111;
+  text-align: left;
+}
+
+.pof-result-meta span,
+.pof-preview-header span {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-family: 'Oswald', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.pof-result-meta strong,
+.pof-preview-header strong {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  color: var(--white);
+}
+
 .pof-actions {
   display: flex;
   justify-content: center;
-  gap: 1rem;
+  gap: 0.75rem;
   flex-wrap: wrap;
-  margin: 2rem 0;
+  margin-top: 1.25rem;
+}
+
+.pof-actions .btn {
+  min-width: 180px;
 }
 
 .pof-preview {
-  width: min(100%, 760px);
-  margin: 2rem auto 0;
-  border: 1px solid rgba(201, 162, 39, 0.45);
+  width: min(100%, 860px);
+  margin: 1.5rem auto 0;
+  overflow: hidden;
+  border: 1px solid rgba(201, 162, 39, 0.35);
   background: #0f0f0f;
   box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+}
+
+.pof-preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid rgba(201, 162, 39, 0.28);
+  background: #111;
+  text-align: left;
+}
+
+.pof-preview-header a {
+  flex: 0 0 auto;
+  font-family: 'Oswald', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
 }
 
 .pof-preview iframe {
   display: block;
   width: 100%;
-  height: min(78vh, 820px);
-  min-height: 520px;
+  height: min(76vh, 780px);
+  min-height: 560px;
   border: 0;
-  background: #fff;
+  background: #f4f4f4;
+}
+
+@media (max-width: 700px) {
+  .pof-result-meta {
+    grid-template-columns: 1fr;
+  }
+
+  .pof-preview iframe {
+    min-height: 480px;
+  }
 }
 
 /* JV responsive */

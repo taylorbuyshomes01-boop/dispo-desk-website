@@ -66,6 +66,18 @@
       '.pdf';
   }
 
+  function truncateText(text, maxLength) {
+    const clean = String(text || '').replace(/\s+/g, ' ').trim();
+    if (clean.length <= maxLength) return clean;
+    return clean.slice(0, Math.max(0, maxLength - 1)).trim() + '...';
+  }
+
+  function requesterName(data) {
+    return [value(data, 'first_name', ''), value(data, 'last_name', '')].filter(Boolean).join(' ') ||
+      value(data, 'company_name', '') ||
+      'Buyer';
+  }
+
   async function loadTemplateDocument() {
     for (const url of TEMPLATE_URLS) {
       try {
@@ -92,15 +104,13 @@
   }
 
   async function fillTemplate(pdfDoc, data) {
-    const helvetica = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
-    const bold = await pdfDoc.embedFont(PDFLib.StandardFonts.HelveticaBold);
     const form = pdfDoc.getForm();
     const applicant = borrowerName(data);
+    const requester = requesterName(data);
     const address = value(data, 'pof_property_address', 'Property address TBD');
     const price = formatMoney(value(data, 'pof_purchase_price', ''));
     const closeDate = dateLabel(value(data, 'pof_closing_date', ''));
     const transaction = transactionLabel(value(data, 'pof_transaction_type', ''));
-    const notes = value(data, 'pof_notes', '');
     const issued = todayLabel();
     const submissionId = value(data, 'pof_submission_id', '');
 
@@ -114,61 +124,53 @@
     ].some(Boolean);
 
     if (filledFields) {
+      const helvetica = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
       form.updateFieldAppearances(helvetica);
       try { form.flatten(); } catch (err) {}
       return pdfDoc;
     }
 
-    const page = pdfDoc.getPages()[0];
-    const size = page.getSize();
-    const left = 72;
-    const top = size.height - 92;
-    const line = 24;
-
-    page.drawText(issued, {
-      x: size.width - 220,
-      y: top,
-      size: 10,
-      font: helvetica,
-      color: PDFLib.rgb(0.12, 0.12, 0.12)
+    const outputDoc = await PDFLib.PDFDocument.create();
+    const helvetica = await outputDoc.embedFont(PDFLib.StandardFonts.Helvetica);
+    const bold = await outputDoc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+    const templatePage = await outputDoc.embedPage(pdfDoc.getPages()[0]);
+    const page = outputDoc.addPage([templatePage.width, templatePage.height]);
+    page.drawRectangle({
+      x: 0,
+      y: 0,
+      width: templatePage.width,
+      height: templatePage.height,
+      color: PDFLib.rgb(1, 1, 1)
     });
-
-    page.drawText('Proof of Funds Request', {
-      x: left,
-      y: top - line * 2,
-      size: 15,
-      font: bold,
-      color: PDFLib.rgb(0.09, 0.28, 0.09)
+    page.drawPage(templatePage, {
+      x: 0,
+      y: 0,
+      width: templatePage.width,
+      height: templatePage.height
     });
+    const ink = PDFLib.rgb(0.04, 0.04, 0.04);
+    const muted = PDFLib.rgb(0.22, 0.22, 0.22);
 
-    [
-      ['Buyer / Entity', applicant],
-      ['Property', address],
-      ['Purchase Price', price],
-      ['Target Closing Date', closeDate],
-      ['Transaction Type', transaction]
-    ].forEach(function (row, index) {
-      const y = top - line * (4 + index);
-      page.drawText(row[0] + ':', { x: left, y, size: 10, font: bold, color: PDFLib.rgb(0.1, 0.1, 0.1) });
-      page.drawText(row[1], { x: left + 128, y, size: 10, font: helvetica, color: PDFLib.rgb(0.1, 0.1, 0.1) });
-    });
-
-    if (notes) {
-      page.drawText('Notes:', { x: left, y: top - line * 10, size: 10, font: bold, color: PDFLib.rgb(0.1, 0.1, 0.1) });
-      page.drawText(notes.slice(0, 180), { x: left + 128, y: top - line * 10, size: 9, font: helvetica, color: PDFLib.rgb(0.1, 0.1, 0.1), maxWidth: size.width - left * 2 - 128 });
-    }
+    page.drawText(truncateText(issued, 28), { x: 104, y: 604, size: 8.5, font: bold, color: ink });
+    page.drawText(truncateText(address, 48), { x: 184, y: 577, size: 8.5, font: bold, color: ink });
+    page.drawText(truncateText(requester, 26), { x: 190, y: 529, size: 8.5, font: bold, color: ink });
+    page.drawText(truncateText(applicant, 22), { x: 466, y: 529, size: 7.5, font: bold, color: ink });
+    page.drawText(truncateText(address, 46), { x: 245, y: 494, size: 8.5, font: bold, color: ink });
+    page.drawText(truncateText(price, 22), { x: 358, y: 473, size: 8.5, font: bold, color: ink });
+    page.drawText(truncateText(transaction, 22), { x: 285, y: 398, size: 8, font: bold, color: ink });
+    page.drawText(truncateText(closeDate, 22), { x: 106, y: 380, size: 8.5, font: bold, color: ink });
 
     if (submissionId) {
       page.drawText('Verification ID: ' + submissionId, {
-        x: left,
-        y: 42,
-        size: 8,
+        x: 66,
+        y: 83,
+        size: 7,
         font: helvetica,
-        color: PDFLib.rgb(0.35, 0.35, 0.35)
+        color: muted
       });
     }
 
-    return pdfDoc;
+    return outputDoc;
   }
 
   async function createFallbackLetter(data) {
@@ -236,6 +238,7 @@
     return {
       bytes: bytes,
       filename: safeFileName(data),
+      submissionId: value(data, 'pof_submission_id', ''),
       usedTemplate: Boolean(templateDoc)
     };
   }
