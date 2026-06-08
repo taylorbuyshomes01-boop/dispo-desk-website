@@ -189,15 +189,15 @@
     const ink = PDFLib.rgb(0.04, 0.04, 0.04);
     const muted = PDFLib.rgb(0.22, 0.22, 0.22);
 
-    drawCenteredText(page, issued, { x: 104, y: 604, width: 166, size: 8.5, font: bold, color: ink, maxLength: 28 });
-    drawCenteredText(page, address, { x: 184, y: 577, width: 230, size: 8.5, font: bold, color: ink, maxLength: 50 });
-    drawCenteredText(page, 'MOJO Capital LLC', { x: 188, y: 529, width: 174, size: 8.5, font: bold, color: ink, maxLength: 30 });
-    drawCenteredText(page, buyer, { x: 66, y: 506, width: 174, size: 8.5, minSize: 6, font: bold, color: ink, maxLength: 36 });
-    drawCenteredText(page, address, { x: 245, y: 494, width: 253, size: 8.5, minSize: 6, font: bold, color: ink, maxLength: 50 });
-    drawCenteredText(page, fundsAvailable, { x: 1038 / 3, y: 473, width: 195, size: 8.5, font: bold, color: ink, maxLength: 22 });
-    drawCenteredText(page, price, { x: 276, y: 452, width: 110, size: 8.5, font: bold, color: ink, maxLength: 22 });
-    drawCenteredText(page, transaction, { x: 285, y: 398, width: 105, size: 8, minSize: 6, font: bold, color: ink, maxLength: 28 });
-    drawCenteredText(page, closeDate, { x: 106, y: 380, width: 103, size: 8.5, font: bold, color: ink, maxLength: 22 });
+    drawCenteredText(page, issued, { x: 104, y: 603.5, width: 166, size: 10, minSize: 8, font: bold, color: ink, maxLength: 28 });
+    drawCenteredText(page, address, { x: 184, y: 576.5, width: 230, size: 10, minSize: 7.5, font: bold, color: ink, maxLength: 50 });
+    drawCenteredText(page, 'MOJO Capital LLC', { x: 188, y: 528.5, width: 174, size: 10, minSize: 8, font: bold, color: ink, maxLength: 30 });
+    drawCenteredText(page, buyer, { x: 66, y: 505.5, width: 174, size: 10, minSize: 7, font: bold, color: ink, maxLength: 36 });
+    drawCenteredText(page, address, { x: 245, y: 493.5, width: 253, size: 10, minSize: 7, font: bold, color: ink, maxLength: 50 });
+    drawCenteredText(page, fundsAvailable, { x: 346, y: 472.5, width: 195, size: 10, minSize: 8, font: bold, color: ink, maxLength: 22 });
+    drawCenteredText(page, price, { x: 276, y: 451.5, width: 110, size: 10, minSize: 8, font: bold, color: ink, maxLength: 22 });
+    drawCenteredText(page, transaction, { x: 285, y: 397.5, width: 105, size: 9.5, minSize: 7, font: bold, color: ink, maxLength: 28 });
+    drawCenteredText(page, closeDate, { x: 106, y: 379.5, width: 103, size: 10, minSize: 8, font: bold, color: ink, maxLength: 22 });
 
     if (submissionId) {
       page.drawText('Verification ID: ' + submissionId, {
