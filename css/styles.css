@@ -2159,15 +2159,6 @@ input[type="date"].form-input {
   color: var(--white);
 }
 
-input[type="date"].form-input::-webkit-datetime-edit,
-input[type="date"].form-input::-webkit-datetime-edit-fields-wrapper,
-input[type="date"].form-input::-webkit-datetime-edit-month-field,
-input[type="date"].form-input::-webkit-datetime-edit-day-field,
-input[type="date"].form-input::-webkit-datetime-edit-year-field,
-input[type="date"].form-input::-webkit-datetime-edit-text {
-  color: var(--white);
-}
-
 input[type="date"].form-input::-webkit-calendar-picker-indicator {
   filter: brightness(0) invert(1);
   opacity: 0.8;
