@@ -2,27 +2,24 @@
 (function () {
   'use strict';
 
-  var GOLD   = '#C9A227';
-  var GREEN  = '#22A84A';
-  var COOL   = '#3B6FA0';
-  var WARM   = '#8C7A4C';
+  var GOLD = '#F2C94C';
 
   /* Color stops for home value scale */
   var HV_STOPS = [
-    { val: 100000,  hex: '#3B6FA0' },
-    { val: 250000,  hex: '#7C6A38' },
-    { val: 350000,  hex: '#C9A227' },
-    { val: 500000,  hex: '#E8C63A' },
-    { val: 700000,  hex: '#22A84A' }
+    { val: 100000,  hex: '#4DB6FF' },
+    { val: 250000,  hex: '#28D6A3' },
+    { val: 350000,  hex: '#F2C94C' },
+    { val: 500000,  hex: '#FF8A3D' },
+    { val: 700000,  hex: '#FF4F6D' }
   ];
 
   /* Color stops for YoY growth scale */
   var HVG_STOPS = [
-    { val: -3,  hex: '#3B6FA0' },
-    { val: 0,   hex: '#6B6B6B' },
-    { val: 2,   hex: '#8C7A38' },
-    { val: 4,   hex: '#C9A227' },
-    { val: 7,   hex: '#22A84A' }
+    { val: -3,  hex: '#4DB6FF' },
+    { val: 0,   hex: '#9AA3AF' },
+    { val: 2,   hex: '#28D6A3' },
+    { val: 4,   hex: '#F2C94C' },
+    { val: 7,   hex: '#FF4F6D' }
   ];
 
   function hexToRgb(hex) {
@@ -57,13 +54,13 @@
   }
 
   function getRadius(pop) {
-    if (pop >= 5000000)  return 18;
-    if (pop >= 2000000)  return 14;
-    if (pop >= 1000000)  return 11;
-    if (pop >= 500000)   return 9;
-    if (pop >= 200000)   return 7;
-    if (pop >= 100000)   return 6;
-    return 5;
+    if (pop >= 5000000)  return 24;
+    if (pop >= 2000000)  return 20;
+    if (pop >= 1000000)  return 16;
+    if (pop >= 500000)   return 13;
+    if (pop >= 200000)   return 10;
+    if (pop >= 100000)   return 8;
+    return 7;
   }
 
   function fmtCurrency(v) {
@@ -96,7 +93,10 @@
 
   function buildTooltip(metro) {
     return '<div class="map-tip">' +
-      '<div class="map-tip-city">' + metro.name + '</div>' +
+      '<div class="map-tip-top">' +
+        '<div class="map-tip-city">' + metro.name + '</div>' +
+        '<div class="map-tip-pill">' + (activeMetric === 'hvg' ? fmtPct(metro.hvg) : fmtCurrency(metro.hv)) + '</div>' +
+      '</div>' +
       '<div class="map-tip-row"><span class="map-tip-key">Home Value</span><span class="map-tip-val">' + fmtCurrency(metro.hv) + '</span></div>' +
       '<div class="map-tip-row"><span class="map-tip-key">YoY Growth</span><span class="map-tip-val ' + (metro.hvg >= 3 ? 'map-tip-hot' : metro.hvg < 0 ? 'map-tip-cool' : '') + '">' + fmtPct(metro.hvg) + '</span></div>' +
       '<div class="map-tip-row"><span class="map-tip-key">Overvalued</span><span class="map-tip-val">' + fmtPct(metro.ov) + '</span></div>' +
@@ -107,7 +107,7 @@
 
   function updateColors() {
     markers.forEach(function(obj) {
-      obj.circle.setStyle({ fillColor: getColor(obj.metro), color: getColor(obj.metro) });
+      obj.circle.setStyle({ fillColor: getColor(obj.metro) });
       obj.circle.bindTooltip(buildTooltip(obj.metro), { className: 'map-tip-wrap', sticky: true, direction: 'top', offset: [0, -6] });
     });
   }
@@ -148,10 +148,11 @@
       var circle = L.circleMarker([metro.lat, metro.lng], {
         radius: radius,
         fillColor: color,
-        color: color,
-        weight: 1.5,
-        opacity: 0.85,
-        fillOpacity: 0.72
+        color: '#FFFFFF',
+        weight: 2,
+        opacity: 0.92,
+        fillOpacity: 0.9,
+        className: 'market-bubble'
       });
 
       circle.bindTooltip(buildTooltip(metro), {
@@ -163,6 +164,23 @@
 
       circle.addTo(map);
       markers.push({ circle: circle, metro: metro });
+
+      circle.on('mouseover', function() {
+        circle.setRadius(radius + 4);
+        circle.setStyle({
+          weight: 3,
+          fillOpacity: 1
+        });
+        circle.bringToFront();
+      });
+
+      circle.on('mouseout', function() {
+        circle.setRadius(radius);
+        circle.setStyle({
+          weight: 2,
+          fillOpacity: 0.9
+        });
+      });
     });
 
     /* Metric toggle */
