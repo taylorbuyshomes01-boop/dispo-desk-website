@@ -210,21 +210,134 @@ document.addEventListener('DOMContentLoaded', function () {
   var pofFormSuccess = document.getElementById('pof-form-success');
 
   if (pofForm && pofFormSuccess) {
-    pofForm.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var data = {};
-      new FormData(pofForm).forEach(function (val, key) { data[key] = val; });
+    var pofDownload = document.getElementById('pof-download');
+    var pofPreview = document.getElementById('pof-preview');
+    var pofPreviewFrame = document.getElementById('pof-preview-frame');
+    var pofActions = document.getElementById('pof-actions');
+    var pofStartOver = document.getElementById('pof-start-over');
+    var pofBlobUrl = null;
+    var mojoCapitalEmail = 'mojocapitalfunding@gmail.com';
 
-      /* TODO: Replace POF_WEBHOOK_ID with actual GHL POF webhook URL */
-      fetch('https://services.leadconnectorhq.com/hooks/JWrxhCfzKypakgaWZVom/webhook-trigger/POF_WEBHOOK_ID', {
+    function setPofLoading(isLoading) {
+      var btn = pofForm.querySelector('.form-submit-btn');
+      if (!btn) return;
+      btn.disabled = isLoading;
+      btn.textContent = isLoading ? 'Generating Letter...' : 'Request My POF Letter';
+    }
+
+    function showPofResult(result) {
+      if (pofBlobUrl) URL.revokeObjectURL(pofBlobUrl);
+      var blob = new Blob([result.bytes], { type: 'application/pdf' });
+      pofBlobUrl = URL.createObjectURL(blob);
+
+      if (pofDownload) {
+        pofDownload.href = pofBlobUrl;
+        pofDownload.download = result.filename;
+      }
+      if (pofPreviewFrame) pofPreviewFrame.src = pofBlobUrl;
+      if (pofActions) pofActions.hidden = false;
+      if (pofPreview) pofPreview.hidden = false;
+
+      pofForm.classList.add('hidden');
+      pofFormSuccess.classList.add('visible');
+      pofFormSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function createPofSubmissionId() {
+      var stamp = new Date().toISOString().replace(/[-:.TZ]/g, '').slice(0, 14);
+      var random = Math.random().toString(36).slice(2, 8).toUpperCase();
+      return 'POF-' + stamp + '-' + random;
+    }
+
+    function labelSelectValue(selectId, fallback) {
+      var select = document.getElementById(selectId);
+      if (!select || select.selectedIndex < 0) return fallback || '';
+      return select.options[select.selectedIndex].text || fallback || '';
+    }
+
+    function buildMojoEmailBody(data) {
+      return [
+        'A new Proof of Funds letter was generated on godispodesk.com.',
+        '',
+        'Verification ID: ' + data.pof_submission_id,
+        'Generated At: ' + data.pof_generated_at,
+        '',
+        'Requester:',
+        data.first_name + ' ' + data.last_name,
+        data.company_name ? 'Company / Entity: ' + data.company_name : 'Company / Entity: Not provided',
+        'Email: ' + data.email,
+        'Phone: ' + data.phone,
+        '',
+        'Deal:',
+        'Property Address: ' + data.pof_property_address,
+        'Purchase Price: ' + data.pof_purchase_price,
+        'Target Closing Date: ' + data.pof_closing_date,
+        'Transaction Type: ' + data.pof_transaction_type_label,
+        '',
+        'Notes:',
+        data.pof_notes || 'None provided',
+        '',
+        'Use this verification ID and deal summary to confirm the letter if the buyer, seller, title company, or agent calls.'
+      ].join('\n');
+    }
+
+    function sendPofNotification(data, result) {
+      var notificationPayload = Object.assign({}, data, {
+        pof_pdf_filename: result.filename,
+        pof_template_used: result.usedTemplate ? 'yes' : 'no',
+        notification_email: mojoCapitalEmail,
+        notification_subject: 'POF Generated - ' + data.pof_submission_id + ' - ' + data.pof_property_address,
+        notification_body: buildMojoEmailBody(data)
+      });
+
+      /* Configure this GHL webhook/workflow to send notification_email the notification_subject/body. */
+      return fetch('https://services.leadconnectorhq.com/hooks/JWrxhCfzKypakgaWZVom/webhook-trigger/POF_WEBHOOK_ID', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      }).finally(function () {
-        pofForm.classList.add('hidden');
-        pofFormSuccess.classList.add('visible');
-        pofFormSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        body: JSON.stringify(notificationPayload)
+      }).catch(function () {});
+    }
+
+    if (pofStartOver) {
+      pofStartOver.addEventListener('click', function () {
+        if (pofBlobUrl) URL.revokeObjectURL(pofBlobUrl);
+        pofBlobUrl = null;
+        if (pofPreviewFrame) pofPreviewFrame.removeAttribute('src');
+        if (pofActions) pofActions.hidden = true;
+        if (pofPreview) pofPreview.hidden = true;
+        pofForm.reset();
+        pofForm.querySelectorAll('.form-select').forEach(function (sel) {
+          sel.classList.remove('selected');
+        });
+        pofForm.classList.remove('hidden');
+        pofFormSuccess.classList.remove('visible');
+        pofForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
+    }
+
+    pofForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (!pofForm.checkValidity()) {
+        pofForm.reportValidity();
+        return;
+      }
+
+      setPofLoading(true);
+      var data = {};
+      new FormData(pofForm).forEach(function (val, key) { data[key] = val; });
+      data.pof_submission_id = createPofSubmissionId();
+      data.pof_generated_at = new Date().toISOString();
+      data.pof_transaction_type_label = labelSelectValue('p-transaction', data.pof_transaction_type);
+
+      try {
+        var result = await window.DispoDeskPofLetter.generate(data);
+        sendPofNotification(data, result);
+        showPofResult(result);
+      } catch (err) {
+        alert('We could not generate the PDF in this browser. Please try again or contact the team.');
+      } finally {
+        setPofLoading(false);
+      }
     });
   }
 

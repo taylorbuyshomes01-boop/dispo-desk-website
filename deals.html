@@ -6,7 +6,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; script-src 'self'; connect-src https://services.leadconnectorhq.com;">
+        content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; script-src 'self'; connect-src 'self' https://services.leadconnectorhq.com; frame-src 'self' blob:; object-src 'self' blob:;">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="description"
         content="Submit your real estate deal for a fast funding review or request a same-day Proof of Funds letter — direct through Dispo Desk. Real capital. Real speed. Zero runaround.">
@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=50">
+  <link rel="stylesheet" href="css/styles.css?v=51">
   <link rel="prefetch" href="/" as="document">
   <link rel="prefetch" href="/partnerships" as="document">
 </head>
@@ -605,12 +605,18 @@
           <!-- SUCCESS STATE -->
           <div class="form-success" id="pof-form-success" aria-live="polite">
             <span class="success-icon" aria-hidden="true">&#10003;</span>
-            <h3 class="success-title">REQUEST RECEIVED</h3>
+            <h3 class="success-title">POF LETTER READY</h3>
             <p class="success-desc">
-              We have your Proof of Funds request. Our team will review and issue your
-              letter as fast as possible. Check your email and stay ready to move.
+              Your Proof of Funds letter has been generated. Preview it below and download
+              the PDF when you are ready to move.
             </p>
-            <a href="/" class="btn btn-primary mt-xl">Back to Home</a>
+            <div class="pof-actions" id="pof-actions" hidden>
+              <a class="btn btn-primary btn-lg" id="pof-download" href="#" download="MOJO-Capital-Proof-of-Funds.pdf">Download PDF</a>
+              <button class="btn btn-outline btn-lg" type="button" id="pof-start-over">Create Another</button>
+            </div>
+            <div class="pof-preview" id="pof-preview" hidden>
+              <iframe id="pof-preview-frame" title="Proof of Funds PDF preview"></iframe>
+            </div>
           </div>
 
           <!-- FORM -->
@@ -809,6 +815,8 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=33"></script>
+  <script src="js/pdf-lib.min.js?v=1"></script>
+  <script src="js/pof-letter.js?v=1"></script>
+  <script src="js/main.js?v=34"></script>
 </body>
 </html>
