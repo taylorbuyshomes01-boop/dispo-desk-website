@@ -128,20 +128,7 @@
     return null;
   }
 
-  function setTextField(form, names, text) {
-    const fields = form.getFields();
-    const wanted = names.map(function (name) { return name.toLowerCase(); });
-    const field = fields.find(function (candidate) {
-      const name = candidate.getName().toLowerCase();
-      return wanted.some(function (part) { return name.includes(part); });
-    });
-    if (!field || typeof field.setText !== 'function') return false;
-    field.setText(text);
-    return true;
-  }
-
   async function fillTemplate(pdfDoc, data) {
-    const form = pdfDoc.getForm();
     const buyer = requesterName(data);
     const address = value(data, 'pof_property_address', 'Property address TBD');
     const purchasePriceRaw = value(data, 'pof_purchase_price', '');
@@ -151,22 +138,6 @@
     const transaction = transactionLabel(value(data, 'pof_transaction_type', ''));
     const issued = todayLabel();
     const submissionId = value(data, 'pof_submission_id', '');
-
-    const filledFields = [
-      setTextField(form, ['date', 'issued'], issued),
-      setTextField(form, ['name', 'buyer', 'borrower', 'entity', 'company'], buyer),
-      setTextField(form, ['address', 'property'], address),
-      setTextField(form, ['price', 'amount', 'funds', 'purchase'], price),
-      setTextField(form, ['closing', 'close'], closeDate),
-      setTextField(form, ['transaction', 'type'], transaction)
-    ].some(Boolean);
-
-    if (filledFields) {
-      const helvetica = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
-      form.updateFieldAppearances(helvetica);
-      try { form.flatten(); } catch (err) {}
-      return pdfDoc;
-    }
 
     const outputDoc = await PDFLib.PDFDocument.create();
     const helvetica = await outputDoc.embedFont(PDFLib.StandardFonts.Helvetica);
@@ -189,15 +160,15 @@
     const ink = PDFLib.rgb(0.04, 0.04, 0.04);
     const muted = PDFLib.rgb(0.22, 0.22, 0.22);
 
-    drawCenteredText(page, issued, { x: 104, y: 603.5, width: 166, size: 10, minSize: 8, font: bold, color: ink, maxLength: 28 });
-    drawCenteredText(page, address, { x: 184, y: 576.5, width: 230, size: 10, minSize: 7.5, font: bold, color: ink, maxLength: 50 });
-    drawCenteredText(page, 'MOJO Capital LLC', { x: 188, y: 528.5, width: 174, size: 10, minSize: 8, font: bold, color: ink, maxLength: 30 });
-    drawCenteredText(page, buyer, { x: 66, y: 505.5, width: 174, size: 10, minSize: 7, font: bold, color: ink, maxLength: 36 });
-    drawCenteredText(page, address, { x: 245, y: 493.5, width: 253, size: 10, minSize: 7, font: bold, color: ink, maxLength: 50 });
-    drawCenteredText(page, fundsAvailable, { x: 346, y: 472.5, width: 195, size: 10, minSize: 8, font: bold, color: ink, maxLength: 22 });
-    drawCenteredText(page, price, { x: 276, y: 451.5, width: 110, size: 10, minSize: 8, font: bold, color: ink, maxLength: 22 });
-    drawCenteredText(page, transaction, { x: 285, y: 397.5, width: 105, size: 9.5, minSize: 7, font: bold, color: ink, maxLength: 28 });
-    drawCenteredText(page, closeDate, { x: 106, y: 379.5, width: 103, size: 10, minSize: 8, font: bold, color: ink, maxLength: 22 });
+    drawCenteredText(page, issued, { x: 104, y: 607, width: 166, size: 10, minSize: 8, font: bold, color: ink, maxLength: 28 });
+    drawCenteredText(page, address, { x: 184, y: 580, width: 230, size: 10, minSize: 7.5, font: bold, color: ink, maxLength: 50 });
+    drawCenteredText(page, 'MOJO Capital LLC', { x: 188, y: 532, width: 174, size: 10, minSize: 8, font: bold, color: ink, maxLength: 30 });
+    drawCenteredText(page, buyer, { x: 66, y: 509, width: 174, size: 10, minSize: 7, font: bold, color: ink, maxLength: 36 });
+    drawCenteredText(page, address, { x: 245, y: 497, width: 253, size: 10, minSize: 7, font: bold, color: ink, maxLength: 50 });
+    drawCenteredText(page, fundsAvailable, { x: 329, y: 473.5, width: 166, size: 10, minSize: 8, font: bold, color: ink, maxLength: 22 });
+    drawCenteredText(page, price, { x: 276, y: 455, width: 110, size: 10, minSize: 8, font: bold, color: ink, maxLength: 22 });
+    drawCenteredText(page, transaction, { x: 285, y: 401, width: 105, size: 9.5, minSize: 7, font: bold, color: ink, maxLength: 28 });
+    drawCenteredText(page, closeDate, { x: 106, y: 383, width: 103, size: 10, minSize: 8, font: bold, color: ink, maxLength: 22 });
 
     if (submissionId) {
       page.drawText('Verification ID: ' + submissionId, {
