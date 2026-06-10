@@ -190,10 +190,14 @@ document.addEventListener('DOMContentLoaded', function () {
       e.preventDefault();
       var data = {};
       new FormData(dealForm).forEach(function (val, key) { data[key] = val; });
-      data.full_address = [data.property_address, data.city, data.state, data.zip].filter(Boolean).join(', ');
+      if (!data.full_address) {
+        data.full_address = [data.property_address, data.city, data.state, data.zip].filter(Boolean).join(', ');
+      }
+      if (!data.property_address && data.full_address) {
+        data.property_address = data.full_address;
+      }
 
-      /* TODO: Replace DEAL_WEBHOOK_ID with actual GHL deal submission webhook URL */
-      fetch('https://services.leadconnectorhq.com/hooks/JWrxhCfzKypakgaWZVom/webhook-trigger/DEAL_WEBHOOK_ID', {
+      fetch('https://services.leadconnectorhq.com/hooks/JWrxhCfzKypakgaWZVom/webhook-trigger/a9b79ff7-7a24-4ff5-909d-0da18354a071', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
