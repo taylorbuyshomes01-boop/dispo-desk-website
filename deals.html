@@ -460,33 +460,27 @@
               <div class="form-grid">
 
                 <div class="form-field form-field-full">
-                  <label class="form-label" for="d-full-address">Full Property Address <span class="required-star" aria-hidden="true">*</span></label>
-                  <input class="form-input" id="d-full-address" name="full_address"
-                         type="text" autocomplete="street-address" placeholder="123 Main St, Dallas, TX 75201" required>
-                </div>
-
-                <div class="form-field form-field-full">
-                  <label class="form-label" for="d-address">Street Address</label>
+                  <label class="form-label" for="d-address">Street Address <span class="required-star" aria-hidden="true">*</span></label>
                   <input class="form-input" id="d-address" name="property_address"
-                         type="text" placeholder="123 Main St">
+                         type="text" autocomplete="street-address" placeholder="123 Main St" required>
                 </div>
 
                 <div class="form-field">
-                  <label class="form-label" for="d-city">City</label>
+                  <label class="form-label" for="d-city">City <span class="required-star" aria-hidden="true">*</span></label>
                   <input class="form-input" id="d-city" name="city"
-                         type="text" placeholder="Dallas">
+                         type="text" autocomplete="address-level2" placeholder="Dallas" required>
                 </div>
 
                 <div class="form-field">
-                  <label class="form-label" for="d-state">State</label>
+                  <label class="form-label" for="d-state">State <span class="required-star" aria-hidden="true">*</span></label>
                   <input class="form-input" id="d-state" name="state"
-                         type="text" placeholder="TX" maxlength="2">
+                         type="text" autocomplete="address-level1" placeholder="TX" maxlength="2" required>
                 </div>
 
                 <div class="form-field">
-                  <label class="form-label" for="d-zip">ZIP Code</label>
+                  <label class="form-label" for="d-zip">ZIP Code <span class="required-star" aria-hidden="true">*</span></label>
                   <input class="form-input" id="d-zip" name="zip"
-                         type="text" placeholder="75201">
+                         type="text" autocomplete="postal-code" placeholder="75201" required>
                 </div>
 
                 <div class="form-field">
@@ -832,6 +826,6 @@
 
   <script src="js/pdf-lib.min.js?v=1"></script>
   <script src="js/pof-letter.js?v=8"></script>
-  <script src="js/main.js?v=37"></script>
+  <script src="js/main.js?v=38"></script>
 </body>
 </html>

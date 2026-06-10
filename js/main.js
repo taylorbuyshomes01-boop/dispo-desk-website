@@ -190,12 +190,7 @@ document.addEventListener('DOMContentLoaded', function () {
       e.preventDefault();
       var data = {};
       new FormData(dealForm).forEach(function (val, key) { data[key] = val; });
-      if (!data.full_address) {
-        data.full_address = [data.property_address, data.city, data.state, data.zip].filter(Boolean).join(', ');
-      }
-      if (!data.property_address && data.full_address) {
-        data.property_address = data.full_address;
-      }
+      data.full_address = [data.property_address, data.city, data.state, data.zip].filter(Boolean).join(', ');
 
       fetch('https://services.leadconnectorhq.com/hooks/JWrxhCfzKypakgaWZVom/webhook-trigger/a9b79ff7-7a24-4ff5-909d-0da18354a071', {
         method: 'POST',
