@@ -361,6 +361,44 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  /* === COLLABORATION INTAKE FORM — posts to GHL webhook === */
+  var collaborationForm = document.getElementById('collaboration-form');
+  var collaborationFormSuccess = document.getElementById('collaboration-form-success');
+
+  if (collaborationForm && collaborationFormSuccess) {
+    collaborationForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!collaborationForm.checkValidity()) {
+        collaborationForm.reportValidity();
+        return;
+      }
+
+      var data = {};
+      new FormData(collaborationForm).forEach(function (val, key) {
+        if (key === 'lead_generation_strategy') return;
+        data[key] = val;
+      });
+
+      data.lead_generation_strategy = Array.from(
+        collaborationForm.querySelectorAll('input[name="lead_generation_strategy"]:checked')
+      ).map(function (cb) { return cb.value; }).join(', ');
+      data.notification_email = 'joey@lschomeinvestments.org';
+      data.notification_subject = 'New Collaboration Intake - ' + data.first_name + ' ' + data.last_name;
+      data.submitted_at = new Date().toISOString();
+      data.source = 'godispodesk.com/collaboration-intake';
+
+      fetch('https://services.leadconnectorhq.com/hooks/JWrxhCfzKypakgaWZVom/webhook-trigger/0ac6210b-34c5-44b6-9b1f-d9302bb3f940', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      }).finally(function () {
+        collaborationForm.classList.add('hidden');
+        collaborationFormSuccess.classList.add('visible');
+        collaborationFormSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
+  }
+
   /* === BUYERS LIST FORM === */
   var buyersFormEl      = document.getElementById('buyers-form-el');
   var buyersFormSuccess = document.getElementById('buyers-form-success');

@@ -6,7 +6,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; script-src 'self'; connect-src 'none';">
+        content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; script-src 'self'; connect-src 'self' https://services.leadconnectorhq.com;">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="description"
         content="Apply to collaborate with Dispo Desk as a wholesaler, investor, or licensed real estate agent. Submit your intake form for review before scheduling.">
@@ -144,18 +144,23 @@
         </div>
 
         <div class="form-card fade-up mt-xl">
+          <div class="form-success" id="collaboration-form-success" aria-live="polite">
+            <div class="success-icon" aria-hidden="true">&#10003;</div>
+            <h3 class="success-title">INTAKE RECEIVED</h3>
+            <p class="success-desc">
+              Thanks for submitting your collaboration intake. Our team will review your answers
+              and send the scheduling link manually if it looks like a fit.
+            </p>
+            <a href="/jv" class="btn btn-primary mt-xl">Back to JV</a>
+          </div>
+
           <form id="collaboration-form"
                 name="collaboration-intake"
                 method="POST"
-                action="/collaboration-intake"
-                data-netlify="true"
-                netlify-honeypot="bot-field"
+                action="#"
+                novalidate
                 aria-labelledby="collaboration-form-heading">
-            <input type="hidden" name="form-name" value="collaboration-intake">
-            <input type="hidden" name="recipient_email" value="joey@lschomeinvestments.org">
-            <p class="hidden">
-              <label>Do not fill this out: <input name="bot-field"></label>
-            </p>
+            <input type="hidden" name="form_name" value="collaboration-intake">
 
             <fieldset class="form-fieldset">
               <legend class="form-legend">Contact Info</legend>
@@ -357,6 +362,6 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=33"></script>
+  <script src="js/main.js?v=34"></script>
 </body>
 </html>
