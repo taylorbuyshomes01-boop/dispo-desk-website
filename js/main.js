@@ -349,82 +349,134 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  /* === 30 FOR 30 COUNTDOWN TIMER — 1st & 3rd Tuesday, 7PM ET === */
+  /* === 30 FOR 30 COUNTDOWN TIMER — 1st & 3rd Tuesday, 7PM ET, starts Aug 4 2026 === */
   (function () {
     var cdDays    = document.getElementById('cd-days');
     var cdHours   = document.getElementById('cd-hours');
     var cdMins    = document.getElementById('cd-mins');
     var cdSecs    = document.getElementById('cd-secs');
-    var nextDateEl = document.getElementById('next-meeting-date');
+    var cdDot     = document.getElementById('cd-status-dot');
+    var cdLabel   = document.getElementById('cd-status-label');
+    var cdDate    = document.getElementById('cd-session-date');
+    var cdNote    = document.getElementById('cd-note');
+    var meetBtn   = document.getElementById('meet-btn');
+    var meetTxt   = document.getElementById('meet-btn-text');
 
     if (!cdDays) return;
 
     function pad(n) { return String(n).padStart(2, '0'); }
 
-    /* Returns UTC ms for 7PM Eastern time on the given calendar date */
-    function meetingUTC(year, month, day) {
-      var noonUTC = new Date(Date.UTC(year, month, day, 12, 0, 0));
-      var etHour = 8; /* fallback: EDT (UTC-4) */
+    /* UTC ms for 7PM Eastern on a calendar date */
+    function startUTC(y, mo, d) {
+      var noon = new Date(Date.UTC(y, mo, d, 12, 0, 0));
+      var etH = 8;
       try {
-        var parts = new Intl.DateTimeFormat('en-US', {
+        var p = new Intl.DateTimeFormat('en-US', {
           timeZone: 'America/New_York', hour: 'numeric', hour12: false
-        }).formatToParts(noonUTC);
-        var h = parts.find(function (p) { return p.type === 'hour'; });
-        if (h) etHour = parseInt(h.value, 10);
+        }).formatToParts(noon).find(function (x) { return x.type === 'hour'; });
+        if (p) etH = parseInt(p.value, 10);
       } catch (e) {}
-      var etOffset = 12 - etHour; /* 4 for EDT, 5 for EST */
-      return Date.UTC(year, month, day, 0, 0, 0) + (19 + etOffset) * 3600000;
+      return Date.UTC(y, mo, d, 0, 0, 0) + (19 + (12 - etH)) * 3600000;
     }
 
-    function getNextMeeting() {
-      var now = Date.now();
-      var candidates = [];
-      for (var m = 0; m <= 2; m++) {
-        var ref  = new Date();
-        ref.setMonth(ref.getMonth() + m);
+    /* UTC ms for midnight ET on the same calendar date (end of session) */
+    function endUTC(y, mo, d) {
+      var noon = new Date(Date.UTC(y, mo, d, 12, 0, 0));
+      var etH = 8;
+      try {
+        var p = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'America/New_York', hour: 'numeric', hour12: false
+        }).formatToParts(noon).find(function (x) { return x.type === 'hour'; });
+        if (p) etH = parseInt(p.value, 10);
+      } catch (e) {}
+      return Date.UTC(y, mo, d, 0, 0, 0) + (24 + (12 - etH)) * 3600000;
+    }
+
+    /* Series starts Aug 4 2026 — filter out any earlier dates */
+    var SERIES_START = startUTC(2026, 7, 4); /* month is 0-indexed: 7 = August */
+
+    function buildMeetings() {
+      var list = [];
+      for (var m = 0; m <= 3; m++) {
+        var ref = new Date();
         ref.setDate(1);
-        var y  = ref.getFullYear();
-        var mo = ref.getMonth();
-        /* Find first Tuesday */
+        ref.setMonth(ref.getMonth() + m);
+        var y = ref.getFullYear(), mo = ref.getMonth();
         var d = new Date(y, mo, 1);
         while (d.getDay() !== 2) d.setDate(d.getDate() + 1);
-        var firstTue = d.getDate();
-        candidates.push(meetingUTC(y, mo, firstTue));        /* 1st Tuesday */
-        candidates.push(meetingUTC(y, mo, firstTue + 14));   /* 3rd Tuesday */
+        var first = d.getDate();
+        [first, first + 14].forEach(function (day) {
+          var s = startUTC(y, mo, day);
+          if (s >= SERIES_START) {
+            list.push({ start: s, end: endUTC(y, mo, day), y: y, mo: mo, day: day });
+          }
+        });
       }
-      candidates.sort(function (a, b) { return a - b; });
-      for (var i = 0; i < candidates.length; i++) {
-        if (candidates[i] > now) return candidates[i];
-      }
-      return null;
+      list.sort(function (a, b) { return a.start - b.start; });
+      return list;
     }
 
     function tick() {
-      var next = getNextMeeting();
+      var now  = Date.now();
+      var list = buildMeetings();
+
+      /* Are we live right now? */
+      var live = null;
+      for (var i = 0; i < list.length; i++) {
+        if (now >= list[i].start && now < list[i].end) { live = list[i]; break; }
+      }
+
+      if (live) {
+        /* ── LIVE STATE ── */
+        cdDays.textContent  = '00';
+        cdHours.textContent = '00';
+        cdMins.textContent  = '00';
+        cdSecs.textContent  = '00';
+        if (cdDot)   { cdDot.className = 'cd-status-dot live'; }
+        if (cdLabel) { cdLabel.textContent = 'LIVE NOW'; }
+        if (cdDate)  { cdDate.textContent  = 'HAPPENING NOW — WE\'RE ON'; }
+        if (meetBtn) {
+          meetBtn.classList.remove('cd-btn-locked');
+          meetBtn.classList.add('cd-btn-live');
+          meetBtn.removeAttribute('aria-disabled');
+        }
+        if (meetTxt) { meetTxt.textContent = 'JOIN NOW — LIVE'; }
+        if (cdNote)  { cdNote.textContent  = 'Session ends at midnight ET'; }
+        return;
+      }
+
+      /* ── COUNTDOWN STATE ── */
+      var next = null;
+      for (var j = 0; j < list.length; j++) {
+        if (list[j].start > now) { next = list[j]; break; }
+      }
       if (!next) return;
-      var diff = next - Date.now();
-      if (diff <= 0) { setTimeout(tick, 30000); return; }
 
-      var d = Math.floor(diff / 86400000);
-      var h = Math.floor((diff % 86400000) / 3600000);
-      var m = Math.floor((diff % 3600000)  / 60000);
-      var s = Math.floor((diff % 60000)    / 1000);
+      var diff = next.start - now;
+      cdDays.textContent  = pad(Math.floor(diff / 86400000));
+      cdHours.textContent = pad(Math.floor((diff % 86400000) / 3600000));
+      cdMins.textContent  = pad(Math.floor((diff % 3600000)  / 60000));
+      cdSecs.textContent  = pad(Math.floor((diff % 60000)    / 1000));
 
-      cdDays.textContent  = pad(d);
-      cdHours.textContent = pad(h);
-      cdMins.textContent  = pad(m);
-      cdSecs.textContent  = pad(s);
-
-      if (nextDateEl) {
+      if (cdDot)   { cdDot.className = 'cd-status-dot'; }
+      if (cdLabel) { cdLabel.textContent = 'NEXT SESSION'; }
+      if (cdDate) {
         try {
-          nextDateEl.textContent = new Intl.DateTimeFormat('en-US', {
+          cdDate.textContent = new Intl.DateTimeFormat('en-US', {
             timeZone: 'America/New_York',
-            weekday: 'short', month: 'short', day: 'numeric'
-          }).format(new Date(next)) + ' · 7:00 PM ET';
+            weekday: 'long', month: 'long', day: 'numeric'
+          }).format(new Date(next.start)) + '  ·  7:00 PM ET';
         } catch (e) {
-          nextDateEl.textContent = new Date(next).toDateString() + ' · 7:00 PM ET';
+          cdDate.textContent = new Date(next.start).toDateString() + ' · 7:00 PM ET';
         }
       }
+      if (meetBtn) {
+        meetBtn.classList.add('cd-btn-locked');
+        meetBtn.classList.remove('cd-btn-live');
+        meetBtn.setAttribute('aria-disabled', 'true');
+      }
+      if (meetTxt) { meetTxt.textContent = 'Opens at 7PM ET'; }
+      if (cdNote)  { cdNote.textContent  = 'Button activates the moment the session goes live'; }
     }
 
     tick();

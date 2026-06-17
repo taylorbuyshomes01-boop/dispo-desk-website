@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=56">
+  <link rel="stylesheet" href="css/styles.css?v=57">
   <link rel="prefetch" href="/about" as="document">
   <link rel="prefetch" href="/jv" as="document">
   <link rel="prefetch" href="/partnerships" as="document">
@@ -346,39 +346,54 @@
         </div>
 
         <div class="challenge-cta-box fade-up delay-2">
-          <p class="challenge-schedule-label">NEXT SESSION</p>
-          <p class="challenge-date-display" id="next-meeting-date">Loading&hellip;</p>
-          <div class="challenge-countdown" aria-label="Countdown to next session">
-            <div class="countdown-unit">
-              <span class="countdown-num" id="cd-days">--</span>
-              <span class="countdown-label">Days</span>
+
+          <!-- Status indicator -->
+          <div class="cd-status-row">
+            <span class="cd-status-dot" id="cd-status-dot"></span>
+            <span class="cd-status-label" id="cd-status-label">NEXT SESSION</span>
+          </div>
+
+          <!-- Date of next meeting -->
+          <p class="cd-session-date" id="cd-session-date">Loading&hellip;</p>
+
+          <!-- Countdown cells -->
+          <div class="cd-grid" id="cd-grid" aria-label="Countdown to next session">
+            <div class="cd-cell">
+              <span class="cd-digit" id="cd-days">--</span>
+              <span class="cd-unit">Days</span>
             </div>
-            <span class="countdown-sep" aria-hidden="true">:</span>
-            <div class="countdown-unit">
-              <span class="countdown-num" id="cd-hours">--</span>
-              <span class="countdown-label">Hours</span>
+            <span class="cd-sep" aria-hidden="true">:</span>
+            <div class="cd-cell">
+              <span class="cd-digit" id="cd-hours">--</span>
+              <span class="cd-unit">Hours</span>
             </div>
-            <span class="countdown-sep" aria-hidden="true">:</span>
-            <div class="countdown-unit">
-              <span class="countdown-num" id="cd-mins">--</span>
-              <span class="countdown-label">Mins</span>
+            <span class="cd-sep" aria-hidden="true">:</span>
+            <div class="cd-cell">
+              <span class="cd-digit" id="cd-mins">--</span>
+              <span class="cd-unit">Mins</span>
             </div>
-            <span class="countdown-sep" aria-hidden="true">:</span>
-            <div class="countdown-unit">
-              <span class="countdown-num" id="cd-secs">--</span>
-              <span class="countdown-label">Secs</span>
+            <span class="cd-sep" aria-hidden="true">:</span>
+            <div class="cd-cell">
+              <span class="cd-digit" id="cd-secs">--</span>
+              <span class="cd-unit">Secs</span>
             </div>
           </div>
-          <p class="challenge-time-label">1st &amp; 3rd Tuesday &middot; 7PM ET on Google Meet</p>
-          <h3 class="challenge-join-title">JOIN NEXT SESSION</h3>
-          <p class="challenge-join-desc">30 Days. 30 New Relationships. Deal Flow That Moves.</p>
+
+          <!-- Schedule label -->
+          <p class="cd-schedule">1ST &amp; 3RD TUESDAY &nbsp;&middot;&nbsp; 7PM ET</p>
+
+          <!-- Google Meet button — locked until live -->
           <a href="https://meet.google.com/dwt-ayqg-aok"
+             id="meet-btn"
              target="_blank"
              rel="noopener noreferrer"
-             class="btn btn-primary btn-block">
-            Join on Google Meet
+             class="btn btn-block cd-meet-btn cd-btn-locked"
+             aria-disabled="true">
+            <span id="meet-btn-text">Opens at 7PM ET</span>
           </a>
-          <p class="challenge-dm-note">Link goes live at 7PM ET &mdash; 1st &amp; 3rd Tuesday each month</p>
+
+          <p class="cd-note" id="cd-note">Button activates the moment the session goes live</p>
+
         </div>
 
       </div>
@@ -471,6 +486,6 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=39"></script>
+  <script src="js/main.js?v=40"></script>
 </body>
 </html>
