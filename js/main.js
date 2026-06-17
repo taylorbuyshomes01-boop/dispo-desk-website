@@ -371,27 +371,41 @@ document.addEventListener('DOMContentLoaded', function () {
       var now = Date.now();
 
       if (now >= EVENT_END) {
-        /* Event has ended */
         colDays.textContent  = '00';
         colHours.textContent = '00';
         colMins.textContent  = '00';
         colSecs.textContent  = '00';
+        if (colBtn) {
+          colBtn.classList.remove('coliseum-btn-locked', 'coliseum-btn-live');
+          colBtn.removeAttribute('aria-disabled');
+          colBtn.style.animation = '';
+        }
         if (colTxt) colTxt.textContent = 'WATCH THE REPLAY';
-        return; /* stop ticking */
-      }
-
-      if (now >= EVENT_START) {
-        /* LIVE right now */
-        colDays.textContent  = '00';
-        colHours.textContent = '00';
-        colMins.textContent  = '00';
-        colSecs.textContent  = '00';
-        if (colTxt) colTxt.textContent = 'JOIN NOW — LIVE';
-        if (colBtn) colBtn.classList.add('coliseum-btn-live');
         return;
       }
 
-      /* Countdown to start */
+      if (now >= EVENT_START) {
+        colDays.textContent  = '00';
+        colHours.textContent = '00';
+        colMins.textContent  = '00';
+        colSecs.textContent  = '00';
+        if (colBtn) {
+          colBtn.classList.remove('coliseum-btn-locked');
+          colBtn.classList.add('coliseum-btn-live');
+          colBtn.removeAttribute('aria-disabled');
+        }
+        if (colTxt) {
+          colTxt.textContent = 'LIVE NOW';
+          colTxt.style.animation = 'coliseum-live-flash 1.1s ease-in-out infinite';
+        }
+        return;
+      }
+
+      /* Countdown — button stays locked */
+      if (colBtn) {
+        colBtn.classList.add('coliseum-btn-locked');
+        colBtn.setAttribute('aria-disabled', 'true');
+      }
       var diff = EVENT_START - now;
       colDays.textContent  = pad(Math.floor(diff / 86400000));
       colHours.textContent = pad(Math.floor((diff % 86400000) / 3600000));
