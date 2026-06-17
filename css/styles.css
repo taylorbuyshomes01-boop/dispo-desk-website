@@ -3520,6 +3520,339 @@ input[type="date"].form-input::-webkit-calendar-picker-indicator:hover {
   .map-legend-label { font-size: 0.56rem; }
 }
 
+/* === SERVICES GRID 2×2 VARIANT === */
+.services-grid-2x2 {
+  grid-template-columns: repeat(2, 1fr);
+  max-width: 820px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* === CLOSERS COLISEUM SECTION === */
+.coliseum-section {
+  background: linear-gradient(180deg, var(--bg) 0%, #040e04 25%, #030c03 75%, var(--bg) 100%);
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  padding: 6rem 1.5rem;
+}
+
+/* Center arena glow */
+.coliseum-section::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 120%;
+  height: 120%;
+  background: radial-gradient(ellipse at center,
+    rgba(201, 162, 39, 0.07) 0%,
+    rgba(201, 162, 39, 0.03) 40%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+/* Gold top/bottom rule lines */
+.coliseum-section .container { position: relative; z-index: 1; }
+
+/* Header block */
+.coliseum-header { margin-bottom: 2.75rem; }
+
+.coliseum-event-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(255, 50, 50, 0.08);
+  border: 1px solid rgba(255, 80, 80, 0.3);
+  padding: 0.4rem 1.125rem;
+  margin-bottom: 0.875rem;
+  font-family: 'Oswald', sans-serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #ff7070;
+}
+
+.coliseum-event-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff3d3d;
+  flex-shrink: 0;
+  animation: coliseum-dot 1.2s ease-in-out infinite;
+}
+
+@keyframes coliseum-dot {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.25; }
+}
+
+.coliseum-date-tag {
+  display: block;
+  font-family: 'Oswald', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.875rem;
+}
+
+.coliseum-title {
+  font-family: 'Oswald', sans-serif;
+  font-size: clamp(3.25rem, 9vw, 6.5rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--white);
+  margin-bottom: 0.6rem;
+  text-shadow: 0 0 80px rgba(201, 162, 39, 0.18);
+}
+
+.coliseum-subtitle {
+  font-family: 'Oswald', sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.38);
+}
+
+/* VS Battle row */
+.coliseum-battle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  margin-bottom: 2.25rem;
+}
+
+.fighter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.875rem;
+  flex: 1;
+  max-width: 260px;
+}
+
+.fighter-img-wrap {
+  width: 150px;
+  height: 180px;
+  overflow: hidden;
+  border: 2px solid rgba(201, 162, 39, 0.35);
+  border-bottom: 3px solid var(--gold);
+  position: relative;
+}
+
+.fighter-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+  filter: grayscale(10%);
+}
+
+.fighter-name {
+  font-family: 'Oswald', sans-serif;
+  font-size: 1.625rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--white);
+  line-height: 1;
+  margin: 0;
+}
+
+.fighter-role {
+  font-family: 'Oswald', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin: 0;
+}
+
+.vs-block {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+.vs-line {
+  width: 1px;
+  height: 50px;
+  background: linear-gradient(to bottom, transparent, rgba(201, 162, 39, 0.4), transparent);
+}
+
+.vs-text {
+  font-family: 'Oswald', sans-serif;
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 0.05em;
+  line-height: 1;
+  text-shadow:
+    0 0 40px rgba(201, 162, 39, 0.55),
+    0 0 100px rgba(201, 162, 39, 0.18);
+  padding: 0.35rem 0;
+}
+
+/* Feature badges */
+.coliseum-feats {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 2.75rem;
+}
+
+.coliseum-feat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.875rem 1.375rem;
+  border: 1px solid rgba(201, 162, 39, 0.18);
+  background: rgba(201, 162, 39, 0.04);
+}
+
+.coliseum-feat + .coliseum-feat { border-left: none; }
+
+.coliseum-feat-icon {
+  font-size: 1.125rem;
+  color: var(--gold);
+  line-height: 1;
+}
+
+.coliseum-feat-label {
+  font-family: 'Oswald', sans-serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+/* Fight cry */
+.coliseum-cta-wrap { position: relative; }
+
+.coliseum-fight-cry {
+  font-family: 'Oswald', sans-serif;
+  font-size: clamp(1.1rem, 3.5vw, 1.875rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--white);
+  line-height: 1.1;
+  margin: 0;
+}
+
+.coliseum-fight-cry-sub {
+  font-family: 'Oswald', sans-serif;
+  font-size: clamp(0.8rem, 2vw, 1.1rem);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin: 0.3rem 0 2rem;
+}
+
+/* Coliseum countdown */
+.coliseum-countdown {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.375rem;
+  margin-bottom: 2.25rem;
+}
+
+.col-cd-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.65);
+  border: 1px solid rgba(201, 162, 39, 0.22);
+  border-top: 3px solid var(--gold);
+  padding: 0.875rem 0.75rem 0.625rem;
+  min-width: 4.5rem;
+}
+
+.col-cd-num {
+  font-family: 'Oswald', sans-serif;
+  font-size: 3.5rem;
+  font-weight: 700;
+  color: var(--gold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 30px rgba(201, 162, 39, 0.5);
+}
+
+.col-cd-unit {
+  font-family: 'Oswald', sans-serif;
+  font-size: 0.48rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.28);
+  margin-top: 0.3rem;
+}
+
+.col-cd-sep {
+  font-family: 'Oswald', sans-serif;
+  font-size: 2.75rem;
+  font-weight: 700;
+  color: rgba(201, 162, 39, 0.32);
+  padding-top: 0.6rem;
+  line-height: 1;
+  user-select: none;
+}
+
+/* Coliseum CTA button */
+.coliseum-btn {
+  letter-spacing: 0.12em !important;
+  padding: 1.125rem 3.5rem !important;
+  font-size: 1rem !important;
+  box-shadow: 0 4px 60px rgba(201, 162, 39, 0.18);
+  transition: box-shadow 0.3s, transform 0.2s !important;
+}
+
+.coliseum-btn:hover {
+  box-shadow: 0 6px 80px rgba(201, 162, 39, 0.38) !important;
+  transform: translateY(-3px) !important;
+}
+
+.coliseum-btn-live {
+  animation: coliseum-btn-live-pulse 2s ease-in-out infinite;
+}
+
+@keyframes coliseum-btn-live-pulse {
+  0%, 100% { box-shadow: 0 4px 60px rgba(201, 162, 39, 0.25); }
+  50%       { box-shadow: 0 4px 80px rgba(201, 162, 39, 0.55); }
+}
+
+/* Coliseum mobile */
+@media (max-width: 640px) {
+  .coliseum-battle { flex-direction: column; gap: 1.25rem; }
+  .vs-line         { height: 24px; }
+  .coliseum-feats  { gap: 0; }
+  .coliseum-feat   { padding: 0.625rem 0.875rem; flex: 1 0 45%; }
+  .coliseum-feat + .coliseum-feat { border-left: 1px solid rgba(201, 162, 39, 0.18); }
+  .coliseum-feat:nth-child(3) { border-top: none; }
+  .coliseum-feat:nth-child(4) { border-top: none; border-left: none; }
+  .col-cd-cell { min-width: 3.25rem; padding: 0.625rem 0.5rem 0.5rem; }
+  .col-cd-num  { font-size: 2.5rem; }
+  .col-cd-sep  { font-size: 2rem; padding-top: 0.45rem; }
+  .services-grid-2x2 { grid-template-columns: 1fr; }
+}
+
 /* === 30 FOR 30 COUNTDOWN (REDESIGNED) === */
 
 /* Status row */

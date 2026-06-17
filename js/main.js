@@ -349,6 +349,60 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  /* === CLOSERS COLISEUM COUNTDOWN — June 28, 2026, 11AM–2PM ET === */
+  (function () {
+    var colDays  = document.getElementById('col-days');
+    var colHours = document.getElementById('col-hours');
+    var colMins  = document.getElementById('col-mins');
+    var colSecs  = document.getElementById('col-secs');
+    var colBtn   = document.getElementById('coliseum-btn');
+    var colTxt   = document.getElementById('coliseum-btn-text');
+
+    if (!colDays) return;
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    /* June 28 2026, 11AM EDT (UTC-4) = 15:00 UTC */
+    var EVENT_START = Date.UTC(2026, 5, 28, 15, 0, 0);
+    /* June 28 2026, 2PM EDT (UTC-4) = 18:00 UTC */
+    var EVENT_END   = Date.UTC(2026, 5, 28, 18, 0, 0);
+
+    function colTick() {
+      var now = Date.now();
+
+      if (now >= EVENT_END) {
+        /* Event has ended */
+        colDays.textContent  = '00';
+        colHours.textContent = '00';
+        colMins.textContent  = '00';
+        colSecs.textContent  = '00';
+        if (colTxt) colTxt.textContent = 'WATCH THE REPLAY';
+        return; /* stop ticking */
+      }
+
+      if (now >= EVENT_START) {
+        /* LIVE right now */
+        colDays.textContent  = '00';
+        colHours.textContent = '00';
+        colMins.textContent  = '00';
+        colSecs.textContent  = '00';
+        if (colTxt) colTxt.textContent = 'JOIN NOW — LIVE';
+        if (colBtn) colBtn.classList.add('coliseum-btn-live');
+        return;
+      }
+
+      /* Countdown to start */
+      var diff = EVENT_START - now;
+      colDays.textContent  = pad(Math.floor(diff / 86400000));
+      colHours.textContent = pad(Math.floor((diff % 86400000) / 3600000));
+      colMins.textContent  = pad(Math.floor((diff % 3600000)  / 60000));
+      colSecs.textContent  = pad(Math.floor((diff % 60000)    / 1000));
+    }
+
+    colTick();
+    setInterval(colTick, 1000);
+  })();
+
   /* === 30 FOR 30 COUNTDOWN TIMER — 1st & 3rd Tuesday, 7PM ET, starts Aug 4 2026 === */
   (function () {
     var cdDays    = document.getElementById('cd-days');

@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=57">
+  <link rel="stylesheet" href="css/styles.css?v=58">
   <link rel="prefetch" href="/about" as="document">
   <link rel="prefetch" href="/jv" as="document">
   <link rel="prefetch" href="/partnerships" as="document">
@@ -301,6 +301,107 @@
       </div>
     </section>
 
+    <!-- ═══════════════════════ CLOSERS COLISEUM ═══════════════════════ -->
+    <section class="section coliseum-section" id="coliseum" aria-labelledby="coliseum-heading">
+      <div class="container">
+
+        <!-- Header -->
+        <div class="coliseum-header fade-up">
+          <div class="coliseum-event-badge">
+            <span class="coliseum-event-dot" aria-hidden="true"></span>
+            Live Event
+          </div>
+          <span class="coliseum-date-tag">JUNE 28TH &nbsp;&middot;&nbsp; 11AM &ndash; 2PM ET</span>
+          <h2 class="coliseum-title" id="coliseum-heading">
+            CLOSERS <span class="text-gold">COLISEUM</span>
+          </h2>
+          <p class="coliseum-subtitle">CLOSERS FIGHT TO THE END</p>
+        </div>
+
+        <!-- VS Battle -->
+        <div class="coliseum-battle fade-up delay-1" aria-label="Dispo Joe vs Taylor Ford">
+          <div class="fighter">
+            <div class="fighter-img-wrap">
+              <img src="images/joe-about.png" alt="Dispo Joe — Dispositions" class="fighter-img" loading="lazy">
+            </div>
+            <p class="fighter-name">DISPO JOE</p>
+            <p class="fighter-role">DISPOSITIONS</p>
+          </div>
+
+          <div class="vs-block" aria-hidden="true">
+            <div class="vs-line"></div>
+            <div class="vs-text">VS</div>
+            <div class="vs-line"></div>
+          </div>
+
+          <div class="fighter">
+            <div class="fighter-img-wrap">
+              <img src="images/taylor-headshot.png" alt="Taylor Ford — Acquisitions" class="fighter-img" loading="lazy">
+            </div>
+            <p class="fighter-name">TAYLOR FORD</p>
+            <p class="fighter-role">ACQUISITIONS</p>
+          </div>
+        </div>
+
+        <!-- Feature badges -->
+        <div class="coliseum-feats fade-up delay-2" aria-label="What's happening live">
+          <div class="coliseum-feat">
+            <span class="coliseum-feat-icon" aria-hidden="true">&#9743;</span>
+            <span class="coliseum-feat-label">LIVE CALLS</span>
+          </div>
+          <div class="coliseum-feat">
+            <span class="coliseum-feat-icon" aria-hidden="true">&#9733;</span>
+            <span class="coliseum-feat-label">LIVE COACHING</span>
+          </div>
+          <div class="coliseum-feat">
+            <span class="coliseum-feat-icon" aria-hidden="true">&#9670;</span>
+            <span class="coliseum-feat-label">LIVE COMPING</span>
+          </div>
+          <div class="coliseum-feat">
+            <span class="coliseum-feat-icon" aria-hidden="true">&#9650;</span>
+            <span class="coliseum-feat-label">LIVE UNDERWRITING</span>
+          </div>
+        </div>
+
+        <!-- Fight cry + Countdown + CTA -->
+        <div class="coliseum-cta-wrap fade-up delay-3">
+          <p class="coliseum-fight-cry">ONLY ONE CLOSER LEAVES VICTORIOUS.</p>
+          <p class="coliseum-fight-cry-sub">WHO WILL YOU BACK?</p>
+
+          <div class="coliseum-countdown" aria-label="Countdown to event">
+            <div class="col-cd-cell">
+              <span class="col-cd-num" id="col-days">--</span>
+              <span class="col-cd-unit">DAYS</span>
+            </div>
+            <span class="col-cd-sep" aria-hidden="true">:</span>
+            <div class="col-cd-cell">
+              <span class="col-cd-num" id="col-hours">--</span>
+              <span class="col-cd-unit">HRS</span>
+            </div>
+            <span class="col-cd-sep" aria-hidden="true">:</span>
+            <div class="col-cd-cell">
+              <span class="col-cd-num" id="col-mins">--</span>
+              <span class="col-cd-unit">MIN</span>
+            </div>
+            <span class="col-cd-sep" aria-hidden="true">:</span>
+            <div class="col-cd-cell">
+              <span class="col-cd-num" id="col-secs">--</span>
+              <span class="col-cd-unit">SEC</span>
+            </div>
+          </div>
+
+          <a href="https://streamyard.com/nt6hp2vcqs"
+             id="coliseum-btn"
+             target="_blank"
+             rel="noopener noreferrer"
+             class="btn btn-primary btn-lg coliseum-btn">
+            <span id="coliseum-btn-text">WATCH THE BATTLE &mdash; FREE</span>
+          </a>
+        </div>
+
+      </div>
+    </section>
+
     <!-- ═══════════════════════ 30 FOR 30 ═══════════════════════ -->
     <section class="section challenge-section" id="challenge" aria-labelledby="challenge-heading">
       <div class="challenge-inner">
@@ -414,7 +515,7 @@
           </p>
         </div>
 
-        <div class="services-grid mt-xl">
+        <div class="services-grid services-grid-2x2 mt-xl">
 
           <article class="service-card fade-up delay-1 text-center">
             <div class="service-icon service-icon-center" aria-hidden="true">&#x1F4BC;</div>
@@ -444,6 +545,21 @@
             <a href="https://www.titaniumu.com/learn?fpr=lsc-home19"
                target="_blank" rel="noopener noreferrer"
                class="service-link">Start Learning</a>
+          </article>
+
+          <article class="service-card fade-up delay-1 text-center">
+            <div class="service-icon service-icon-center" style="position:relative;" aria-hidden="true">
+              &#x1F3A4;
+              <span style="position:absolute;top:-4px;right:-4px;width:9px;height:9px;background:#ff3d3d;border-radius:50%;animation:live-dot-pulse 1.4s ease-in-out infinite;"></span>
+            </div>
+            <h3 class="service-title">Live Coaching</h3>
+            <p class="service-desc">
+              Join Dispo Joe live for real-time deal coaching, Q&amp;A, and strategy. Active
+              operators only &mdash; no replays, no fluff.
+            </p>
+            <a href="https://streamyard.com/nt6hp2vcqs"
+               target="_blank" rel="noopener noreferrer"
+               class="service-link">Get Coaching Now</a>
           </article>
 
         </div>
@@ -486,6 +602,6 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=40"></script>
+  <script src="js/main.js?v=41"></script>
 </body>
 </html>
