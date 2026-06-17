@@ -191,6 +191,8 @@ document.addEventListener('DOMContentLoaded', function () {
       var data = {};
       new FormData(dealForm).forEach(function (val, key) { data[key] = val; });
       data.full_address = [data.property_address, data.city, data.state, data.zip].filter(Boolean).join(', ');
+      data.notification_email = 'mojocapitalfunding@gmail.com';
+      data.notification_subject = 'New Deal Submission — ' + data.first_name + ' ' + data.last_name + ' — ' + (data.property_address || '');
 
       fetch('https://services.leadconnectorhq.com/hooks/JWrxhCfzKypakgaWZVom/webhook-trigger/a9b79ff7-7a24-4ff5-909d-0da18354a071', {
         method: 'POST',
@@ -346,6 +348,88 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     });
   }
+
+  /* === 30 FOR 30 COUNTDOWN TIMER — 1st & 3rd Tuesday, 7PM ET === */
+  (function () {
+    var cdDays    = document.getElementById('cd-days');
+    var cdHours   = document.getElementById('cd-hours');
+    var cdMins    = document.getElementById('cd-mins');
+    var cdSecs    = document.getElementById('cd-secs');
+    var nextDateEl = document.getElementById('next-meeting-date');
+
+    if (!cdDays) return;
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    /* Returns UTC ms for 7PM Eastern time on the given calendar date */
+    function meetingUTC(year, month, day) {
+      var noonUTC = new Date(Date.UTC(year, month, day, 12, 0, 0));
+      var etHour = 8; /* fallback: EDT (UTC-4) */
+      try {
+        var parts = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'America/New_York', hour: 'numeric', hour12: false
+        }).formatToParts(noonUTC);
+        var h = parts.find(function (p) { return p.type === 'hour'; });
+        if (h) etHour = parseInt(h.value, 10);
+      } catch (e) {}
+      var etOffset = 12 - etHour; /* 4 for EDT, 5 for EST */
+      return Date.UTC(year, month, day, 0, 0, 0) + (19 + etOffset) * 3600000;
+    }
+
+    function getNextMeeting() {
+      var now = Date.now();
+      var candidates = [];
+      for (var m = 0; m <= 2; m++) {
+        var ref  = new Date();
+        ref.setMonth(ref.getMonth() + m);
+        ref.setDate(1);
+        var y  = ref.getFullYear();
+        var mo = ref.getMonth();
+        /* Find first Tuesday */
+        var d = new Date(y, mo, 1);
+        while (d.getDay() !== 2) d.setDate(d.getDate() + 1);
+        var firstTue = d.getDate();
+        candidates.push(meetingUTC(y, mo, firstTue));        /* 1st Tuesday */
+        candidates.push(meetingUTC(y, mo, firstTue + 14));   /* 3rd Tuesday */
+      }
+      candidates.sort(function (a, b) { return a - b; });
+      for (var i = 0; i < candidates.length; i++) {
+        if (candidates[i] > now) return candidates[i];
+      }
+      return null;
+    }
+
+    function tick() {
+      var next = getNextMeeting();
+      if (!next) return;
+      var diff = next - Date.now();
+      if (diff <= 0) { setTimeout(tick, 30000); return; }
+
+      var d = Math.floor(diff / 86400000);
+      var h = Math.floor((diff % 86400000) / 3600000);
+      var m = Math.floor((diff % 3600000)  / 60000);
+      var s = Math.floor((diff % 60000)    / 1000);
+
+      cdDays.textContent  = pad(d);
+      cdHours.textContent = pad(h);
+      cdMins.textContent  = pad(m);
+      cdSecs.textContent  = pad(s);
+
+      if (nextDateEl) {
+        try {
+          nextDateEl.textContent = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/New_York',
+            weekday: 'short', month: 'short', day: 'numeric'
+          }).format(new Date(next)) + ' · 7:00 PM ET';
+        } catch (e) {
+          nextDateEl.textContent = new Date(next).toDateString() + ' · 7:00 PM ET';
+        }
+      }
+    }
+
+    tick();
+    setInterval(tick, 1000);
+  })();
 
   /* === PARTNER INQUIRY FORM SUBMIT (shows success; swap action="#" for GHL webhook later) === */
   var partnerForm        = document.getElementById('partner-form');
