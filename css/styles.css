@@ -3532,10 +3532,10 @@ input[type="date"].form-input::-webkit-calendar-picker-indicator:hover {
 .coliseum-section {
   background-image: url('../images/closers-coliseum.jpg');
   background-size: cover;
-  background-position: center 18%;
+  background-position: center 42%;
   background-repeat: no-repeat;
   position: relative;
-  min-height: 680px;
+  min-height: 900px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -3543,17 +3543,18 @@ input[type="date"].form-input::-webkit-calendar-picker-indicator:hover {
   padding: 0 1.5rem 4.5rem;
 }
 
-/* Gradient fades image to site background at the bottom so countdown reads cleanly */
+/* Gradient: nearly invisible until fighters are past, then fades dark for countdown */
 .coliseum-section::before {
   content: '';
   position: absolute;
   inset: 0;
   background: linear-gradient(
     to bottom,
-    rgba(0, 0, 0, 0.08) 0%,
-    rgba(0, 0, 0, 0.05) 35%,
-    rgba(3, 12, 3, 0.6) 60%,
-    rgba(3, 12, 3, 0.92) 78%,
+    rgba(0, 0, 0, 0.15) 0%,
+    rgba(0, 0, 0, 0.05) 25%,
+    rgba(0, 0, 0, 0.05) 52%,
+    rgba(3, 12, 3, 0.72) 70%,
+    rgba(3, 12, 3, 0.96) 84%,
     var(--bg) 100%
   );
   pointer-events: none;
@@ -3654,7 +3655,7 @@ input[type="date"].form-input::-webkit-calendar-picker-indicator:hover {
 
 /* Coliseum mobile */
 @media (max-width: 640px) {
-  .coliseum-section { min-height: 520px; background-position: center 15%; }
+  .coliseum-section { min-height: 640px; background-position: center 42%; }
   .col-cd-cell { min-width: 3.25rem; padding: 0.625rem 0.5rem 0.5rem; }
   .col-cd-num  { font-size: 2.5rem; }
   .col-cd-sep  { font-size: 2rem; padding-top: 0.45rem; }
