@@ -3530,25 +3530,31 @@ input[type="date"].form-input::-webkit-calendar-picker-indicator:hover {
 
 /* === CLOSERS COLISEUM SECTION === */
 .coliseum-section {
-  background: linear-gradient(180deg, var(--bg) 0%, #040e04 20%, #030c03 80%, var(--bg) 100%);
+  background-image: url('../images/closers-coliseum.jpg');
+  background-size: cover;
+  background-position: center 18%;
+  background-repeat: no-repeat;
   position: relative;
-  overflow: hidden;
+  min-height: 680px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
   text-align: center;
-  padding: 5rem 1.5rem 6rem;
+  padding: 0 1.5rem 4.5rem;
 }
 
+/* Gradient fades image to site background at the bottom so countdown reads cleanly */
 .coliseum-section::before {
   content: '';
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 140%;
-  height: 100%;
-  background: radial-gradient(ellipse at center,
-    rgba(201, 162, 39, 0.09) 0%,
-    rgba(201, 162, 39, 0.04) 45%,
-    transparent 70%
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.08) 0%,
+    rgba(0, 0, 0, 0.05) 35%,
+    rgba(3, 12, 3, 0.6) 60%,
+    rgba(3, 12, 3, 0.92) 78%,
+    var(--bg) 100%
   );
   pointer-events: none;
 }
@@ -3558,55 +3564,7 @@ input[type="date"].form-input::-webkit-calendar-picker-indicator:hover {
   z-index: 1;
   max-width: 860px;
   margin: 0 auto;
-}
-
-/* Live badge strip */
-.coliseum-top-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.625rem;
-  background: rgba(255, 45, 45, 0.07);
-  border: 1px solid rgba(255, 75, 75, 0.28);
-  padding: 0.45rem 1.25rem;
-  margin-bottom: 2rem;
-  font-family: 'Oswald', sans-serif;
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.32em;
-  text-transform: uppercase;
-  color: #ff7070;
-}
-
-.coliseum-event-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #ff3d3d;
-  flex-shrink: 0;
-  animation: coliseum-dot 1.2s ease-in-out infinite;
-}
-
-@keyframes coliseum-dot {
-  0%, 100% { opacity: 1; }
-  50%       { opacity: 0.2; }
-}
-
-/* Promo image */
-.coliseum-img-wrap {
-  margin: 0 auto 2.5rem;
-  max-width: 680px;
-}
-
-.coliseum-event-img {
   width: 100%;
-  height: auto;
-  display: block;
-  border-radius: 2px;
-  box-shadow:
-    0 0 0 1px rgba(201, 162, 39, 0.35),
-    0 0 60px rgba(201, 162, 39, 0.22),
-    0 0 120px rgba(201, 162, 39, 0.1),
-    0 24px 80px rgba(0, 0, 0, 0.9);
 }
 
 /* Countdown + CTA */
@@ -3618,7 +3576,7 @@ input[type="date"].form-input::-webkit-calendar-picker-indicator:hover {
   font-weight: 700;
   letter-spacing: 0.38em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.3);
+  color: rgba(255, 255, 255, 0.45);
   margin: 0 0 0.75rem;
 }
 
@@ -3627,18 +3585,19 @@ input[type="date"].form-input::-webkit-calendar-picker-indicator:hover {
   align-items: flex-start;
   justify-content: center;
   gap: 0.375rem;
-  margin-bottom: 2.25rem;
+  margin-bottom: 2rem;
 }
 
 .col-cd-cell {
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: rgba(0, 0, 0, 0.65);
-  border: 1px solid rgba(201, 162, 39, 0.22);
+  background: rgba(0, 0, 0, 0.72);
+  border: 1px solid rgba(201, 162, 39, 0.28);
   border-top: 3px solid var(--gold);
   padding: 0.875rem 0.75rem 0.625rem;
   min-width: 4.5rem;
+  backdrop-filter: blur(6px);
 }
 
 .col-cd-num {
@@ -3657,7 +3616,7 @@ input[type="date"].form-input::-webkit-calendar-picker-indicator:hover {
   font-weight: 700;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.28);
+  color: rgba(255, 255, 255, 0.35);
   margin-top: 0.3rem;
 }
 
@@ -3665,7 +3624,7 @@ input[type="date"].form-input::-webkit-calendar-picker-indicator:hover {
   font-family: 'Oswald', sans-serif;
   font-size: 2.75rem;
   font-weight: 700;
-  color: rgba(201, 162, 39, 0.32);
+  color: rgba(201, 162, 39, 0.4);
   padding-top: 0.6rem;
   line-height: 1;
   user-select: none;
@@ -3675,12 +3634,12 @@ input[type="date"].form-input::-webkit-calendar-picker-indicator:hover {
   letter-spacing: 0.12em !important;
   padding: 1.125rem 3.5rem !important;
   font-size: 1rem !important;
-  box-shadow: 0 4px 60px rgba(201, 162, 39, 0.18);
+  box-shadow: 0 4px 60px rgba(201, 162, 39, 0.25);
   transition: box-shadow 0.3s, transform 0.2s !important;
 }
 
 .coliseum-btn:hover {
-  box-shadow: 0 6px 80px rgba(201, 162, 39, 0.42) !important;
+  box-shadow: 0 6px 80px rgba(201, 162, 39, 0.5) !important;
   transform: translateY(-3px) !important;
 }
 
@@ -3689,12 +3648,13 @@ input[type="date"].form-input::-webkit-calendar-picker-indicator:hover {
 }
 
 @keyframes coliseum-btn-live-pulse {
-  0%, 100% { box-shadow: 0 4px 60px rgba(201, 162, 39, 0.25); }
-  50%       { box-shadow: 0 4px 90px rgba(201, 162, 39, 0.6); }
+  0%, 100% { box-shadow: 0 4px 60px rgba(201, 162, 39, 0.3); }
+  50%       { box-shadow: 0 4px 90px rgba(201, 162, 39, 0.65); }
 }
 
 /* Coliseum mobile */
 @media (max-width: 640px) {
+  .coliseum-section { min-height: 520px; background-position: center 15%; }
   .col-cd-cell { min-width: 3.25rem; padding: 0.625rem 0.5rem 0.5rem; }
   .col-cd-num  { font-size: 2.5rem; }
   .col-cd-sep  { font-size: 2rem; padding-top: 0.45rem; }
