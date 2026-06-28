@@ -362,10 +362,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function pad(n) { return String(n).padStart(2, '0'); }
 
-    /* June 28 2026, 11AM EDT (UTC-4) = 15:00 UTC */
-    var EVENT_START = Date.UTC(2026, 5, 28, 15, 0, 0);
-    /* June 28 2026, 2PM EDT (UTC-4) = 18:00 UTC */
-    var EVENT_END   = Date.UTC(2026, 5, 28, 18, 0, 0);
+    /* June 28 2026, 11AM CDT (UTC-5) = 16:00 UTC */
+    var EVENT_START = Date.UTC(2026, 5, 28, 16, 0, 0);
+    /* June 28 2026, 2PM CDT (UTC-5) = 19:00 UTC */
+    var EVENT_END   = Date.UTC(2026, 5, 28, 19, 0, 0);
 
     function colTick() {
       var now = Date.now();
