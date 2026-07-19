@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=Satisfy&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=67">
+  <link rel="stylesheet" href="css/styles.css?v=68">
   <link rel="prefetch" href="/" as="document">
   <link rel="prefetch" href="/about" as="document">
   <link rel="prefetch" href="/partnerships" as="document">
@@ -47,7 +47,7 @@
           <li><a href="/buyers"       class="nav-link">Join Our Buyers List</a></li>
           <li><a href="/partnerships" class="nav-link">Scale Your Business</a></li>
           <li>
-            <a href="https://discord.gg/XYs9xS7yH"
+            <a href="https://discord.gg/Tvk9GrTdu"
                target="_blank" rel="noopener noreferrer"
                class="nav-cta">Join Our Community</a>
           </li>
@@ -66,7 +66,7 @@
       <a href="/collaboration-intake" class="nav-link">Partner Intake</a>
       <a href="/buyers" class="nav-link">Join Our Buyers List</a>
       <a href="/partnerships" class="nav-link">Scale Your Business</a>
-      <a href="https://discord.gg/XYs9xS7yH"
+      <a href="https://discord.gg/Tvk9GrTdu"
          target="_blank" rel="noopener noreferrer"
          class="btn btn-primary">Join Our Community</a>
     </nav>
@@ -243,6 +243,16 @@
                   <label class="form-label" for="phone">Phone <span class="required-star">*</span></label>
                   <input class="form-input" type="tel" id="phone" name="phone"
                          placeholder="(555) 555-5555" required autocomplete="tel">
+                </div>
+                <div class="form-group form-grid-full">
+                  <label class="form-label" for="rep">Pick Your Rep <span class="required-star">*</span></label>
+                  <select class="form-select" id="rep" name="rep" required>
+                    <option value="" disabled selected>Select your rep</option>
+                    <option value="taylor_ford">Taylor Ford</option>
+                    <option value="moe_s">Moe S</option>
+                    <option value="kevin_stevens">Kevin Stevens</option>
+                    <option value="marc_k">Marc K</option>
+                  </select>
                 </div>
               </div>
             </fieldset>
@@ -559,6 +569,39 @@
               </div>
             </fieldset>
 
+            <!-- ── UPLOAD CONTRACTS ── -->
+            <fieldset class="form-fieldset" data-step="5">
+              <legend class="form-legend">Upload Contracts</legend>
+              <div class="form-grid">
+                <div class="form-group form-grid-full">
+                  <label class="form-label" for="purchase-agreement-file">Purchase Agreement <span class="required-star">*</span></label>
+                  <div class="file-drop" id="purchase-agreement-drop" tabindex="0" role="button"
+                       aria-label="Upload Purchase Agreement — drag and drop a file or click to browse">
+                    <input class="file-drop-input" type="file" id="purchase-agreement-file"
+                           name="purchase_agreement" accept=".pdf,.doc,.docx,image/*" required>
+                    <div class="file-drop-content">
+                      <span class="file-drop-icon" aria-hidden="true">&#8593;</span>
+                      <p class="file-drop-text">Drag &amp; drop your Purchase Agreement here, or <span class="file-drop-browse">browse</span></p>
+                      <p class="file-drop-filename" id="purchase-agreement-filename"></p>
+                    </div>
+                  </div>
+                </div>
+                <div class="form-group form-grid-full">
+                  <label class="form-label" for="aif-file">Attorney in Fact (New) <span class="required-star">*</span></label>
+                  <div class="file-drop" id="aif-drop" tabindex="0" role="button"
+                       aria-label="Upload Attorney in Fact document — drag and drop a file or click to browse">
+                    <input class="file-drop-input" type="file" id="aif-file"
+                           name="attorney_in_fact" accept=".pdf,.doc,.docx,image/*" required>
+                    <div class="file-drop-content">
+                      <span class="file-drop-icon" aria-hidden="true">&#8593;</span>
+                      <p class="file-drop-text">Drag &amp; drop your Attorney in Fact document here, or <span class="file-drop-browse">browse</span></p>
+                      <p class="file-drop-filename" id="aif-filename"></p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+
             <!-- ── FINAL DETAILS ── -->
             <fieldset class="form-fieldset" data-step="5">
               <legend class="form-legend">Final Details</legend>
@@ -646,7 +689,7 @@
           <a href="https://meet.google.com/zab-mekd-ecp"
              target="_blank" rel="noopener noreferrer"
              class="btn btn-primary btn-lg">Join on Google Meet</a>
-          <a href="https://discord.gg/XYs9xS7yH"
+          <a href="https://discord.gg/Tvk9GrTdu"
              target="_blank" rel="noopener noreferrer"
              class="btn btn-outline btn-lg">Join Our Discord</a>
         </div>
@@ -667,6 +710,6 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=49"></script>
+  <script src="js/main.js?v=50"></script>
 </body>
 </html>

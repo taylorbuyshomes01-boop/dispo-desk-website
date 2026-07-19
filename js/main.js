@@ -106,6 +106,55 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
+  /* === FILE DROPZONES (drag & drop contract uploads) === */
+  document.querySelectorAll('.file-drop').forEach(function (drop) {
+    var input    = drop.querySelector('.file-drop-input');
+    var filename = drop.querySelector('.file-drop-filename');
+    if (!input) return;
+
+    function updateFilename() {
+      var file = input.files && input.files[0];
+      drop.classList.toggle('has-file', !!file);
+      if (filename) filename.textContent = file ? file.name : '';
+    }
+
+    input.addEventListener('change', updateFilename);
+
+    ['dragenter', 'dragover'].forEach(function (evt) {
+      drop.addEventListener(evt, function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        drop.classList.add('drag-over');
+      });
+    });
+
+    ['dragleave', 'dragend'].forEach(function (evt) {
+      drop.addEventListener(evt, function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        drop.classList.remove('drag-over');
+      });
+    });
+
+    drop.addEventListener('drop', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      drop.classList.remove('drag-over');
+      var files = e.dataTransfer && e.dataTransfer.files;
+      if (files && files.length) {
+        input.files = files;
+        updateFilename();
+      }
+    });
+
+    drop.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        input.click();
+      }
+    });
+  });
+
   /* === MULTI-STEP FORM === */
   var stepTitles = ['Your Info', 'Seller & Financials', 'STAMP', 'Property & Condition', 'Comps & Final'];
   var totalSteps = 5;
@@ -162,17 +211,16 @@ document.addEventListener('DOMContentLoaded', function () {
     jvForm.addEventListener('submit', function (e) {
       e.preventDefault();
 
-      var data = {};
-      new FormData(jvForm).forEach(function (val, key) { data[key] = val; });
+      /* multipart/form-data so the Purchase Agreement + Attorney in Fact uploads ride along as file attachments */
+      var formData = new FormData(jvForm);
 
       /* Build a combined full_address field for GHL */
-      var parts = [data.property_address, data.city, data.state].filter(Boolean);
-      data.full_address = parts.join(', ');
+      var parts = [formData.get('property_address'), formData.get('city'), formData.get('state')].filter(Boolean);
+      formData.set('full_address', parts.join(', '));
 
       fetch('https://services.leadconnectorhq.com/hooks/JWrxhCfzKypakgaWZVom/webhook-trigger/f730990a-142e-409c-b03a-74fdf3cf6633', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
+        body: formData
       }).finally(function () {
         jvForm.classList.add('hidden');
         formSuccess.classList.add('visible');
@@ -348,74 +396,6 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     });
   }
-
-  /* === CLOSERS COLISEUM COUNTDOWN — June 28, 2026, 11AM–2PM ET === */
-  (function () {
-    var colDays  = document.getElementById('col-days');
-    var colHours = document.getElementById('col-hours');
-    var colMins  = document.getElementById('col-mins');
-    var colSecs  = document.getElementById('col-secs');
-    var colBtn   = document.getElementById('coliseum-btn');
-    var colTxt   = document.getElementById('coliseum-btn-text');
-
-    if (!colDays) return;
-
-    function pad(n) { return String(n).padStart(2, '0'); }
-
-    /* June 28 2026, 11AM CDT (UTC-5) = 16:00 UTC */
-    var EVENT_START = Date.UTC(2026, 5, 28, 16, 0, 0);
-    /* June 28 2026, 2PM CDT (UTC-5) = 19:00 UTC */
-    var EVENT_END   = Date.UTC(2026, 5, 28, 19, 0, 0);
-
-    function colTick() {
-      var now = Date.now();
-
-      if (now >= EVENT_END) {
-        colDays.textContent  = '00';
-        colHours.textContent = '00';
-        colMins.textContent  = '00';
-        colSecs.textContent  = '00';
-        if (colBtn) {
-          colBtn.classList.remove('coliseum-btn-locked', 'coliseum-btn-live');
-          colBtn.removeAttribute('aria-disabled');
-          colBtn.style.animation = '';
-        }
-        if (colTxt) colTxt.textContent = 'WATCH THE REPLAY';
-        return;
-      }
-
-      if (now >= EVENT_START) {
-        colDays.textContent  = '00';
-        colHours.textContent = '00';
-        colMins.textContent  = '00';
-        colSecs.textContent  = '00';
-        if (colBtn) {
-          colBtn.classList.remove('coliseum-btn-locked');
-          colBtn.classList.add('coliseum-btn-live');
-          colBtn.removeAttribute('aria-disabled');
-        }
-        if (colTxt) {
-          colTxt.textContent = 'LIVE NOW';
-          colTxt.style.animation = 'coliseum-live-flash 1.1s ease-in-out infinite';
-        }
-        return;
-      }
-
-      /* Countdown — button stays locked */
-      if (colBtn) {
-        colBtn.classList.add('coliseum-btn-locked');
-        colBtn.setAttribute('aria-disabled', 'true');
-      }
-      var diff = EVENT_START - now;
-      colDays.textContent  = pad(Math.floor(diff / 86400000));
-      colHours.textContent = pad(Math.floor((diff % 86400000) / 3600000));
-      colMins.textContent  = pad(Math.floor((diff % 3600000)  / 60000));
-      colSecs.textContent  = pad(Math.floor((diff % 60000)    / 1000));
-    }
-
-    colTick();
-    setInterval(colTick, 1000);
-  })();
 
   /* === 30 FOR 30 COUNTDOWN TIMER — 1st & 3rd Tuesday, 7PM ET, starts Aug 4 2026 === */
   (function () {

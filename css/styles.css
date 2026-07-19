@@ -2202,6 +2202,68 @@ input[type="date"].form-input::-webkit-calendar-picker-indicator:hover {
   min-height: 80px;
 }
 
+/* === FILE DROPZONE === */
+.file-drop {
+  position: relative;
+  border: 2px dashed var(--border-light);
+  background: var(--surface);
+  padding: 1.75rem 1.25rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--transition), background var(--transition);
+}
+
+.file-drop:hover,
+.file-drop:focus-visible {
+  border-color: var(--gold-dim);
+}
+
+.file-drop.drag-over {
+  border-color: var(--gold);
+  background: rgba(201, 162, 39, 0.06);
+}
+
+.file-drop.has-file {
+  border-style: solid;
+  border-color: var(--green-bright);
+}
+
+.file-drop-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.file-drop-icon {
+  display: block;
+  font-size: 1.25rem;
+  color: var(--gold);
+  margin-bottom: 0.4rem;
+}
+
+.file-drop-text {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.875rem;
+  color: var(--muted-light);
+  margin: 0;
+}
+
+.file-drop-browse {
+  color: var(--gold);
+  text-decoration: underline;
+}
+
+.file-drop-filename {
+  margin: 0.5rem 0 0;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--green-bright);
+}
+
 .form-submit-wrap {
   margin-top: 2.5rem;
   display: flex;
@@ -3528,9 +3590,9 @@ input[type="date"].form-input::-webkit-calendar-picker-indicator:hover {
   margin-right: auto;
 }
 
-/* === CLOSERS COLISEUM SECTION === */
-.coliseum-section {
-  background-image: url('../images/closers-coliseum-banner.png');
+/* === DISPO DESK SKOOL SECTION === */
+.skool-section {
+  background-image: url('../images/dispo-desk-skool-banner.png');
   background-size: 100% auto;
   background-position: center top;
   background-repeat: no-repeat;
@@ -3546,7 +3608,7 @@ input[type="date"].form-input::-webkit-calendar-picker-indicator:hover {
 }
 
 /* Top: blends from section-dark (#101010) above. Bottom: fades to --bg (#0A0A0A) for CTA below */
-.coliseum-section::before {
+.skool-section::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -3562,7 +3624,7 @@ input[type="date"].form-input::-webkit-calendar-picker-indicator:hover {
   pointer-events: none;
 }
 
-.coliseum-inner {
+.skool-inner {
   position: relative;
   z-index: 1;
   max-width: 860px;
@@ -3570,70 +3632,9 @@ input[type="date"].form-input::-webkit-calendar-picker-indicator:hover {
   width: 100%;
 }
 
-/* Countdown + CTA */
-.coliseum-cta-wrap { position: relative; }
+.skool-cta-wrap { position: relative; }
 
-.coliseum-starts-in {
-  font-family: 'Oswald', sans-serif;
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.38em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.45);
-  margin: 0 0 0.75rem;
-}
-
-.coliseum-countdown {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 0.375rem;
-  margin-bottom: 2rem;
-}
-
-.col-cd-cell {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  background: rgba(0, 0, 0, 0.72);
-  border: 1px solid rgba(201, 162, 39, 0.28);
-  border-top: 3px solid var(--gold);
-  padding: 0.875rem 0.75rem 0.625rem;
-  min-width: 4.5rem;
-  backdrop-filter: blur(6px);
-}
-
-.col-cd-num {
-  font-family: 'Oswald', sans-serif;
-  font-size: 3.5rem;
-  font-weight: 700;
-  color: var(--gold);
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  text-shadow: 0 0 30px rgba(201, 162, 39, 0.5);
-}
-
-.col-cd-unit {
-  font-family: 'Oswald', sans-serif;
-  font-size: 0.48rem;
-  font-weight: 700;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.35);
-  margin-top: 0.3rem;
-}
-
-.col-cd-sep {
-  font-family: 'Oswald', sans-serif;
-  font-size: 2.75rem;
-  font-weight: 700;
-  color: rgba(201, 162, 39, 0.4);
-  padding-top: 0.6rem;
-  line-height: 1;
-  user-select: none;
-}
-
-.coliseum-btn {
+.skool-btn {
   letter-spacing: 0.12em !important;
   padding: 1.125rem 3.5rem !important;
   font-size: 1rem !important;
@@ -3641,42 +3642,14 @@ input[type="date"].form-input::-webkit-calendar-picker-indicator:hover {
   transition: background 0.4s, color 0.4s, box-shadow 0.3s, transform 0.2s !important;
 }
 
-.coliseum-btn:hover:not([aria-disabled="true"]) {
+.skool-btn:hover {
   box-shadow: 0 6px 80px rgba(201, 162, 39, 0.5) !important;
   transform: translateY(-3px) !important;
 }
 
-/* Locked — before event */
-.coliseum-btn-locked {
-  background: rgba(255, 255, 255, 0.08) !important;
-  color: rgba(255, 255, 255, 0.35) !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
-  box-shadow: none !important;
-  pointer-events: none;
-  cursor: default;
-}
-
-/* Live — event is on */
-.coliseum-btn-live {
-  animation: coliseum-btn-live-pulse 1.6s ease-in-out infinite;
-}
-
-@keyframes coliseum-btn-live-pulse {
-  0%, 100% { box-shadow: 0 4px 60px rgba(201, 162, 39, 0.35); opacity: 1; }
-  50%       { box-shadow: 0 4px 100px rgba(201, 162, 39, 0.75); opacity: 0.82; }
-}
-
-@keyframes coliseum-live-flash {
-  0%, 100% { opacity: 1; }
-  45%       { opacity: 0.2; }
-}
-
-/* Coliseum mobile */
+/* Skool mobile */
 @media (max-width: 640px) {
-  .coliseum-section { aspect-ratio: auto; min-height: 480px; background-size: cover; background-position: center 35%; }
-  .col-cd-cell { min-width: 3.25rem; padding: 0.625rem 0.5rem 0.5rem; }
-  .col-cd-num  { font-size: 2.5rem; }
-  .col-cd-sep  { font-size: 2rem; padding-top: 0.45rem; }
+  .skool-section { aspect-ratio: auto; min-height: 480px; background-size: cover; background-position: center 35%; }
   .services-grid-2x2 { grid-template-columns: 1fr; }
 }
 
