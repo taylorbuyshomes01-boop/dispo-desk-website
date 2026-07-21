@@ -16,11 +16,11 @@ const ATTORNEY_IN_FACT_FIELD_ID   = process.env.ATTORNEY_IN_FACT_FIELD_ID   || '
 
 /* GHL user IDs — maps the JV form's "Pick Your Rep" value to who the contact gets assigned to */
 const REP_USER_IDS = {
-  taylor_ford:    'hTCOpKGZPV0oVBWg7BNK',
-  moe_s:          'sEoUluGW3fwH9dDt0VbE',
-  kevin_stevens:  'KiomMhzcQsmIM0vtEIBN',
-  marc_k:         'zsJf1WN16W6vgkh9Nn3r'
-  /* "other" intentionally has no mapping — leaves the contact unassigned for manual routing */
+  'Taylor Ford':    'hTCOpKGZPV0oVBWg7BNK',
+  'Moe S':          'sEoUluGW3fwH9dDt0VbE',
+  'Kevin Stevens':  'KiomMhzcQsmIM0vtEIBN',
+  'Marc K':         'zsJf1WN16W6vgkh9Nn3r'
+  /* "Other" intentionally has no mapping — leaves the contact unassigned for manual routing */
 };
 
 const GHL_BASE = 'https://services.leadconnectorhq.com';
