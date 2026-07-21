@@ -67,13 +67,21 @@ app.post(
       const purchaseAgreement = files.purchase_agreement && files.purchase_agreement[0];
       const attorneyInFact = files.attorney_in_fact && files.attorney_in_fact[0];
 
+      const assignedTo = REP_USER_IDS[req.body.rep] || undefined;
+
       const contactId = await upsertContact({
         email: email,
         firstName: req.body.first_name || '',
         lastName: req.body.last_name || '',
         phone: req.body.phone || '',
-        assignedTo: REP_USER_IDS[req.body.rep] || undefined
+        assignedTo: assignedTo
       });
+
+      if (assignedTo) {
+        assignOpportunity(contactId, assignedTo).catch(function (err) {
+          console.error('opportunity assignment failed:', err);
+        });
+      }
 
       const uploaded = [];
       if (purchaseAgreement) {
@@ -120,6 +128,52 @@ async function upsertContact(fields) {
 
   const data = await resp.json();
   return data.contact.id;
+}
+
+function sleep(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
+
+/* The JV webhook's own GHL workflow creates the deal's Opportunity asynchronously (separate
+   from this service), so it may not exist yet the instant we look — retry for up to ~20s. */
+async function assignOpportunity(contactId, assignedTo) {
+  for (var attempt = 0; attempt < 7; attempt++) {
+    const resp = await fetch(
+      GHL_BASE + '/opportunities/search'
+        + '?location_id=' + encodeURIComponent(GHL_LOCATION_ID)
+        + '&contact_id=' + encodeURIComponent(contactId),
+      {
+        headers: {
+          'Authorization': 'Bearer ' + GHL_API_KEY,
+          'Version': GHL_VERSION
+        }
+      }
+    );
+
+    if (resp.ok) {
+      const data = await resp.json();
+      const opportunities = data.opportunities || [];
+      if (opportunities.length > 0) {
+        const opportunity = opportunities[0];
+        const updateResp = await fetch(GHL_BASE + '/opportunities/' + opportunity.id, {
+          method: 'PUT',
+          headers: {
+            'Authorization': 'Bearer ' + GHL_API_KEY,
+            'Version': GHL_VERSION,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ assignedTo: assignedTo })
+        });
+        if (!updateResp.ok) {
+          const text = await updateResp.text();
+          throw new Error('opportunities update failed: ' + updateResp.status + ' ' + text);
+        }
+        return;
+      }
+    }
+
+    await sleep(3000);
+  }
+
+  console.error('no opportunity found for contact ' + contactId + ' after retries');
 }
 
 async function uploadFileToField(contactId, fieldId, file) {
