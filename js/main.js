@@ -240,20 +240,19 @@ document.addEventListener('DOMContentLoaded', function () {
         formSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
       });
 
-      /* Deliver the actual documents to the GHL contact via the upload service.
-         Best effort — the deal is already captured by the webhook above either way. */
-      if ((paFile && paFile.files[0]) || (aifFile && aifFile.files[0])) {
-        var uploadData = new FormData();
-        uploadData.append('email', data.email || '');
-        uploadData.append('first_name', data.first_name || '');
-        uploadData.append('last_name', data.last_name || '');
-        uploadData.append('phone', data.phone || '');
-        if (paFile && paFile.files[0])  uploadData.append('purchase_agreement', paFile.files[0]);
-        if (aifFile && aifFile.files[0]) uploadData.append('attorney_in_fact', aifFile.files[0]);
+      /* Deliver the documents (if any) and assign the contact to the selected rep via the
+         upload service. Best effort — the deal is already captured by the webhook above either way. */
+      var uploadData = new FormData();
+      uploadData.append('email', data.email || '');
+      uploadData.append('first_name', data.first_name || '');
+      uploadData.append('last_name', data.last_name || '');
+      uploadData.append('phone', data.phone || '');
+      uploadData.append('rep', data.rep || '');
+      if (paFile && paFile.files[0])  uploadData.append('purchase_agreement', paFile.files[0]);
+      if (aifFile && aifFile.files[0]) uploadData.append('attorney_in_fact', aifFile.files[0]);
 
-        fetch(JV_UPLOAD_SERVICE_URL, { method: 'POST', body: uploadData })
-          .catch(function (err) { console.error('JV document upload failed:', err); });
-      }
+      fetch(JV_UPLOAD_SERVICE_URL, { method: 'POST', body: uploadData })
+        .catch(function (err) { console.error('JV document upload / rep assignment failed:', err); });
     });
   }
 

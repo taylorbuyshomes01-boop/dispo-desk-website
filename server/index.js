@@ -14,6 +14,15 @@ const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://godispodesk.com
 const PURCHASE_AGREEMENT_FIELD_ID = process.env.PURCHASE_AGREEMENT_FIELD_ID || 'YzBsmFKOYbZhqE4xVAru';
 const ATTORNEY_IN_FACT_FIELD_ID   = process.env.ATTORNEY_IN_FACT_FIELD_ID   || 'DdF3bjwqyVgpQZYCh6ZJ';
 
+/* GHL user IDs — maps the JV form's "Pick Your Rep" value to who the contact gets assigned to */
+const REP_USER_IDS = {
+  taylor_ford:    'hTCOpKGZPV0oVBWg7BNK',
+  moe_s:          'sEoUluGW3fwH9dDt0VbE',
+  kevin_stevens:  'KiomMhzcQsmIM0vtEIBN',
+  marc_k:         'zsJf1WN16W6vgkh9Nn3r'
+  /* "other" intentionally has no mapping — leaves the contact unassigned for manual routing */
+};
+
 const GHL_BASE = 'https://services.leadconnectorhq.com';
 const GHL_VERSION = '2021-07-28';
 
@@ -58,15 +67,12 @@ app.post(
       const purchaseAgreement = files.purchase_agreement && files.purchase_agreement[0];
       const attorneyInFact = files.attorney_in_fact && files.attorney_in_fact[0];
 
-      if (!purchaseAgreement && !attorneyInFact) {
-        return res.status(400).json({ error: 'no files provided' });
-      }
-
       const contactId = await upsertContact({
         email: email,
         firstName: req.body.first_name || '',
         lastName: req.body.last_name || '',
-        phone: req.body.phone || ''
+        phone: req.body.phone || '',
+        assignedTo: REP_USER_IDS[req.body.rep] || undefined
       });
 
       const uploaded = [];
@@ -88,6 +94,15 @@ app.post(
 );
 
 async function upsertContact(fields) {
+  const body = {
+    locationId: GHL_LOCATION_ID,
+    email: fields.email,
+    firstName: fields.firstName,
+    lastName: fields.lastName,
+    phone: fields.phone
+  };
+  if (fields.assignedTo) body.assignedTo = fields.assignedTo;
+
   const resp = await fetch(GHL_BASE + '/contacts/upsert', {
     method: 'POST',
     headers: {
@@ -95,13 +110,7 @@ async function upsertContact(fields) {
       'Version': GHL_VERSION,
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify({
-      locationId: GHL_LOCATION_ID,
-      email: fields.email,
-      firstName: fields.firstName,
-      lastName: fields.lastName,
-      phone: fields.phone
-    })
+    body: JSON.stringify(body)
   });
 
   if (!resp.ok) {
