@@ -211,16 +211,25 @@ document.addEventListener('DOMContentLoaded', function () {
     jvForm.addEventListener('submit', function (e) {
       e.preventDefault();
 
-      /* multipart/form-data so the Purchase Agreement + Attorney in Fact uploads ride along as file attachments */
-      var formData = new FormData(jvForm);
+      /* GHL inbound webhooks only accept JSON — file blobs can't ride along, so we
+         send filenames as text so the team knows a document was attached */
+      var data = {};
+      new FormData(jvForm).forEach(function (val, key) {
+        if (val instanceof File) {
+          if (val.name) data[key + '_filename'] = val.name;
+        } else {
+          data[key] = val;
+        }
+      });
 
       /* Build a combined full_address field for GHL */
-      var parts = [formData.get('property_address'), formData.get('city'), formData.get('state')].filter(Boolean);
-      formData.set('full_address', parts.join(', '));
+      var parts = [data.property_address, data.city, data.state].filter(Boolean);
+      data.full_address = parts.join(', ');
 
       fetch('https://services.leadconnectorhq.com/hooks/JWrxhCfzKypakgaWZVom/webhook-trigger/f730990a-142e-409c-b03a-74fdf3cf6633', {
         method: 'POST',
-        body: formData
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
       }).finally(function () {
         jvForm.classList.add('hidden');
         formSuccess.classList.add('visible');
