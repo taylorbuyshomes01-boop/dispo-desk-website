@@ -5,7 +5,7 @@ const crypto = require('crypto');
 const PORT = process.env.PORT || 3000;
 const GHL_API_KEY = process.env.GHL_API_KEY;
 const GHL_LOCATION_ID = process.env.GHL_LOCATION_ID;
-const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://godispodesk.com')
+const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://godispodesk.com,https://www.godispodesk.com')
   .split(',')
   .map(function (s) { return s.trim(); })
   .filter(Boolean);
@@ -33,9 +33,20 @@ if (!GHL_API_KEY || !GHL_LOCATION_ID) {
 
 const app = express();
 
+function isAllowedOrigin(origin) {
+  if (!origin) return false;
+  if (ALLOWED_ORIGINS.indexOf(origin) !== -1) return true;
+  /* Also allow the bare/www variant of any configured origin, so this doesn't
+     silently break again if the canonical domain ever adds or drops "www." */
+  return ALLOWED_ORIGINS.some(function (allowed) {
+    return origin === allowed.replace('https://www.', 'https://')
+        || origin === allowed.replace('https://', 'https://www.');
+  });
+}
+
 app.use(function (req, res, next) {
   const origin = req.headers.origin;
-  if (origin && ALLOWED_ORIGINS.indexOf(origin) !== -1) {
+  if (isAllowedOrigin(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
   }

@@ -12,4 +12,4 @@ services:
       - key: GHL_LOCATION_ID
         value: JWrxhCfzKypakgaWZVom
       - key: ALLOWED_ORIGINS
-        value: https://godispodesk.com
+        value: https://godispodesk.com,https://www.godispodesk.com
