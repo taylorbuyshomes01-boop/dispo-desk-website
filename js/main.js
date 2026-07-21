@@ -166,6 +166,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var stepCurrent = document.getElementById('step-current');
   var stepTitle   = document.getElementById('step-title');
   var progressFill = document.getElementById('progress-fill');
+  var jvForm      = document.getElementById('jv-form');
 
   function showStep(n) {
     document.querySelectorAll('.form-fieldset[data-step]').forEach(function (fs) {
@@ -182,15 +183,44 @@ document.addEventListener('DOMContentLoaded', function () {
       behavior: 'smooth' });
   }
 
+  var validationBanner = document.getElementById('form-validation-banner');
+
+  function markFieldInvalid(el) {
+    var target = el.closest('.file-drop') || el;
+    target.classList.add('field-invalid');
+  }
+  function markFieldValid(el) {
+    var target = el.closest('.file-drop') || el;
+    target.classList.remove('field-invalid');
+  }
+
   function validateStep(n) {
     var valid = true;
+    var firstInvalid = null;
     document.querySelectorAll('.form-fieldset[data-step="' + n + '"] [required]').forEach(function (el) {
       if (!el.value.trim()) {
-        el.reportValidity();
+        markFieldInvalid(el);
+        if (!firstInvalid) firstInvalid = el;
         valid = false;
+      } else {
+        markFieldValid(el);
       }
     });
+    if (validationBanner) validationBanner.hidden = valid;
+    if (firstInvalid) {
+      firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      firstInvalid.focus({ preventScroll: true });
+    }
     return valid;
+  }
+
+  /* Clear the invalid state on a field as soon as the user fixes it */
+  if (jvForm) {
+    jvForm.addEventListener('input', function (e) {
+      if (e.target.hasAttribute('required') && e.target.value.trim()) {
+        markFieldValid(e.target);
+      }
+    });
   }
 
   if (prevBtn && nextBtn) {
@@ -203,8 +233,18 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  /* Submit is a native type="submit" button, so the browser's own validation would otherwise
+     run first and silently block with only a tiny, easy-to-miss tooltip. Validate explicitly
+     here instead so a missed field gets an unmistakable highlight + banner. */
+  if (submitBtn && jvForm) {
+    submitBtn.addEventListener('click', function (e) {
+      if (!validateStep(totalSteps)) {
+        e.preventDefault();
+      }
+    });
+  }
+
   /* === JV FORM SUBMIT — posts to GHL webhook, files go to the upload service === */
-  var jvForm      = document.getElementById('jv-form');
   var formSuccess = document.getElementById('form-success');
   var JV_UPLOAD_SERVICE_URL = 'https://dispo-desk-uploads.onrender.com/api/jv-upload';
 
