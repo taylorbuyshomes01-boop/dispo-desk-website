@@ -194,11 +194,13 @@ document.addEventListener('DOMContentLoaded', function () {
     target.classList.remove('field-invalid');
   }
 
+  /* checkValidity() (not just "is it empty") so malformed values — e.g. a seller email
+     missing the @ — get caught too, not just blank fields. */
   function validateStep(n) {
     var valid = true;
     var firstInvalid = null;
     document.querySelectorAll('.form-fieldset[data-step="' + n + '"] [required]').forEach(function (el) {
-      if (!el.value.trim()) {
+      if (!el.checkValidity()) {
         markFieldInvalid(el);
         if (!firstInvalid) firstInvalid = el;
         valid = false;
@@ -214,10 +216,37 @@ document.addEventListener('DOMContentLoaded', function () {
     return valid;
   }
 
+  /* Checks every required field in the whole form, not just the current step. A field left
+     invalid on an earlier step (e.g. after going Back and re-editing it) won't show up in
+     validateStep(currentStep) since that step isn't active anymore — but the browser's own
+     native validation on submit WILL still catch it, and then fails silently because it can't
+     focus a field on a hidden step (Chrome logs "not focusable" and just aborts submission
+     with no visible feedback at all). This runs first so we catch it ourselves, jump the user
+     back to the right step, and show them clearly what's wrong instead. */
+  function validateEntireForm() {
+    var firstInvalid = null;
+    var firstInvalidStep = null;
+    document.querySelectorAll('#jv-form [required]').forEach(function (el) {
+      if (!el.checkValidity() && !firstInvalid) {
+        firstInvalid = el;
+        var fieldset = el.closest('.form-fieldset[data-step]');
+        firstInvalidStep = fieldset ? parseInt(fieldset.getAttribute('data-step'), 10) : null;
+      }
+    });
+    if (!firstInvalid) return true;
+
+    if (firstInvalidStep && firstInvalidStep !== currentStep) {
+      currentStep = firstInvalidStep;
+      showStep(currentStep);
+    }
+    validateStep(currentStep);
+    return false;
+  }
+
   /* Clear the invalid state on a field as soon as the user fixes it */
   if (jvForm) {
     jvForm.addEventListener('input', function (e) {
-      if (e.target.hasAttribute('required') && e.target.value.trim()) {
+      if (e.target.hasAttribute('required') && e.target.checkValidity()) {
         markFieldValid(e.target);
       }
     });
@@ -234,11 +263,12 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   /* Submit is a native type="submit" button, so the browser's own validation would otherwise
-     run first and silently block with only a tiny, easy-to-miss tooltip. Validate explicitly
-     here instead so a missed field gets an unmistakable highlight + banner. */
+     run first — and silently break entirely if an invalid field is sitting on a step that
+     isn't currently visible (see validateEntireForm above). Validate the whole form ourselves
+     first so that can never happen. */
   if (submitBtn && jvForm) {
     submitBtn.addEventListener('click', function (e) {
-      if (!validateStep(totalSteps)) {
+      if (!validateEntireForm()) {
         e.preventDefault();
       }
     });
