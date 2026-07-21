@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: dispo-desk-uploads
+    runtime: node
+    rootDir: server
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: GHL_API_KEY
+        sync: false
+      - key: GHL_LOCATION_ID
+        value: JWrxhCfzKypakgaWZVom
+      - key: ALLOWED_ORIGINS
+        value: https://godispodesk.com

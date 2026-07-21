@@ -203,16 +203,20 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  /* === JV FORM SUBMIT — posts to GHL webhook === */
+  /* === JV FORM SUBMIT — posts to GHL webhook, files go to the upload service === */
   var jvForm      = document.getElementById('jv-form');
   var formSuccess = document.getElementById('form-success');
+  var JV_UPLOAD_SERVICE_URL = 'https://dispo-desk-uploads.onrender.com/api/jv-upload';
 
   if (jvForm && formSuccess) {
     jvForm.addEventListener('submit', function (e) {
       e.preventDefault();
 
+      var paFile  = document.getElementById('purchase-agreement-file');
+      var aifFile = document.getElementById('aif-file');
+
       /* GHL inbound webhooks only accept JSON — file blobs can't ride along, so we
-         send filenames as text so the team knows a document was attached */
+         send filenames as text here and deliver the actual files separately below */
       var data = {};
       new FormData(jvForm).forEach(function (val, key) {
         if (val instanceof File) {
@@ -235,6 +239,21 @@ document.addEventListener('DOMContentLoaded', function () {
         formSuccess.classList.add('visible');
         formSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
       });
+
+      /* Deliver the actual documents to the GHL contact via the upload service.
+         Best effort — the deal is already captured by the webhook above either way. */
+      if ((paFile && paFile.files[0]) || (aifFile && aifFile.files[0])) {
+        var uploadData = new FormData();
+        uploadData.append('email', data.email || '');
+        uploadData.append('first_name', data.first_name || '');
+        uploadData.append('last_name', data.last_name || '');
+        uploadData.append('phone', data.phone || '');
+        if (paFile && paFile.files[0])  uploadData.append('purchase_agreement', paFile.files[0]);
+        if (aifFile && aifFile.files[0]) uploadData.append('attorney_in_fact', aifFile.files[0]);
+
+        fetch(JV_UPLOAD_SERVICE_URL, { method: 'POST', body: uploadData })
+          .catch(function (err) { console.error('JV document upload failed:', err); });
+      }
     });
   }
 

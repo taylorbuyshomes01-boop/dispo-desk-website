@@ -1,0 +1,16 @@
+{
+  "name": "dispo-desk-uploads",
+  "version": "1.0.0",
+  "description": "Tiny backend that attaches JV form file uploads (Purchase Agreement, Attorney in Fact) directly to the matching GHL contact.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "multer": "^2.0.0"
+  }
+}
