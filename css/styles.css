@@ -295,7 +295,7 @@ strong { font-weight: 600; color: var(--white); }
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 2rem;
+  gap: 1.35rem;
 }
 
 .nav-link {
@@ -3106,14 +3106,17 @@ input[type="date"].form-input::-webkit-calendar-picker-indicator:hover {
   .challenge-section::after { display: none; }
 }
 
+/* === RESPONSIVE — NAV (switches to hamburger before links wrap) === */
+@media (max-width: 1180px) {
+  .nav-links { display: none; }
+  .nav-hamburger { display: flex; }
+}
+
 /* === RESPONSIVE — 768px === */
 @media (max-width: 768px) {
   :root {
     --section-pad: 3.5rem 1.25rem;
   }
-
-  .nav-links { display: none; }
-  .nav-hamburger { display: flex; }
 
   .hero-inner,
   .about-preview,
