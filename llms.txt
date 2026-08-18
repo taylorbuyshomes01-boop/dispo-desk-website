@@ -18,6 +18,6 @@ Dispo Desk helps:
 
 ## Blog
 
-- [Novations for Realtors and Investors: The Win-Win Strategy](https://godispodesk.com/blog/novations-realtors-investors): How novations let realtors keep their commission while investors fund repairs and sellers net more.
-- [The Market Advantage Program: Sell Your Home in 60 Days or Less](https://godispodesk.com/blog/market-advantage-program): How Dispo Desk's marketing arm and strategic market alliance sell homes fast.
-- [Facing Foreclosure? Real Solutions for Families](https://godispodesk.com/blog/foreclosure-solutions-for-families): Cash offers, creative finance, and a step-by-step action plan for homeowners in foreclosure.
+- [Novations for Realtors and Investors: The Win-Win Strategy](https://godispodesk.com/novations-realtors-investors): How novations let realtors keep their commission while investors fund repairs and sellers net more.
+- [The Market Advantage Program: Sell Your Home in 60 Days or Less](https://godispodesk.com/market-advantage-program): How Dispo Desk's marketing arm and strategic market alliance sell homes fast.
+- [Facing Foreclosure? Real Solutions for Families](https://godispodesk.com/foreclosure-solutions-for-families): Cash offers, creative finance, and a step-by-step action plan for homeowners in foreclosure.
