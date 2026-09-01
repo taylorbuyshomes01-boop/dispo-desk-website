@@ -140,8 +140,75 @@ strong { font-weight: 600; color: var(--white); }
 .mt-xl   { margin-top: 3rem; }
 .mb-md   { margin-bottom: 1.5rem; }
 .mb-lg   { margin-bottom: 2rem; }
+.mb-xl   { margin-bottom: 2.5rem; }
+.mx-auto { margin-left: auto; margin-right: auto; }
+.lead-text { font-size: 1.125rem; }
 .btn-block { width: 100%; justify-content: center; }
 .muted-body { color: var(--muted-light); line-height: 1.8; }
+
+.max-w-460 { max-width: 460px; }
+.max-w-500 { max-width: 500px; }
+.max-w-540 { max-width: 540px; }
+.max-w-560 { max-width: 560px; }
+.max-w-580 { max-width: 580px; }
+.max-w-600 { max-width: 600px; }
+.max-w-620 { max-width: 620px; }
+.max-w-700 { max-width: 700px; }
+
+.section-label-center { justify-content: center; margin-bottom: 1.25rem; }
+.cta-btns-left { justify-content: flex-start; }
+
+/* === PAGE-SPECIFIC (extracted from inline styles — CSP blocks style-src inline) === */
+.challenge-lead { color: rgba(255, 255, 255, 0.72); max-width: 460px; }
+.challenge-sub  { color: rgba(255, 255, 255, 0.60); max-width: 460px; font-size: 0.9rem; line-height: 1.75; }
+
+.service-icon-live { position: relative; }
+.live-badge-dot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 9px;
+  height: 9px;
+  background: #ff3d3d;
+  border-radius: 50%;
+  animation: live-dot-pulse 1.4s ease-in-out infinite;
+}
+
+.live-deals-heading {
+  font-family: 'Oswald', sans-serif;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 1rem;
+}
+
+.oa-mission-header { max-width: 700px; margin: 0 auto; }
+
+.oa-mission-heading {
+  font-family: 'Oswald', sans-serif;
+  font-size: clamp(1.6rem, 4vw, 2.75rem);
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  margin-bottom: 1.75rem;
+}
+
+.oa-mission-body {
+  max-width: 600px;
+  margin: 0 auto 1.75rem;
+  font-size: 1rem;
+  line-height: 1.9;
+}
+
+.oa-mission-label {
+  font-family: 'Oswald', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--white);
+}
 
 /* === BUTTONS === */
 .btn {
@@ -3994,6 +4061,8 @@ input[type="date"].form-input::-webkit-calendar-picker-indicator:hover {
 }
 
 .article-body strong { color: var(--white); }
+
+.article-body a { color: var(--gold); text-decoration: underline; }
 
 .article-cta {
   margin-top: 2.5rem;
