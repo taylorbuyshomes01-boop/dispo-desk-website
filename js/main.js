@@ -752,4 +752,63 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  /* === COMP MY DEAL — modal form, posts to GHL webhook === */
+  var compModal = document.getElementById('comp-modal');
+  var compForm  = document.getElementById('comp-form');
+
+  if (compModal && compForm && typeof compModal.showModal === 'function') {
+    /* TODO: paste the GHL inbound webhook URL here once the workflow is created */
+    var COMP_WEBHOOK_URL = '';
+
+    var compSuccess = document.getElementById('comp-form-success');
+    var compError   = document.getElementById('comp-error');
+    var compSubmit  = document.getElementById('comp-submit');
+    var compOpen    = document.getElementById('comp-open');
+
+    compOpen.addEventListener('click', function () { compModal.showModal(); });
+    document.getElementById('comp-close').addEventListener('click', function () { compModal.close(); });
+    document.getElementById('comp-done').addEventListener('click', function () { compModal.close(); });
+    /* click on the backdrop (the dialog element itself) closes it */
+    compModal.addEventListener('mousedown', function (e) { if (e.target === compModal) compModal.close(); });
+
+    compForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      compError.hidden = true;
+      if (!compForm.checkValidity()) { compForm.reportValidity(); return; }
+
+      if (!COMP_WEBHOOK_URL) {
+        compError.textContent = 'This form is not connected yet. Please try again soon.';
+        compError.hidden = false;
+        return;
+      }
+
+      var data = {};
+      new FormData(compForm).forEach(function (val, key) { data[key] = val; });
+      data.full_address = [data.property_address, data.city, data.state, data.zip].filter(Boolean).join(', ');
+      data.submitted_at = new Date().toISOString();
+      data.source = 'godispodesk.com/comp-my-deal';
+
+      compSubmit.disabled = true;
+      compSubmit.textContent = 'Submitting...';
+
+      fetch(COMP_WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      }).then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        compForm.classList.add('hidden');
+        compSuccess.classList.add('visible');
+        compModal.scrollTop = 0;
+      }).catch(function () {
+        compError.textContent = 'Something went wrong sending your request. Please try again.';
+        compError.hidden = false;
+      }).finally(function () {
+        compSubmit.disabled = false;
+        compSubmit.textContent = 'Submit Comp Review';
+      });
+    });
+  }
+
+
 });

@@ -37,6 +37,10 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://godispodesk.com/comp-my-deal</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://godispodesk.com/blog</loc>
     <priority>0.8</priority>
   </url>

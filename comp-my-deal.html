@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; script-src 'self'; connect-src 'self' https://services.leadconnectorhq.com;">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="description"
+        content="Comp My Deal — submit your property to the Dispo Desk team for a comp review. Get a second set of eyes on your numbers before you move it.">
+  <meta property="og:title"       content="Comp My Deal | Dispo Desk">
+  <meta property="og:description" content="Submit your deal for a Dispo Desk comp review.">
+  <meta property="og:image"        content="https://godispodesk.com/images/og-image.png">
+  <meta property="og:image:width"   content="1200">
+  <meta property="og:image:height"  content="630">
+  <meta property="og:url"           content="https://godispodesk.com/comp-my-deal">
+  <meta property="og:type"        content="website">
+  <title>Comp My Deal | Dispo Desk</title>
+  <link rel="canonical" href="https://godispodesk.com/comp-my-deal">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=81">
+  <link rel="preload" as="image" href="/images/comp-bg.jpg">
+</head>
+<body class="comp-page">
+
+  <!-- ═══════════════════════ NAVIGATION ═══════════════════════ -->
+  <header class="nav" id="nav">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo" aria-label="Dispo Desk Home">
+        <img src="images/logo.png" alt="Dispo Desk Logo" class="nav-logo-img" width="42" height="42">
+        <div class="nav-logo-text">
+          <span class="nav-logo-main">Dispo Desk</span>
+          <span class="nav-logo-sub">Your Profits Partner</span>
+        </div>
+      </a>
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="/"        class="nav-link">Home</a></li>
+          <li><a href="/about"        class="nav-link">About</a></li>
+          <li><a href="/jv"           class="nav-link">JV</a></li>
+          <li><a href="/collaboration-intake" class="nav-link">Partner Intake</a></li>
+          <li><a href="/buyers"       class="nav-link">Join Our Buyers List</a></li>
+          <li><a href="/partnerships" class="nav-link">Scale Your Business</a></li>
+          <li><a href="/blog" class="nav-link">Blog</a></li>
+          <li><a href="/comp-my-deal" class="nav-link nav-link-comp">Comp My Deal</a></li>
+          <li>
+            <a href="https://discord.gg/bHC8TkTwm"
+               target="_blank" rel="noopener noreferrer"
+               class="nav-cta">Join Our Community</a>
+          </li>
+        </ul>
+      </nav>
+      <button class="nav-hamburger" id="hamburger" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <nav class="nav-mobile" id="nav-mobile" aria-label="Mobile navigation">
+      <a href="/"        class="nav-link">Home</a>
+      <a href="/about"        class="nav-link">About</a>
+      <a href="/jv"           class="nav-link">JV</a>
+      <a href="/collaboration-intake" class="nav-link">Partner Intake</a>
+      <a href="/buyers" class="nav-link">Join Our Buyers List</a>
+      <a href="/partnerships" class="nav-link">Scale Your Business</a>
+      <a href="/blog" class="nav-link">Blog</a>
+      <a href="/comp-my-deal" class="nav-link nav-link-comp">Comp My Deal</a>
+      <a href="https://discord.gg/bHC8TkTwm"
+         target="_blank" rel="noopener noreferrer"
+         class="btn btn-primary">Join Our Community</a>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- ═══════════════════════ COMP HERO ═══════════════════════ -->
+    <section class="comp-hero" aria-labelledby="comp-heading">
+      <div class="comp-hero-bg" aria-hidden="true"></div>
+      <div class="comp-hero-shade" aria-hidden="true"></div>
+      <div class="comp-hero-content">
+        <h1 id="comp-heading" class="comp-title">COMP MY <span class="text-gold">DEAL</span></h1>
+        <p class="comp-sub">Send us the numbers. We&rsquo;ll give you a second set of eyes.</p>
+        <button type="button" class="comp-cta" id="comp-open" aria-haspopup="dialog">
+          Click Here to Submit a Comp Review
+        </button>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════ COMP FORM MODAL ═══════════════════════ -->
+    <dialog class="comp-modal" id="comp-modal" aria-labelledby="comp-modal-title">
+      <button type="button" class="comp-close" id="comp-close" aria-label="Close form">&times;</button>
+
+      <div class="form-success" id="comp-form-success" aria-live="polite">
+        <div class="success-icon" aria-hidden="true">&#10003;</div>
+        <h3 class="success-title">COMP REQUEST RECEIVED</h3>
+        <p class="success-desc">
+          Thanks &mdash; the Dispo Desk team will review your property and get back to you shortly.
+        </p>
+        <button type="button" class="btn btn-primary mt-xl" id="comp-done">Close</button>
+      </div>
+
+      <form id="comp-form" novalidate aria-labelledby="comp-modal-title">
+        <h2 id="comp-modal-title" class="comp-modal-title">SUBMIT A <span class="text-gold">COMP REVIEW</span></h2>
+        <p class="comp-modal-sub">Fields marked with <abbr title="required">*</abbr> are required.</p>
+
+        <fieldset class="form-fieldset">
+          <legend class="form-legend">Your Contact Info</legend>
+          <div class="form-grid">
+                <div class="form-field">
+                  <label class="form-label" for="cr-first">First Name <span class="required-star" aria-hidden="true">*</span></label>
+                  <input class="form-input" id="cr-first" name="first_name" type="text" placeholder="First name" autocomplete="given-name" required>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="cr-last">Last Name <span class="required-star" aria-hidden="true">*</span></label>
+                  <input class="form-input" id="cr-last" name="last_name" type="text" placeholder="Last name" autocomplete="family-name" required>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="cr-email">Email Address <span class="required-star" aria-hidden="true">*</span></label>
+                  <input class="form-input" id="cr-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="cr-phone">Phone Number <span class="required-star" aria-hidden="true">*</span></label>
+                  <input class="form-input" id="cr-phone" name="phone" type="tel" placeholder="(555) 555-5555" autocomplete="tel" required>
+                </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="form-fieldset">
+          <legend class="form-legend">Property</legend>
+          <div class="form-grid">
+            <div class="form-field form-field-full">
+              <label class="form-label" for="cr-address">Property Address <span class="required-star" aria-hidden="true">*</span></label>
+              <input class="form-input" id="cr-address" name="property_address" type="text" placeholder="Street address" autocomplete="off" required>
+            </div>
+                <div class="form-field">
+                  <label class="form-label" for="cr-city">City <span class="required-star" aria-hidden="true">*</span></label>
+                  <input class="form-input" id="cr-city" name="city" type="text" placeholder="City" required>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="cr-state">State <span class="required-star" aria-hidden="true">*</span></label>
+                  <select class="form-select" id="cr-state" name="state" required>
+                    <option value="" disabled selected>Select one</option>
+                    <option value="AL">AL</option>
+                    <option value="AK">AK</option>
+                    <option value="AZ">AZ</option>
+                    <option value="AR">AR</option>
+                    <option value="CA">CA</option>
+                    <option value="CO">CO</option>
+                    <option value="CT">CT</option>
+                    <option value="DE">DE</option>
+                    <option value="DC">DC</option>
+                    <option value="FL">FL</option>
+                    <option value="GA">GA</option>
+                    <option value="HI">HI</option>
+                    <option value="ID">ID</option>
+                    <option value="IL">IL</option>
+                    <option value="IN">IN</option>
+                    <option value="IA">IA</option>
+                    <option value="KS">KS</option>
+                    <option value="KY">KY</option>
+                    <option value="LA">LA</option>
+                    <option value="ME">ME</option>
+                    <option value="MD">MD</option>
+                    <option value="MA">MA</option>
+                    <option value="MI">MI</option>
+                    <option value="MN">MN</option>
+                    <option value="MS">MS</option>
+                    <option value="MO">MO</option>
+                    <option value="MT">MT</option>
+                    <option value="NE">NE</option>
+                    <option value="NV">NV</option>
+                    <option value="NH">NH</option>
+                    <option value="NJ">NJ</option>
+                    <option value="NM">NM</option>
+                    <option value="NY">NY</option>
+                    <option value="NC">NC</option>
+                    <option value="ND">ND</option>
+                    <option value="OH">OH</option>
+                    <option value="OK">OK</option>
+                    <option value="OR">OR</option>
+                    <option value="PA">PA</option>
+                    <option value="RI">RI</option>
+                    <option value="SC">SC</option>
+                    <option value="SD">SD</option>
+                    <option value="TN">TN</option>
+                    <option value="TX">TX</option>
+                    <option value="UT">UT</option>
+                    <option value="VT">VT</option>
+                    <option value="VA">VA</option>
+                    <option value="WA">WA</option>
+                    <option value="WV">WV</option>
+                    <option value="WI">WI</option>
+                    <option value="WY">WY</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="cr-zip">Zip Code <span class="required-star" aria-hidden="true">*</span></label>
+                  <input class="form-input" id="cr-zip" name="zip" type="text" placeholder="Zip" inputmode="numeric" maxlength="10" required>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="cr-type">Property Type <span class="required-star" aria-hidden="true">*</span></label>
+                  <select class="form-select" id="cr-type" name="property_type" required>
+                    <option value="" disabled selected>Select one</option>
+                    <option value="Single Family">Single Family</option>
+                    <option value="Multi-Family">Multi-Family</option>
+                    <option value="Condo / Townhome">Condo / Townhome</option>
+                    <option value="Mobile Home">Mobile Home</option>
+                    <option value="Land">Land</option>
+                    <option value="Commercial">Commercial</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="cr-beds">Beds</label>
+                  <input class="form-input" id="cr-beds" name="beds" type="number" placeholder="3" min="0" step="1" inputmode="numeric">
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="cr-baths">Baths</label>
+                  <input class="form-input" id="cr-baths" name="baths" type="number" placeholder="2" min="0" step="0.5" inputmode="decimal">
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="cr-sqft">Square Feet</label>
+                  <input class="form-input" id="cr-sqft" name="sqft" type="number" placeholder="1,500" min="0" step="1" inputmode="numeric">
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="cr-year">Year Built</label>
+                  <input class="form-input" id="cr-year" name="year_built" type="number" placeholder="1985" min="1800" max="2100" step="1" inputmode="numeric">
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="cr-condition">Condition <span class="required-star" aria-hidden="true">*</span></label>
+                  <select class="form-select" id="cr-condition" name="condition" required>
+                    <option value="" disabled selected>Select one</option>
+                    <option value="Turnkey">Turnkey</option>
+                    <option value="Light Rehab">Light Rehab</option>
+                    <option value="Medium Rehab">Medium Rehab</option>
+                    <option value="Heavy Rehab">Heavy Rehab</option>
+                    <option value="Full Gut / Teardown">Full Gut / Teardown</option>
+                  </select>
+                </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="form-fieldset">
+          <legend class="form-legend">The Numbers</legend>
+          <div class="form-grid">
+                <div class="form-field">
+                  <label class="form-label" for="cr-price">Contract / Asking Price ($) <span class="required-star" aria-hidden="true">*</span></label>
+                  <input class="form-input" id="cr-price" name="contract_price" type="number" placeholder="150000" min="0" step="1" inputmode="numeric" required>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="cr-arv">Your ARV Estimate ($)</label>
+                  <input class="form-input" id="cr-arv" name="arv_estimate" type="number" placeholder="250000" min="0" step="1" inputmode="numeric">
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="cr-repairs">Estimated Repairs ($)</label>
+                  <input class="form-input" id="cr-repairs" name="repair_estimate" type="number" placeholder="40000" min="0" step="1" inputmode="numeric">
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="cr-photos">Photos / Drive Link</label>
+                  <input class="form-input" id="cr-photos" name="photos_link" type="url" placeholder="https://" autocomplete="off">
+                </div>
+            <div class="form-field form-field-full">
+              <label class="form-label" for="cr-notes">Notes</label>
+              <textarea class="form-textarea" id="cr-notes" name="notes" rows="4" placeholder="Anything we should know — comps you pulled, seller situation, timeline, access, etc."></textarea>
+            </div>
+          </div>
+        </fieldset>
+
+        <p class="comp-error" id="comp-error" role="alert" hidden></p>
+
+        <div class="form-submit-row">
+          <button type="submit" class="btn btn-primary btn-lg form-submit-btn" id="comp-submit">Submit Comp Review</button>
+          <p class="form-disclaimer">Your information is only used to review your deal and follow up with you.</p>
+        </div>
+      </form>
+    </dialog>
+
+  </main>
+
+  <!-- ═══════════════════════ FOOTER ═══════════════════════ -->
+      <footer class="footer" aria-label="Site footer">
+    <div class="footer-bottom">
+      <p class="footer-copy">&copy; 2026 Dispo Desk / LSC Home Investments. All rights reserved. &mdash; Faith guides everything.</p>
+      <div class="footer-values" aria-label="Core values">
+        <span class="footer-value">&#10013;&#xFE0E; Faith</span>
+        <span class="footer-value">&#9825;&#xFE0E; Family</span>
+        <span class="footer-value">&#9733;&#xFE0E; Freedom</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js?v=59"></script>
+</body>
+</html>
