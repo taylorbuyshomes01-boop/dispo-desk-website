@@ -757,8 +757,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var compForm  = document.getElementById('comp-form');
 
   if (compModal && compForm && typeof compModal.showModal === 'function') {
-    /* TODO: paste the GHL inbound webhook URL here once the workflow is created */
-    var COMP_WEBHOOK_URL = '';
+    var COMP_WEBHOOK_URL = 'https://services.leadconnectorhq.com/hooks/JWrxhCfzKypakgaWZVom/webhook-trigger/ad69d792-4330-4ffd-bddd-fc198f3fbdf0';
 
     var compSuccess = document.getElementById('comp-form-success');
     var compError   = document.getElementById('comp-error');
