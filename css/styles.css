@@ -4107,7 +4107,7 @@ input[type="date"].form-input::-webkit-calendar-picker-indicator:hover {
 .comp-hero-bg {
   position: absolute;
   inset: 0;
-  background: url("../images/comp-bg.jpg") center 45% / cover no-repeat;
+  background: url("../images/comp-bg-jv.jpg") 62% 30% / cover no-repeat;
 }
 .comp-hero-shade {
   position: absolute;
@@ -4149,20 +4149,21 @@ input[type="date"].form-input::-webkit-calendar-picker-indicator:hover {
 .comp-cta:hover { background: var(--gold-light); border-color: var(--gold-light); transform: translateY(-2px); }
 .comp-cta:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
 
-/* Wide screens: the portrait art is shown whole at full height; a blurred, darkened copy fills the rest of the screen */
+/* Landscape art: fills the screen on laptops; on phones it is framed on "Let's JV" and the lion */
 @media (min-width: 900px) {
-  .comp-hero::before {
-    content: "";
-    position: absolute;
-    inset: -60px;
-    background: url("../images/comp-bg.jpg") center 40% / cover no-repeat;
-    filter: blur(45px) brightness(0.7) saturate(1.25);
-  }
+  .comp-hero-bg { background-position: center 30%; }
+}
+@media (max-width: 899px) {
   .comp-hero-bg {
-    background: url("../images/comp-bg.jpg") center / auto 100% no-repeat;
-    -webkit-mask-image: linear-gradient(to right, transparent calc(50% - 25vh), #000 calc(50% - 17vh), #000 calc(50% + 17vh), transparent calc(50% + 25vh));
-    mask-image: linear-gradient(to right, transparent calc(50% - 25vh), #000 calc(50% - 17vh), #000 calc(50% + 17vh), transparent calc(50% + 25vh));
+    background-size: 100% auto;
+    background-position: center 1rem;
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(52vw + 1rem), transparent calc(80vw + 1rem));
+    mask-image: linear-gradient(to bottom, #000 calc(52vw + 1rem), transparent calc(80vw + 1rem));
   }
+  .comp-hero-shade { background: none; }
+  .comp-hero { align-items: flex-start; min-height: 0; }
+  .comp-hero-content { padding-top: calc(78vw + 1rem); }
+  .comp-hero { background: radial-gradient(ellipse at 50% 85%, rgba(201, 162, 39, 0.16), #050805 65%); }
 }
 
 .comp-modal {
@@ -4207,3 +4208,22 @@ input[type="date"].form-input::-webkit-calendar-picker-indicator:hover {
   .comp-hero-content { padding-bottom: 3rem; }
   .comp-cta { padding: 1rem 1.25rem; font-size: 0.9rem; }
 }
+
+.skool-sub {
+  margin-top: 0.75rem;
+  text-align: center;
+  font-family: 'Oswald', sans-serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--white);
+}
+.footer-follow {
+  font-family: 'Oswald', sans-serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-light);
+}
+.footer-follow a { color: var(--gold); }
+.footer-follow a:hover { color: var(--gold-light); }
