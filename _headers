@@ -83,3 +83,6 @@
 /comp-my-deal.html
   Cache-Control: no-cache, no-store, must-revalidate
   Content-Security-Policy: default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; script-src 'self'; connect-src 'self' https://services.leadconnectorhq.com;
+
+/state-wholesale-regulations-2026
+  Cache-Control: no-cache, no-store, must-revalidate
