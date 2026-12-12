@@ -41,6 +41,10 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://godispodesk.com/calculators</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://godispodesk.com/blog</loc>
     <priority>0.8</priority>
   </url>
@@ -58,6 +62,18 @@
   </url>
   <url>
     <loc>https://godispodesk.com/state-wholesale-regulations-2026</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://godispodesk.com/how-to-package-a-deal-for-cash-buyers</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://godispodesk.com/subject-to-explained</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://godispodesk.com/wholesale-vs-novation-vs-wholetail</loc>
     <priority>0.7</priority>
   </url>
 </urlset>
