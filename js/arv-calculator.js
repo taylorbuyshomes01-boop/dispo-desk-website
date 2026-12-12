@@ -432,13 +432,20 @@
 
   // On the ARV tab, swap the general calculator copy for the ARV how-to guide.
   const guide = document.getElementById('arv-guide');
+  const rentalGuide = document.getElementById('rental-guide');
   const generalCopy = document.querySelector('.calc-seo:not(.arv-guide)');
   function syncGuide() {
-    const on = !panel.hidden;
-    if (guide) guide.hidden = !on;
-    if (generalCopy) generalCopy.hidden = on;
+    const active = document.querySelector('.calc-tab.is-active');
+    const isArv = !panel.hidden;
+    const isRental = !!active && active.dataset.strategy === 'rental';
+    if (guide) guide.hidden = !isArv;
+    if (rentalGuide) rentalGuide.hidden = !isRental;
+    if (generalCopy) generalCopy.hidden = isArv || isRental;
   }
   new MutationObserver(syncGuide).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+  document.querySelectorAll('.calc-tab').forEach((tab) => {
+    new MutationObserver(syncGuide).observe(tab, { attributes: true, attributeFilter: ['class'] });
+  });
   syncGuide();
 
   buildCards();

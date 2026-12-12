@@ -134,7 +134,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/styles.css?v=88">
-  <link rel="stylesheet" href="/css/calculators.css?v=31">
+  <link rel="stylesheet" href="/css/calculators.css?v=32">
 </head>
 <body class="calculators-page">
   <header class="calc-appbar">
@@ -312,6 +312,7 @@
             <h3 id="rental-deal-checks-title">Rental deal checks</h3>
             <div class="rental-deal-checks-grid" id="rental-deal-checks-grid" role="list"></div>
             <p class="rental-deal-checks-note">Two green checks = CLOSE IT. Three or four green checks = GREAT DEAL.</p>
+            <p class="rental-deal-checks-note">New to rental underwriting? Read the <a href="/how-to-comp-a-rental-property">in-depth landlord training post</a> or jump to the how-to guide below.</p>
             <p class="rental-deal-recommendation" id="rental-deal-recommendation" aria-live="polite"></p>
           </section>
           <section class="multifamily-review" id="multifamily-review" aria-labelledby="multifamily-review-title" hidden>
@@ -688,6 +689,94 @@
       <p><strong>Pending check script:</strong> "Hi, I'm interviewing agents for a potential future listing in this neighborhood. Can you tell me what [address] is pending for?" Listed at $550K and pending at $475K means expect a close near $475K.</p>
       <p class="calc-seo-note">Figures are rules of thumb, not formal appraisal requirements. Verify against local sold evidence on every deal. Pay the seller 100% of as-is value; your fee comes from the buyer's forced appreciation, not the seller's equity.</p>
     </section>
+    <section class="calc-card calc-seo arv-guide rental-guide" id="rental-guide" aria-labelledby="rental-guide-heading" hidden>
+      <h2 id="rental-guide-heading">How to use the landlord (rental) calculator</h2>
+      <p>A landlord isn&rsquo;t buying ARV. They&rsquo;re buying cash flow. This tab runs the numbers a landlord runs, then tells you the highest price you can pay the seller and still hand your buyer a deal that works.</p>
+      <p class="rental-guide-link"><strong>Want the in-depth training?</strong> Read the full blog post: <a href="/how-to-comp-a-rental-property">How to Comp a Rental Like a Landlord: 1% Rule, 50% Rule &amp; Cap Rates</a>, and download the <a href="/documents/Dispo-Desk-Landlord-Edition-Underwriting-Worksheet.pdf" download>Landlord Edition worksheet (PDF)</a>.</p>
+
+      <h3>Step by step</h3>
+      <ol class="arv-steps">
+        <li><strong>Enter the deal basics.</strong> Fill in the ARV, repairs, your fee and the seller&rsquo;s ask. Expected monthly rent is the one required field on this tab.</li>
+        <li><strong>Get the rent right first.</strong> Use rent comps from the last 90 days: same beds and baths, same style, same neighborhood, and what actually leased, not asking rents. Call one local property manager to confirm.</li>
+        <li><strong>Set vacancy and operating expenses.</strong> The default is 5% vacancy and 35% operating expenses. Raise expenses for older homes and C-class areas (40&ndash;60%+). Use the real tax bill and an insurance quote when you have them.</li>
+        <li><strong>Set your minimum cap rate.</strong> It starts at 10%. Check what investors in the area are actually paying and change it to match. This number drives your seller price ceiling.</li>
+        <li><strong>Add the financing assumptions.</strong> Down payment, interest rate and loan term decide the mortgage payment, cash flow and cash-on-cash. Use your buyer&rsquo;s terms, not yours.</li>
+        <li><strong>Pick the rent target.</strong> This sets the multiple used for the cash buyer&rsquo;s max offer. Use 2% in C-class areas, 1% to 1.5% in B and A areas.</li>
+        <li><strong>Read the four deal checks.</strong> Cash-on-cash of 10% or more, a BRRRR refinance that covers all-in cost, $10,000+ of equity before refinance, and rent at 1% or more of all-in cost. Two green checks is CLOSE IT. Three or four is a GREAT DEAL.</li>
+        <li><strong>Check the seller price ceiling.</strong> That is the most you can offer the seller. If the seller&rsquo;s ask is above it, renegotiate, change the exit, or pass.</li>
+      </ol>
+
+      <h3>The 1% rule</h3>
+      <p>The 1% rule is a 30-second screen: monthly rent should be at least 1% of the all-in price (purchase plus fee, repairs and costs). $1,650 rent on a $145,000 all-in price is 1.14%, so it passes. The calculator shows this as <strong>Rent %</strong>.</p>
+      <ul>
+        <li><strong>C-class:</strong> landlords want 2%+ because low rents leave no room for error.</li>
+        <li><strong>B and A:</strong> 1% to 1.5% is realistic because appreciation does part of the work.</li>
+        <li><strong>What it misses:</strong> taxes, insurance, HOA dues and condition. Two houses with the same rent can have very different expenses. Use it to sort deals, then trust the NOI and cash-on-cash.</li>
+      </ul>
+
+      <h3>Using cap rate to set your maximum offer</h3>
+      <p>Don&rsquo;t guess what a landlord will pay. Start from the return they need and solve for the price.</p>
+      <ol class="arv-steps">
+        <li><strong>NOI</strong> = rent &times; 12, less vacancy, less operating expenses. (This is before the mortgage.)</li>
+        <li><strong>Value at your target cap</strong> = NOI &divide; target cap rate. $9,900 NOI &divide; 8% = $123,750.</li>
+        <li><strong>Subtract</strong> repairs, closing and holding costs and your fee. What is left is the most you can pay the seller. The calculator shows it as the <strong>Seller price ceiling</strong>.</li>
+        <li><strong>ARV caps it too.</strong> If all-in cost would exceed ARV, the ceiling is limited by ARV instead, and the result says so.</li>
+      </ol>
+      <p>A higher target cap rate means a lower price. A cash buyer in a C-class market may want 10%+. A B or A buyer may accept 6% to 8%, so check your local investor sales instead of using a national average.</p>
+
+      <h3>Landlord cheat sheet</h3>
+      <div class="reference-table-wrap">
+        <table class="reference-table">
+          <thead><tr><th scope="col">Metric</th><th scope="col">Formula</th><th scope="col">Rule of thumb</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Immediate equity</th><td>Current market value &minus; price</td><td>Bigger is better. Protects the downside.</td></tr>
+            <tr><th scope="row">1% rule (Rent %)</th><td>Monthly rent &divide; all-in price</td><td>C-class 2%+ &middot; B/A 1%&ndash;1.5%</td></tr>
+            <tr><th scope="row">50% rule</th><td>Rent &times; 50% = operating expenses</td><td>Excludes the mortgage. Verify taxes and insurance.</td></tr>
+            <tr><th scope="row">NOI</th><td>Rent &minus; vacancy &minus; operating expenses</td><td>Before debt service</td></tr>
+            <tr><th scope="row">Cap rate</th><td>NOI &divide; price</td><td>Use local investor sales, not a national average</td></tr>
+            <tr><th scope="row">Max price from cap rate</th><td>NOI &divide; target cap rate</td><td>Then subtract repairs, costs and your fee</td></tr>
+            <tr><th scope="row">Cash-on-cash</th><td>Annual cash flow &divide; cash invested</td><td>10%+ for cash buyers</td></tr>
+            <tr><th scope="row">DSCR</th><td>NOI &divide; annual debt service</td><td>Many lenders want 1.2x+</td></tr>
+            <tr><th scope="row">GRM</th><td>Price &divide; annual rent</td><td>Lower is better</td></tr>
+            <tr><th scope="row">Return of capital</th><td>Cash invested &divide; annual cash flow</td><td>Years to get your money back</td></tr>
+            <tr><th scope="row">BRRRR check</th><td>80% of ARV &minus; refinance costs &minus; all-in cost</td><td>Zero or more means the cash comes back out</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Landlord question checklist</h3>
+      <p>Ask these before you run the numbers or send the deal to a landlord. Every answer you have in hand speeds up &ldquo;send me the contract.&rdquo;</p>
+      <h4>About the rent</h4>
+      <ul class="rental-checklist">
+        <li>Is it occupied? What is the current rent, lease end date and deposit held?</li>
+        <li>What is market rent as-is, and after rehab? What are the rent comps from the last 90 days?</li>
+        <li>Is Section 8 or a local payment standard in play for this bedroom count?</li>
+        <li>Is the tenant current on rent, and will they stay or leave at closing?</li>
+      </ul>
+      <h4>About the property</h4>
+      <ul class="rental-checklist">
+        <li>What is the age and condition of the roof, HVAC, electrical, plumbing, foundation and windows?</li>
+        <li>Is it rent-ready, a cosmetic turn, a heavy rehab or a full BRRRR project?</li>
+        <li>What is the current market value (as-is sold comps), and how much immediate equity is there?</li>
+        <li>Any permit, code or insurance issues? Is it in a flood zone? HOA dues?</li>
+      </ul>
+      <h4>About the expenses</h4>
+      <ul class="rental-checklist">
+        <li>What are the actual annual property taxes? Will they reset after the sale?</li>
+        <li>What is an insurance quote for this property?</li>
+        <li>What do local property managers charge, and what is typical vacancy for this street?</li>
+      </ul>
+      <h4>About the buyer</h4>
+      <ul class="rental-checklist">
+        <li>Is this a cash, hard money or conventional/DSCR buyer? Do they have proof of funds or a pre-approval?</li>
+        <li>What cash-on-cash or cap rate do they need? What are their buy box, market class and hold period?</li>
+        <li>How fast can they close, and what do they need on the deal sheet?</li>
+      </ul>
+      <p><strong>Deal sheet reminder:</strong> don&rsquo;t market a rental with ARV. Lead with immediate equity, rent comps, rehab scope, NOI, cap rate, cash-on-cash and BRRRR potential.</p>
+      <p class="rental-guide-link"><strong>In-depth training:</strong> <a href="/how-to-comp-a-rental-property">How to Comp a Rental Like a Landlord</a> walks through all of this with a worked example.</p>
+      <p class="calc-seo-note">Figures are rules of thumb, not lending or appraisal requirements. Verify rents, taxes, insurance and loan terms on every deal. Pay the seller a fair as-is price; your fee comes from the value the buyer creates.</p>
+    </section>
+
     <section class="calc-card calc-seo" aria-labelledby="calc-seo-heading">
       <h2 id="calc-seo-heading">Free wholesaler calculator for real estate investors</h2>
       <p>The Dispo Desk calculator is built for wholesalers, flippers, landlords and realtors who need to know a deal's numbers before they sign or assign it. Enter the address, ARV, repairs, your fee and the seller's ask. It shows the highest price you can pay the seller, what your cash buyer will make, and whether the deal is a Close It or a Kill It.</p>
@@ -717,6 +806,6 @@
   </main>
 
   <script src="/js/calculators.js?v=94"></script>
-  <script src="/js/arv-calculator.js?v=3"></script>
+  <script src="/js/arv-calculator.js?v=4"></script>
 </body>
 </html>
