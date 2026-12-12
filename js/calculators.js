@@ -562,6 +562,9 @@
     const maxContractWithMinimumFee = agentFeeRate > 0
       ? Math.max(0, (deal.fee - minimumNetFee) / (agentFeeRate / 100))
       : Infinity;
+    const buyerCeiling = Math.max(0, maxOffer);
+    const feeLimits = Number.isFinite(maxContractWithMinimumFee) && maxContractWithMinimumFee < buyerCeiling;
+    const suggestedPrice = feeLimits ? Math.floor(maxContractWithMinimumFee) : buyerCeiling;
     const costBreakdown = usesStandardCosts
       ? [
           [`Agent fee on resale (${percent(agentRate)})`, amount(agentCosts)],
@@ -581,7 +584,7 @@
       secondary: [
         ['Buyer all-in, including sale costs', amount(total)],
         ...costBreakdown,
-        ['Seller price ceiling', amount(Math.max(0, maxOffer))],
+        ['Suggested seller price', amount(suggestedPrice)],
         ['Profit margin on ARV', percent(deal.arv > 0 ? profit / deal.arv * 100 : 0)]
       ],
       compare: {
@@ -590,8 +593,11 @@
         metricTone: 'white',
         value: profit,
         status: profit >= options.targetProfit ? 'Close it' : 'Kill it',
-        ceiling: Math.max(0, maxOffer)
+        ceilingLabel: 'Suggested Seller Price',
+        ceiling: suggestedPrice
       },
+      suggestedPrice,
+      feeLimits,
       profit,
       total,
       maxOffer,
@@ -1905,9 +1911,7 @@
       : 'No agent-fee cap');
 
     const buyerCeiling = Math.max(0, result.maxOffer);
-    const feeCeiling = result.maxContractWithMinimumFee;
-    const feeLimits = Number.isFinite(feeCeiling) && feeCeiling < buyerCeiling;
-    const suggestedPrice = feeLimits ? Math.floor(feeCeiling) : buyerCeiling;
+    const { feeLimits, suggestedPrice } = result;
     document.getElementById('flip-suggested-price').textContent = amount(suggestedPrice);
     document.getElementById('flip-suggested-note').textContent = feeLimits
       ? `Capped by your ${amount(options.minimumNetFee)} minimum net fee after agent commission. Buyer-profit ceiling alone would allow ${amount(buyerCeiling)}.`
@@ -2084,7 +2088,7 @@
     if (swapCeiling) primary.classList.add('is-ceiling-primary');
     const caption = document.createElement('p');
     caption.className = 'compare-card-caption';
-    caption.textContent = swapCeiling ? (result.compare.ceilingLabel || 'Seller Price Ceiling') : titleCaseLabel(result.compare.label);
+    caption.textContent = swapCeiling ? (result.compare.ceilingLabel || 'Suggested Seller Price') : titleCaseLabel(result.compare.label);
     const secondary = document.createElement('p');
     secondary.className = 'compare-card-secondary';
     if (result.compare.context) {
@@ -2097,7 +2101,7 @@
       const ceiling = document.createElement('span');
       ceiling.className = 'compare-card-ceiling';
       const ceilingLabel = document.createElement('span');
-      ceilingLabel.textContent = swapCeiling ? titleCaseLabel(result.compare.label) : 'Seller Price Ceiling';
+      ceilingLabel.textContent = swapCeiling ? titleCaseLabel(result.compare.label) : (result.compare.ceilingLabel || 'Suggested Seller Price');
       const ceilingValue = document.createElement('strong');
       ceilingValue.className = 'compare-card-ceiling-value';
       if (swapCeiling && result.compare.metricTone === 'gold') ceilingValue.classList.add('is-gold');
@@ -2141,7 +2145,11 @@
     const novationOptions = { resaleDiscount: 1, agentCommission: 6, concessions: 2 };
     compareResults.replaceChildren(
       renderCompareCard('Flip', flipResult(deal, flipOptions), 'flip'),
-      renderCompareCard('Rental', rentalResult(deal, rentOptions), 'rental'),
+      renderCompareCard('Rental', rentalResult({
+        ...deal,
+        closing: rentalClosingRate,
+        holding: rentalHoldingRate
+      }, rentOptions), 'rental'),
       renderCompareCard('Wholetail', wholetailResult({
         ...deal,
         fee: wholetailFee,
