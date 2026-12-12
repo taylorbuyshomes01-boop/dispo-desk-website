@@ -730,6 +730,16 @@
       qualifiedChecks,
       dealRecommendation,
       maxOffer,
+      noiBreakdown: {
+        monthlyRent: options.monthlyRent * units,
+        annualGross,
+        vacancy: options.vacancy,
+        vacancyLoss: annualGross - collected,
+        collected,
+        operatingCosts: options.operatingCosts,
+        operatingExpenses: collected - noi,
+        noi
+      },
       cashBuyer: {
         multiplier: rentMultiplier,
         rent: options.monthlyRent * units,
@@ -1772,6 +1782,26 @@
       return card;
     }));
 
+    const n = result.noiBreakdown;
+    document.getElementById('noi-value').textContent = amount(n.noi);
+    document.getElementById('noi-monthly').textContent = `${amount(n.noi / 12)} per month`;
+    document.getElementById('noi-steps').replaceChildren(...[
+      [`Gross rent (${amount(n.monthlyRent)} × 12)`, amount(n.annualGross)],
+      [`− Vacancy (${percent(n.vacancy)})`, `−${amount(n.vacancyLoss)}`],
+      ['= Collected rent', amount(n.collected)],
+      [`− Operating expenses (${percent(n.operatingCosts)} of collected)`, `−${amount(n.operatingExpenses)}`],
+      ['= NOI (before mortgage)', amount(n.noi)]
+    ].map(([label, value], index, rows) => {
+      const row = document.createElement('div');
+      row.className = index === rows.length - 1 ? 'noi-step is-total' : 'noi-step';
+      const name = document.createElement('span');
+      name.textContent = label;
+      const amountEl = document.createElement('strong');
+      amountEl.textContent = value;
+      row.append(name, amountEl);
+      return row;
+    }));
+
     const cash = result.cashBuyer;
     document.getElementById('cash-buyer-value').textContent = amount(Math.max(0, cash.maxOffer));
     document.getElementById('cash-buyer-math').textContent =
@@ -1983,6 +2013,7 @@
     const rentalDealChecks = document.getElementById('rental-deal-checks');
     rentalDealChecks.hidden = strategy !== 'rental';
     document.getElementById('cash-buyer-box').hidden = strategy !== 'rental';
+    document.getElementById('noi-box').hidden = strategy !== 'rental';
     document.getElementById('multifamily-review').hidden = strategy !== 'multifamily';
     if (strategy === 'creative') {
       strategyResults.hidden = true;

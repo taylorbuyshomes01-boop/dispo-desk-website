@@ -134,7 +134,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/styles.css?v=88">
-  <link rel="stylesheet" href="/css/calculators.css?v=32">
+  <link rel="stylesheet" href="/css/calculators.css?v=33">
 </head>
 <body class="calculators-page">
   <header class="calc-appbar">
@@ -307,6 +307,14 @@
             <h3 id="cash-buyer-heading">Cash Buyer Maximum Offer</h3>
             <strong class="cash-buyer-value" id="cash-buyer-value">$0</strong>
             <p class="cash-buyer-math" id="cash-buyer-math"></p>
+          </section>
+          <section class="noi-box" id="noi-box" aria-labelledby="noi-heading" aria-live="polite" hidden>
+            <p class="calc-eyebrow">Net operating income</p>
+            <h3 id="noi-heading">NOI</h3>
+            <strong class="noi-value" id="noi-value">$0</strong>
+            <p class="noi-monthly" id="noi-monthly"></p>
+            <p class="noi-formula">NOI = rent × 12 − vacancy − operating expenses. Before the mortgage.</p>
+            <div class="noi-steps" id="noi-steps"></div>
           </section>
           <section class="rental-deal-checks" id="rental-deal-checks" aria-labelledby="rental-deal-checks-title" hidden>
             <h3 id="rental-deal-checks-title">Rental deal checks</h3>
@@ -805,7 +813,7 @@
     </section>
   </main>
 
-  <script src="/js/calculators.js?v=95"></script>
+  <script src="/js/calculators.js?v=96"></script>
   <script src="/js/arv-calculator.js?v=4"></script>
 </body>
 </html>

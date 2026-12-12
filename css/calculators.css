@@ -2378,3 +2378,53 @@
   color: var(--gold-light);
   text-decoration: underline;
 }
+
+.noi-box {
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1.5px solid var(--gold-light);
+  border-radius: 6px;
+}
+
+.noi-box h3 {
+  margin: 0;
+  color: var(--white);
+  font: 600 0.95rem 'Oswald', sans-serif;
+}
+
+.noi-value {
+  display: block;
+  margin: 0.2rem 0;
+  color: var(--gold-light);
+  font: 600 2rem/1.1 'Oswald', sans-serif;
+}
+
+.noi-monthly,
+.noi-formula {
+  margin: 0 0 0.4rem;
+  color: var(--muted-light);
+  font-size: 0.75rem;
+}
+
+.noi-steps {
+  margin-top: 0.5rem;
+}
+
+.noi-step {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.85rem;
+}
+
+.noi-step.is-total {
+  border-bottom: 0;
+  color: var(--gold-light);
+  font-weight: 700;
+}
+
+.noi-box[hidden] {
+  display: none;
+}
