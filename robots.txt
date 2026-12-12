@@ -25,4 +25,4 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
-Sitemap: https://godispodesk.com/sitemap.xml
+Sitemap: https://www.godispodesk.com/sitemap.xml
