@@ -292,7 +292,7 @@
   let activeStrategy = 'compare';
   let assignmentFeeWasManuallyEdited = false;
   let wholetailBaseRepairBudget = 5000;
-  let nonWholetailRepairBudget = 48500;
+  let nonWholetailRepairBudget = 0;
   let novationRepairBudget = 0;
   let novationFee = 35000;
   let wholetailFee = 10000;
@@ -310,7 +310,7 @@
   let selectedWholetailRepairs = new Set();
   let rehabMode = 'mid';
   let rehabTier = 'mid';
-  let selectedAddons = new Set(['roof', 'hvac', 'waterHeater', 'plumbing', 'electrical', 'windows', 'septic']);
+  let selectedAddons = new Set();
   let addonVariants = {
     foundation: 'piers',
     roof: 'standard',
@@ -2438,7 +2438,7 @@
     wholetailBaseRepairBudget = 5000;
     wholetailFee = 10000;
     rentalSnapshot = null;
-    nonWholetailRepairBudget = 48500;
+    nonWholetailRepairBudget = 0;
     novationRepairBudget = 0;
     novationFee = 35000;
     nonNovationClosingRate = Number(closingCostInput.defaultValue);
@@ -2462,7 +2462,7 @@
     if (activeStrategy === 'novation') holdingCostInput.value = String(novationHoldingRate);
     rehabMode = 'mid';
     rehabTier = 'mid';
-    selectedAddons = new Set(['roof', 'hvac', 'waterHeater', 'plumbing', 'electrical', 'windows', 'septic']);
+    selectedAddons = new Set();
     Object.entries(creativeModes).forEach(([mode, config]) => {
       [...config.groups.flatMap((group) => group.fields), ...config.advancedFields]
         .forEach((field) => { creativeValues[mode][field.key] = field.initial; });
@@ -2481,7 +2481,7 @@
       septic: 'minorRepair'
     };
     rehabLevelSelect.value = '25';
-    document.querySelector('[data-common="repairs"]').value = '48500';
+    document.querySelector('[data-common="repairs"]').value = '0';
     selectStrategy('compare');
     novationClosingRate = 2;
     rentalClosingRate = 2;
