@@ -272,6 +272,7 @@
   const comparePanel = document.getElementById('compare-panel');
   const strategyPanel = document.getElementById('strategy-panel');
   const referencePanel = document.getElementById('reference-panel');
+  const arvPanel = document.getElementById('arv-panel');
   const calculatorLayout = document.getElementById('calculator-layout');
   const inputsPanel = document.getElementById('calc-inputs-card');
   const strategyFields = document.getElementById('strategy-fields');
@@ -2159,14 +2160,14 @@
   function update() {
     if (activeStrategy === 'compare') {
       renderCompare();
-    } else if (activeStrategy !== 'reference') {
+    } else if (activeStrategy !== 'reference' && activeStrategy !== 'arv') {
       renderStrategy(activeStrategy);
     }
     renderSellerAskDecision();
   }
 
   function selectStrategy(strategy, updateHash) {
-    if (!['compare', 'reference', ...Object.keys(strategies)].includes(strategy)) return;
+    if (!['compare', 'reference', 'arv', ...Object.keys(strategies)].includes(strategy)) return;
     const previousStrategy = activeStrategy;
     if (previousStrategy === 'wholetail' && strategy !== 'wholetail') {
       wholetailFee = readNumber(assignmentFeeInput);
@@ -2268,7 +2269,9 @@
         ? 'compare-panel'
         : tab.dataset.strategy === 'reference'
           ? 'reference-panel'
-          : 'strategy-panel';
+          : tab.dataset.strategy === 'arv'
+            ? 'arv-panel'
+            : 'strategy-panel';
       tab.setAttribute('aria-controls', controlledPanel);
       const selected = tab.dataset.strategy === strategy;
       tab.classList.toggle('is-active', selected);
@@ -2279,14 +2282,15 @@
     comparePanel.hidden = strategy !== 'compare';
     strategyPanel.hidden = !strategies[strategy];
     referencePanel.hidden = strategy !== 'reference';
-    inputsPanel.hidden = strategy === 'reference';
+    arvPanel.hidden = strategy !== 'arv';
+    inputsPanel.hidden = strategy === 'reference' || strategy === 'arv';
     strategyFields.hidden = !strategies[strategy] || strategy === 'creative';
     creativeCalculatorView.hidden = strategy !== 'creative';
     flipCostNote.hidden = strategy !== 'flip';
-    calculatorLayout.classList.toggle('is-reference', strategy === 'reference');
+    calculatorLayout.classList.toggle('is-reference', strategy === 'reference' || strategy === 'arv');
     calculatorLayout.classList.toggle('is-flip', strategy === 'flip');
     calculatorLayout.classList.toggle('is-wholetail', strategy === 'wholetail');
-    const activePanel = strategy === 'compare' ? comparePanel : strategy === 'reference' ? referencePanel : strategyPanel;
+    const activePanel = strategy === 'compare' ? comparePanel : strategy === 'reference' ? referencePanel : strategy === 'arv' ? arvPanel : strategyPanel;
     activePanel.setAttribute('aria-labelledby', `tab-${strategy}`);
 
     if (strategies[strategy]) createStrategyFields(strategy);
@@ -2509,7 +2513,7 @@
         `Closing / holding: ${percent(deal.closing)} / ${percent(deal.holding)}`
       );
     }
-    if (activeStrategy !== 'compare' && activeStrategy !== 'reference') {
+    if (activeStrategy !== 'compare' && activeStrategy !== 'reference' && activeStrategy !== 'arv') {
       const options = activeStrategy === 'creative' ? creativeOptions() : strategyValues();
       const result = calculate[activeStrategy](deal, options);
       lines.push(`${strategies[activeStrategy].title}: ${result.primary[0]} — ${result.primary[1]}`);
@@ -2538,6 +2542,8 @@
           .map((option) => `${option.label} (${amount(option.estimate)})`);
         lines.push(`Wholetail major repairs: ${selectedRepairs.length ? selectedRepairs.join(', ') : 'None'}`);
       }
+    } else if (activeStrategy === 'arv' && window.arvSummaryLines) {
+      lines.push(...window.arvSummaryLines());
     } else {
       lines.push('Run each strategy tab for its detailed assumptions and results.');
     }
@@ -2553,6 +2559,6 @@
   });
 
   const initialStrategy = window.location.hash.slice(1);
-  const validStrategy = ['compare', 'reference', ...Object.keys(strategies)].includes(initialStrategy);
+  const validStrategy = ['compare', 'reference', 'arv', ...Object.keys(strategies)].includes(initialStrategy);
   selectStrategy(validStrategy ? initialStrategy : 'compare', false);
 })();

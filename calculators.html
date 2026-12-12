@@ -134,7 +134,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/styles.css?v=88">
-  <link rel="stylesheet" href="/css/calculators.css?v=27">
+  <link rel="stylesheet" href="/css/calculators.css?v=31">
 </head>
 <body class="calculators-page">
   <header class="calc-appbar">
@@ -200,6 +200,7 @@
       <button type="button" class="calc-tab" role="tab" aria-selected="false" data-strategy="novation">Novation</button>
       <button type="button" class="calc-tab" role="tab" aria-selected="false" data-strategy="creative">Creative</button>
       <button type="button" class="calc-tab" role="tab" aria-selected="false" data-strategy="multifamily">Multi-family</button>
+      <button type="button" class="calc-tab" role="tab" aria-selected="false" data-strategy="arv">ARV</button>
       <button type="button" class="calc-tab" role="tab" aria-selected="false" data-strategy="reference">Reference</button>
     </nav>
 
@@ -388,6 +389,104 @@
           <p class="calc-disclaimer">Estimates are for early-stage underwriting only. Confirm costs, financing, local rules, and resale assumptions with qualified professionals.</p>
         </section>
 
+        <section class="calc-card calc-panel" id="arv-panel" role="tabpanel" aria-labelledby="arv-heading" hidden>
+          <div class="calc-panel-heading">
+            <div>
+              <p class="calc-eyebrow">Comping tool &middot; 2027 cheat sheet values</p>
+              <h2 id="arv-heading">ARV Calculator</h2>
+              <p class="calc-panel-description">Adjust each comp to look like your subject: if the comp has it and the subject doesn't, subtract; if the subject has it and the comp doesn't, add. Average the adjusted comps for ARV.</p>
+            </div>
+          </div>
+          <div class="arv-settings" id="arv-settings">
+            <div class="calc-field"><label for="arv-market">Market (months of inventory)</label>
+              <select id="arv-market" data-arv-setting>
+                <option value="buyer">Buyer's &middot; 6+ months</option>
+                <option value="neutral" selected>Neutral &middot; 3&ndash;6 months</option>
+                <option value="seller">Seller's &middot; under 3 months</option>
+              </select><small id="arv-market-note"></small></div>
+            <div class="calc-field"><label for="arv-range">Adjustment range</label>
+              <select id="arv-range" data-arv-setting>
+                <option value="0">Low end of each range</option>
+                <option value="0.5" selected>Midpoint</option>
+                <option value="1">High end (use in buyer's market)</option>
+              </select><small>Cheat sheet gives a range for most adjustments.</small></div>
+            <div class="calc-field"><label for="arv-direction">Market direction</label>
+              <select id="arv-direction" data-arv-setting>
+                <option value="-1">Cooling (subtract)</option>
+                <option value="0" selected>Flat</option>
+                <option value="1">Heating (add)</option>
+              </select><small>&plusmn;$10K&ndash;$25K on every comp. Check actives, pendings, inventory.</small></div>
+            <div class="calc-field"><label for="arv-climate">Garage climate</label>
+              <select id="arv-climate" data-arv-setting>
+                <option value="moderate" selected>Moderate climate</option>
+                <option value="extreme">Extreme heat / cold</option>
+              </select><small>Phoenix, Minneapolis, Detroit: up to $25K.</small></div>
+            <div class="calc-field"><label for="arv-highest">Highest sale in the area (optional)</label>
+              <div class="calc-input-with-prefix"><span>$</span><input id="arv-highest" data-arv-setting type="number" min="0" step="1000" inputmode="decimal" value=""></div>
+              <small>Caps ARV at highest sale + 10% (largest-house rule).</small></div>
+            <div class="calc-field arv-industrial" id="arv-industrial-field">
+              <div class="arv-industrial-row">
+                <div class="calc-field"><label for="arv-industrial">Railroad / industrial location</label>
+                  <select id="arv-industrial">
+                    <option value="none" selected>None nearby</option>
+                    <optgroup label="Railroad tracks">
+                      <option value="trk750">Tracks within ~750 ft (not adjoining)</option>
+                      <option value="trkAcross">Across the street from tracks</option>
+                      <option value="trkBacks">Backs or sides active tracks</option>
+                      <option value="trkHorn">Backs or sides tracks at a horn crossing</option>
+                      <option value="trkAband">Abandoned line / rail-trail</option>
+                    </optgroup>
+                    <optgroup label="Light industrial / warehouses">
+                      <option value="lightBacks">Backs light industrial</option>
+                      <option value="lightSides">Sides light industrial</option>
+                      <option value="lightFronts">Fronts light industrial</option>
+                    </optgroup>
+                    <optgroup label="Heavy industrial (noise, odor, truck traffic)">
+                      <option value="heavyBacks">Backs heavy industrial</option>
+                      <option value="heavySides">Sides heavy industrial</option>
+                      <option value="heavyFronts">Fronts heavy industrial</option>
+                    </optgroup>
+                    <optgroup label="Environmental">
+                      <option value="contam">Known contamination (e.g., leaking tank)</option>
+                    </optgroup>
+                  </select></div>
+                <div class="calc-field"><label for="arv-industrial-pct">Deduction %</label>
+                  <div class="calc-input-with-unit"><input id="arv-industrial-pct" type="number" min="0" max="100" step="0.5" inputmode="decimal" value="0" disabled><span>%</span></div></div>
+              </div>
+              <small id="arv-industrial-help">Pick a location to see the suggested range.</small>
+              <div class="arv-warning" id="arv-contam-warning" role="alert" hidden>Known contamination is a disclosure issue that can kill the deal. Confirm it with the seller, the title company, and an environmental check before you contract.</div>
+              <details class="arv-values arv-sources"><summary>Where these numbers come from</summary>
+                <ul>
+                  <li><strong>Tracks within ~750 ft, not adjoining: 5&ndash;7%.</strong> A study in The Appraisal Journal found an average loss of 5&ndash;7% for houses under 1,250 sq ft within 750 ft of a freight railroad track.</li>
+                  <li><strong>Across the street from tracks: 10&ndash;15%.</strong> A study of Georgia subdivisions found homes across the street from the rails sold for 10&ndash;15% less.</li>
+                  <li><strong>Backs or sides active tracks: 15&ndash;20%.</strong> The same study found homes along a railway sold for 17&ndash;20% less than similar homes at the front of the subdivision. Noise research shows train noise of 65 decibels or more cuts value 14&ndash;18%, so crossings where trains blow their horns sit at the high end.</li>
+                  <li><strong>Abandoned line or rail-trail: little to none.</strong> A Dispo Desk rule of thumb, not a study number. Prove it with paired sales.</li>
+                  <li><strong>Industrial sites:</strong> Research agrees industrial sites lower nearby home values, mostly within a short distance, and bigger sites do more damage. Homes near facilities that handle hazardous chemicals sell for less even without an accident. There's no single national percentage, so light industrial and warehouses use the commercial backs / sides / fronts tiers, and heavy industrial uses the high end of those tiers or more, proven with paired sales.</li>
+                  <li><strong>Known contamination: 15% or more.</strong> One study found homes near a leaking registered fuel tank sold for over 17% less.</li>
+                </ul>
+                <p>These are rules of thumb, not appraisal requirements. Verify against local sold comps on every deal.</p>
+              </details>
+            </div>
+            <div class="calc-field arv-checks">
+              <label class="arv-check"><input id="arv-stale" data-arv-setting type="checkbox" checked> Apply stale-comp haircut (&minus;10% to &minus;20%)</label>
+              <label class="arv-check"><input id="arv-actives" data-arv-setting type="checkbox"> Actives sitting 90+ days (ARV &minus;5%)</label>
+              <label class="arv-check"><input id="arv-ppsf" data-arv-setting type="checkbox"> PPSF safety haircut ($10&ndash;$20 / sq ft)</label>
+            </div>
+          </div>
+          <div class="arv-props" id="arv-props"></div>
+          <div class="arv-actions">
+            <button type="button" class="calc-button calc-button-quiet" id="arv-add-comp">Add comp</button>
+            <button type="button" class="calc-button calc-button-quiet" id="arv-reset">Clear all</button>
+          </div>
+          <div class="arv-results" id="arv-results" aria-live="polite"></div>
+          <div class="arv-actions">
+            <button type="button" class="calc-button calc-button-primary" id="arv-use">Use as deal ARV</button>
+            <span class="arv-status" id="arv-status" role="status"></span>
+          </div>
+          <details class="arv-values"><summary>Adjustment values used</summary><div id="arv-values"></div></details>
+          <p class="calc-disclaimer">Figures are rules of thumb, not formal appraisal requirements. Under $500K use flat dollars; $500K+ uses percentages or paired sales. Verify against local sold evidence on every deal. Never comp pendings or actives; pendings show the trend, actives show demand. &ldquo;ADU possible&rdquo; with no ADU is worth $0.</p>
+        </section>
+
         <section class="calc-card calc-panel" id="reference-panel" role="tabpanel" aria-labelledby="reference-heading" hidden>
           <div class="calc-panel-heading">
             <div>
@@ -516,6 +615,79 @@
       </article>
     </section>
 
+    <section class="calc-card calc-seo arv-guide" id="arv-guide" aria-labelledby="arv-guide-heading" hidden>
+      <h2 id="arv-guide-heading">How to use the ARV calculator</h2>
+      <p>The ARV (after-repair value) is what the house sells for once it is fixed up. You find it by taking recent sold comps and adjusting each one so it looks like your subject property. Average the adjusted comps and you have your ARV.</p>
+
+      <h3>Step by step</h3>
+      <ol class="arv-steps">
+        <li><strong>Set the market.</strong> Pick Buyer's, Neutral or Seller's based on months of inventory in the area (6+, 3&ndash;6, under 3). This sets how old a comp can be.</li>
+        <li><strong>Fill in the Subject property card.</strong> Enter what the house has today or will have after rehab: sq ft, beds, baths, garage, carport, pool, road exposure, extra space, year built and lot size.</li>
+        <li><strong>Add your comps.</strong> Use sold comps only, never pendings or actives. Enter each one's sale price and the same details. Use at least 3, and use Add comp for up to 6.</li>
+        <li><strong>Add a railroad or industrial deduction if it applies.</strong> If the subject sits near tracks or industry and your comps don't, pick the location. The suggested % fills in and you can edit it. Skip it if your comps share the same issue.</li>
+        <li><strong>Check the market settings.</strong> Choose the adjustment range, market direction, garage climate and any haircuts that apply (explained below).</li>
+        <li><strong>Read the results.</strong> Review the table line by line, then read the warnings under it. Drop or replace any flagged comp.</li>
+        <li><strong>Send it to your deal.</strong> Click Use as deal ARV to fill the ARV field used by the Flip, Rental, Wholetail and Compare tabs.</li>
+      </ol>
+
+      <h3>The golden rule</h3>
+      <p>Adjust the comp to look like your subject. If the comp <strong>has</strong> something the subject doesn't, <strong>subtract</strong>. If the subject <strong>has</strong> something the comp doesn't, <strong>add</strong>. Under $500K use flat dollars; at $500K and up use percentages or paired sales.</p>
+
+      <h3>Settings</h3>
+      <dl class="arv-defs">
+        <dt>Market (months of inventory)</dt><dd>Buyer's (6+ months): comps within 90 days, travel distance for recency, build in buffer. Neutral (3&ndash;6): comps within 6 months. Seller's (under 3): stay close, older comps are OK while prices rise.</dd>
+        <dt>Adjustment range</dt><dd>Most values on the cheat sheet are ranges. Low uses the bottom, Midpoint the middle, High the top. Use High in a buyer's market.</dd>
+        <dt>Market direction</dt><dd>Cooling subtracts and Heating adds $10K&ndash;$25K on every comp, based on whether actives, pendings and inventory are growing or shrinking.</dd>
+        <dt>Garage climate</dt><dd>A garage is worth about $10K. In extreme heat or cold (Phoenix, Minneapolis, Detroit) it can reach $25K.</dd>
+        <dt>Highest sale in the area</dt><dd>Optional. ARV is capped at the highest sale plus 10%, because a bigger house's price per sq ft math won't hold.</dd>
+        <dt>Railroad / industrial location</dt><dd>A deduction taken off the averaged ARV: ARV &times; (1 &minus; deduction %). Tracks within about 750 ft: 5&ndash;7%. Across the street from tracks: 10&ndash;15%. Backs or sides active tracks: 15&ndash;20% (the high end at a horn crossing). Abandoned line or rail-trail: 0&ndash;2%. Light industrial uses the midpoint of the commercial backs / sides / fronts tiers, and heavy industrial uses the high end. Known contamination is 15% or more and is a disclosure issue that can kill the deal. Open "Where these numbers come from" under the field for the research behind each range.</dd>
+        <dt>Deduction %</dt><dd>Fills in with the suggested default when you pick a location. Edit it if your paired sales show something different. It is disabled when "None nearby" is selected. Under $500K, industrial options are priced in dollars and converted to a % of this ARV.</dd>
+        <dt>Stale-comp haircut</dt><dd>Takes 10%&ndash;20% off a comp sold more than 180 days ago (90 days in a buyer's market). Not applied in a seller's market.</dd>
+        <dt>Actives sitting 90+ days</dt><dd>Lowers the final ARV 5%, because stale listings show the market is rejecting those prices.</dd>
+        <dt>PPSF safety haircut</dt><dd>Subtracts $10&ndash;$20 per sq ft of the subject when actives don't support your solds.</dd>
+      </dl>
+
+      <h3>The property cells</h3>
+      <dl class="arv-defs">
+        <dt>Sale price</dt><dd>What the comp actually sold for (comps only). A comp with no price is ignored.</dd>
+        <dt>Living sq ft</dt><dd>Keep comps within 250 sq ft of the subject. Price per sq ft is only valid within &plusmn;10% of the subject's size.</dd>
+        <dt>Bedrooms</dt><dd>$10K&ndash;$25K per bedroom of difference. The value fades past 4&ndash;5 beds.</dd>
+        <dt>Full baths / Half baths</dt><dd>$10K per full bath (an en suite counts the same as a hall bath). A half bath is about $5K. If the only full bath is reached through a bedroom, treat it as a functional problem and price the fix into the rehab.</dd>
+        <dt>Garage / Carport</dt><dd>Garage about $10K (up to $25K in extreme climates). Carport $5K up to $500K, $10K from $500K to $1M.</dd>
+        <dt>Pool</dt><dd>$10K&ndash;$25K up to $500K, $25K&ndash;$100K at $1M+ with landscaping. A comp with a pool against a subject without one is a deduction, especially in luxury and Sun Belt markets. Prove it with paired sales.</dd>
+        <dt>Major road</dt><dd>Backs, sides or fronts a busy road with traffic lights. Under $500K: &minus;$10K&ndash;$20K backs, &minus;$15K&ndash;$25K sides, &minus;$20K&ndash;$40K fronts. $500K and up: &minus;10%&ndash;15%, &minus;15%&ndash;20%, &minus;20%&ndash;30%. Check Zillow satellite view first.</dd>
+        <dt>Finished basement sq ft</dt><dd>Valued at up to 50% of the comp's price per sq ft, only if built to main-house quality. It is the appraiser's call.</dd>
+        <dt>Guest house / detached garage sq ft</dt><dd>Also up to 50% of price per sq ft, if built to the same quality as the house.</dd>
+        <dt>ADU built on own parcel ($ value)</dt><dd>Enter its standalone value. It counts at 100% because it is sellable on its own. "ADU possible" with no ADU is worth $0, so leave it blank.</dd>
+        <dt>Year built</dt><dd>Keep comps within 10 years. Homes from the late 1800s to about 1930 can comp together.</dd>
+        <dt>Lot sq ft</dt><dd>Keep comps within 2,500 sq ft of the subject's lot.</dd>
+        <dt>Days since sold</dt><dd>Drives the stale-comp haircut and warning.</dd>
+        <dt>Distance (miles)</dt><dd>Same subdivision is best. One mile is standard, up to two for a more recent sale. Never cross a major road or highway.</dd>
+        <dt>Include</dt><dd>Untick to remove a comp from the average without deleting its data.</dd>
+      </dl>
+
+      <h3>Reading the results</h3>
+      <dl class="arv-defs">
+        <dt>Estimated ARV</dt><dd>The average of the adjusted comps, after any haircuts and the cap. ARV is the ceiling. The buyer's number is the offer.</dd>
+        <dt>Adjusted comp range</dt><dd>The lowest and highest adjusted comp. A tight spread means your comps agree. A wide spread means a weak comp or a missed adjustment.</dd>
+        <dt>Price tier</dt><dd>Set from the average comp price. It decides flat dollars or percentages for road adjustments and which pool and carport values apply.</dd>
+        <dt>Total adjustments (%)</dt><dd>Net dollars added or subtracted, and as a share of the sale price. Large percentages mean the comp isn't a good match.</dd>
+        <dt>Comp warnings</dt><dd>A comp needing more than 5 feature adjustments should be thrown out, and the calculator leaves it out of the average. Other warnings flag age, size, year built, lot size and distance.</dd>
+      </dl>
+
+      <h3>Agent traps to watch for</h3>
+      <ul>
+        <li>A new build sent as a comp for a 1970 house.</li>
+        <li>The smallest house's price per sq ft applied to the biggest house.</li>
+        <li>A quiet interior-street comp for a busy-road subject.</li>
+        <li>"ADU possible" priced as an ADU.</li>
+        <li>A seller's $300K backyard priced at $300K.</li>
+        <li>A sale from 12 months ago in a falling market.</li>
+        <li>Comps from across town that don't share the subject's railroad, warehouse or busy-road problem.</li>
+      </ul>
+      <p><strong>Pending check script:</strong> "Hi, I'm interviewing agents for a potential future listing in this neighborhood. Can you tell me what [address] is pending for?" Listed at $550K and pending at $475K means expect a close near $475K.</p>
+      <p class="calc-seo-note">Figures are rules of thumb, not formal appraisal requirements. Verify against local sold evidence on every deal. Pay the seller 100% of as-is value; your fee comes from the buyer's forced appreciation, not the seller's equity.</p>
+    </section>
     <section class="calc-card calc-seo" aria-labelledby="calc-seo-heading">
       <h2 id="calc-seo-heading">Free wholesaler calculator for real estate investors</h2>
       <p>The Dispo Desk calculator is built for wholesalers, flippers, landlords and realtors who need to know a deal's numbers before they sign or assign it. Enter the address, ARV, repairs, your fee and the seller's ask. It shows the highest price you can pay the seller, what your cash buyer will make, and whether the deal is a Close It or a Kill It.</p>
@@ -544,6 +716,7 @@
     </section>
   </main>
 
-  <script src="/js/calculators.js?v=92"></script>
+  <script src="/js/calculators.js?v=93"></script>
+  <script src="/js/arv-calculator.js?v=3"></script>
 </body>
 </html>
