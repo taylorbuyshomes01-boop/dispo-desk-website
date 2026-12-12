@@ -1995,3 +1995,52 @@
 .market-guide strong {
   color: var(--gold-light);
 }
+
+.calc-seo {
+  margin-top: 1.2rem;
+  padding: 1.4rem 1.5rem;
+  color: var(--muted-light);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.calc-seo h2 {
+  margin: 0 0 0.6rem;
+  color: var(--white);
+  font: 600 1.3rem 'Oswald', sans-serif;
+}
+
+.calc-seo h3 {
+  margin: 1.2rem 0 0.4rem;
+  color: var(--gold-light);
+  font: 600 1rem 'Oswald', sans-serif;
+}
+
+.calc-seo ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.calc-seo a {
+  color: var(--gold-light);
+}
+
+.calc-faq-item {
+  padding: 0.55rem 0;
+  border-bottom: 1px solid #2d332d;
+}
+
+.calc-faq-item summary {
+  color: var(--white);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.calc-faq-item p {
+  margin: 0.4rem 0 0;
+}
+
+.calc-seo-note {
+  margin: 1rem 0 0;
+  font-size: 0.72rem;
+}
