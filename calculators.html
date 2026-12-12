@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; script-src 'self'; connect-src 'none';">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="description" content="Underwrite real estate deals with the Dispo Desk calculator suite. Compare flip, rental, wholetail, novation, creative finance, and multifamily exits.">
+  <meta property="og:title" content="Deal Calculators | Dispo Desk">
+  <meta property="og:description" content="Compare real estate exits and pressure-test your deal numbers with Dispo Desk.">
+  <meta property="og:image" content="https://godispodesk.com/images/og-image.png">
+  <meta property="og:url" content="https://godispodesk.com/calculators">
+  <meta property="og:type" content="website">
+  <title>Deal Calculators | Dispo Desk</title>
+  <link rel="canonical" href="https://godispodesk.com/calculators">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css?v=88">
+  <link rel="stylesheet" href="/css/calculators.css?v=27">
+</head>
+<body class="calculators-page">
+  <header class="calc-appbar">
+    <div class="calc-appbar-inner">
+      <a href="/" class="calc-brand" aria-label="Dispo Desk home">
+        <img src="/images/logo.png" alt="" width="40" height="40">
+        <span class="calc-brand-copy">
+          <strong>Deal calculator</strong>
+          <span>Dispo Desk</span>
+        </span>
+      </a>
+      <div class="calc-app-actions">
+        <button class="calc-button calc-button-quiet" id="reset-deal" type="button">Reset deal</button>
+        <button class="calc-button calc-button-primary" id="copy-summary" type="button">Copy summary</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="calculator-main">
+    <section class="calc-card calc-property-card" aria-labelledby="property-heading">
+      <div class="calc-section-heading">
+        <p class="calc-eyebrow">Property details</p>
+        <h1 id="property-heading">Deal inputs</h1>
+      </div>
+      <div class="property-grid">
+        <div class="calc-field property-address">
+          <label for="deal-address">Address</label>
+          <input id="deal-address" data-common="address" type="text" placeholder="Street, city, state" autocomplete="street-address">
+        </div>
+        <div class="calc-field">
+          <label for="deal-sqft">Living area</label>
+          <div class="calc-input-with-unit">
+            <input id="deal-sqft" data-common="sqft" type="number" min="0" step="1" inputmode="numeric" value="0">
+            <span>sq ft</span>
+          </div>
+          <small>Prices the rehab estimate</small>
+        </div>
+        <div class="calc-field" id="seller-ask-field">
+          <label for="deal-ask">Seller's ask</label>
+          <div class="calc-input-with-prefix">
+            <span>$</span>
+            <input id="deal-ask" data-common="ask" type="number" min="0" step="1000" inputmode="decimal" value="0">
+          </div>
+          <small>Reference price checked against Flip, Rental, and Wholetail Close It thresholds; it does not fill the contract price.</small>
+          <div class="seller-ask-decision" id="seller-ask-decision" role="status" aria-live="polite" hidden></div>
+        </div>
+        <div class="calc-field" id="deal-contract-field">
+          <label for="deal-contract">Contract price to seller</label>
+          <div class="calc-input-with-prefix">
+            <span>$</span>
+            <input id="deal-contract" data-common="contract" type="number" min="0" step="1000" inputmode="decimal" value="140000">
+          </div>
+          <small>Negotiated purchase price paid to the seller; used in deal calculations.</small>
+        </div>
+      </div>
+    </section>
+
+    <nav class="calc-tabs" aria-label="Choose a calculator" role="tablist">
+      <button type="button" class="calc-tab is-active" role="tab" aria-selected="true" data-strategy="compare">Compare</button>
+      <button type="button" class="calc-tab" role="tab" aria-selected="false" data-strategy="flip">Flip</button>
+      <button type="button" class="calc-tab" role="tab" aria-selected="false" data-strategy="rental">Rental</button>
+      <button type="button" class="calc-tab" role="tab" aria-selected="false" data-strategy="wholetail">Wholetail</button>
+      <button type="button" class="calc-tab" role="tab" aria-selected="false" data-strategy="novation">Novation</button>
+      <button type="button" class="calc-tab" role="tab" aria-selected="false" data-strategy="creative">Creative</button>
+      <button type="button" class="calc-tab" role="tab" aria-selected="false" data-strategy="multifamily">Multi-family</button>
+      <button type="button" class="calc-tab" role="tab" aria-selected="false" data-strategy="reference">Reference</button>
+    </nav>
+
+    <div class="calculator-layout" id="calculator-layout">
+      <aside class="calc-card calc-inputs-card" id="calc-inputs-card" aria-labelledby="deal-inputs-heading">
+        <div class="calc-section-heading">
+          <p class="calc-eyebrow">01 / Deal inputs</p>
+          <h2 id="deal-inputs-heading">Underwrite the deal</h2>
+        </div>
+        <div class="shared-inputs">
+          <div class="calc-field">
+            <label for="deal-arv">After-repair value</label>
+            <div class="calc-input-with-prefix calc-input-compact">
+              <span>$</span>
+              <input id="deal-arv" data-common="arv" type="number" min="0" step="1000" inputmode="decimal" value="320000">
+            </div>
+            <small>Shared across calculators that use ARV. Enter the as-is CMV separately.</small>
+          </div>
+          <div class="calc-field" id="deal-cmv-field">
+            <label for="deal-cmv">CMV (current market value, as-is)</label>
+            <div class="calc-input-with-prefix calc-input-compact">
+              <span>$</span>
+              <input id="deal-cmv" data-common="cmv" type="number" min="0" step="1000" inputmode="decimal" value="320000">
+            </div>
+            <small>Shared with Compare, Wholetail, Novation, and Creative; kept separate from ARV.</small>
+          </div>
+          <div class="calc-field" id="deal-fee-field">
+            <label for="deal-fee">Assignment / deal fee</label>
+            <div class="calc-input-with-prefix">
+              <span>$</span>
+              <input id="deal-fee" data-common="fee" type="number" min="0" step="500" inputmode="decimal" value="15000">
+            </div>
+            <small id="deal-fee-guidance">Fee suggestions and minimums update by calculator strategy.</small>
+          </div>
+          <div class="calc-field shared-repairs" id="deal-repairs-field">
+            <label for="deal-repairs">Repair budget</label>
+            <div class="calc-input-with-prefix">
+              <span>$</span>
+              <input id="deal-repairs" data-common="repairs" type="number" min="0" step="500" inputmode="decimal" value="48500" aria-describedby="repair-budget-guidance">
+            </div>
+            <small id="repair-budget-guidance">This field auto-populates with your Fix &amp; Flip rehab estimate. For a different rehab budget, use the Quick rehab estimate below.</small>
+          </div>
+          <div class="calc-estimator" id="quick-rehab-field">
+            <label for="rehab-level">Quick rehab estimate</label>
+            <div class="calc-estimator-row">
+              <select id="rehab-level">
+                <option value="15">Light · $15 / sq ft</option>
+                <option value="25" selected>Moderate · $25 / sq ft</option>
+                <option value="40">Full · $40 / sq ft</option>
+                <option value="60">Heavy · $60 / sq ft</option>
+              </select>
+              <button type="button" class="calc-button calc-button-quiet" id="estimate-repairs">Use estimate</button>
+            </div>
+          </div>
+          <div class="calc-field" id="deal-closing-field">
+            <label for="deal-closing">Buyer-side closing costs</label>
+            <div class="calc-input-with-unit calc-input-compact">
+              <input id="deal-closing" data-common="closing" type="number" min="1" max="3" step="0.25" inputmode="decimal" value="3" aria-describedby="buyer-closing-guidance">
+              <span>%</span>
+            </div>
+            <small id="buyer-closing-guidance">Enter 1–3%; suggested minimum: 3%. On a wholesale deal, the buyer pays both buyer- and seller-side closing costs, plus the transaction coordinator (TC) fee. For subject-to transactions, expect $2,500–$4,000 in closing costs, depending on the city and state.</small>
+          </div>
+          <div class="calc-field" id="deal-holding-field">
+            <label for="deal-holding">Holding costs</label>
+            <div class="calc-input-with-unit">
+              <input id="deal-holding" data-common="holding" type="number" min="0" max="100" step="0.25" inputmode="decimal" value="3" aria-describedby="holding-cost-guidance">
+              <span>%</span>
+            </div>
+            <small id="holding-cost-guidance">Adjust this editable percentage to the rehab scope. Basic paint/touch-up or move-in-ready deals: at least 3% and allow a 45–60 day hold. Full or heavier rehabs: 5% or more and longer holds before rent or resale. Holding costs include property taxes, insurance, power, water, gas, lawn maintenance, and other upkeep until rented or sold.</small>
+          </div>
+        </div>
+        <div class="strategy-fields" id="strategy-fields"></div>
+        <aside class="calc-cost-note" id="flip-cost-note" hidden>
+          <strong>Flip transaction-cost assumptions</strong>
+          <p id="flip-cost-note-text"></p>
+        </aside>
+        <p class="calc-privacy">Inputs stay in this browser and are not submitted or saved.</p>
+      </aside>
+
+      <section class="calc-output-column" aria-label="Calculator results">
+        <section class="calc-card calc-panel" id="compare-panel" role="tabpanel" aria-labelledby="compare-heading">
+          <div class="calc-panel-heading">
+            <div>
+              <p class="calc-eyebrow">02 / Exit Analysis</p>
+              <h2 id="compare-heading">Compare Exits</h2>
+              <p class="calc-panel-description">See which strategy has room based on the deal inputs.</p>
+            </div>
+          </div>
+          <div class="compare-grid" id="compare-results" aria-live="polite"></div>
+          <p class="calc-disclaimer">Estimates are for early-stage underwriting only. Confirm costs, financing, local rules, and resale assumptions with qualified professionals.</p>
+        </section>
+
+        <section class="calc-card calc-panel" id="strategy-panel" role="tabpanel" aria-live="polite" hidden>
+          <div class="calc-panel-heading">
+            <div>
+              <p class="calc-eyebrow">02 / Offer Analysis</p>
+              <h2 id="strategy-title"></h2>
+              <p class="calc-panel-description" id="strategy-description"></p>
+            </div>
+          </div>
+          <div class="calc-results" id="strategy-results" aria-live="polite"></div>
+          <section class="cash-buyer-box" id="cash-buyer-box" aria-labelledby="cash-buyer-heading" aria-live="polite" hidden>
+            <p class="calc-eyebrow">Cash buyer</p>
+            <h3 id="cash-buyer-heading">Cash Buyer Maximum Offer</h3>
+            <strong class="cash-buyer-value" id="cash-buyer-value">$0</strong>
+            <p class="cash-buyer-math" id="cash-buyer-math"></p>
+          </section>
+          <section class="rental-deal-checks" id="rental-deal-checks" aria-labelledby="rental-deal-checks-title" hidden>
+            <h3 id="rental-deal-checks-title">Rental deal checks</h3>
+            <div class="rental-deal-checks-grid" id="rental-deal-checks-grid" role="list"></div>
+            <p class="rental-deal-checks-note">Two green checks = CLOSE IT. Three or four green checks = GREAT DEAL.</p>
+            <p class="rental-deal-recommendation" id="rental-deal-recommendation" aria-live="polite"></p>
+          </section>
+          <section class="multifamily-review" id="multifamily-review" aria-labelledby="multifamily-review-title" hidden>
+            <h3 id="multifamily-review-title">Property review checklist</h3>
+            <p>Confirm the operating records and physical condition before finalizing your assumptions.</p>
+            <div class="multifamily-review-list">
+              <label><input type="checkbox"><span>Estimate renovation scope and cost for each unit.</span></label>
+              <label><input type="checkbox"><span>Verify the timing and scope of recent unit improvements.</span></label>
+              <label><input type="checkbox"><span>Review age and service history for major building systems.</span></label>
+              <label><input type="checkbox"><span>Review the rent roll, leases, deposits, and renewal dates.</span></label>
+              <label><input type="checkbox"><span>Confirm current occupancy and recent vacancy patterns.</span></label>
+            </div>
+            <small>Checklist items are for diligence only and do not change the underwriting results.</small>
+          </section>
+          <div class="flip-calculator-view" id="flip-calculator-view" hidden>
+            <section class="flip-rehab-card" aria-labelledby="flip-rehab-heading">
+              <div class="flip-rehab-header">
+                <h3 id="flip-rehab-heading">Flip rehab estimate</h3>
+                <strong id="flip-rehab-total">$0</strong>
+                <small>Displayed per-sq-ft rates include the $5 safety cushion; selected major items are added separately.</small>
+              </div>
+              <div class="rehab-mode-switch" role="group" aria-label="Rehab finish level">
+                <button type="button" class="rehab-mode is-selected" data-rehab-mode="mid" aria-pressed="true">Mid Grade</button>
+                <button type="button" class="rehab-mode" data-rehab-mode="higher" aria-pressed="false">Higher End</button>
+              </div>
+              <div class="rehab-level-list" id="rehab-level-list" aria-label="Choose a rehab scope"></div>
+              <div class="rehab-addons-heading">
+                <span>Needs anything major?</span>
+                <strong id="rehab-addons-total">+$0</strong>
+              </div>
+              <div class="rehab-addon-grid" id="rehab-addon-grid"></div>
+            </section>
+            <div class="flip-results-stack">
+              <section class="flip-suggested-card" id="flip-suggested-card" aria-labelledby="flip-suggested-heading" aria-live="polite">
+                <p class="calc-eyebrow">Suggested seller price</p>
+                <h3 id="flip-suggested-heading"><span id="flip-suggested-price">$0</span></h3>
+                <p id="flip-suggested-note"></p>
+              </section>
+              <section class="flip-spread-card" aria-labelledby="flip-spread-heading">
+                <h3 id="flip-spread-heading">Our spread</h3>
+                <div id="flip-spread-rows"></div>
+                <p class="flip-fee-alert" id="flip-fee-alert" role="status" hidden></p>
+              </section>
+              <section class="flip-breakdown-card" aria-labelledby="flip-breakdown-heading">
+                <h3 id="flip-breakdown-heading">Buyer breakdown</h3>
+                <p class="flip-breakdown-note" id="flip-breakdown-note"></p>
+                <div id="flip-breakdown-rows"></div>
+              </section>
+              <section class="flip-decision-card" id="flip-decision-card" aria-labelledby="flip-decision-heading" aria-live="polite">
+                <div class="flip-decision-heading">
+                  <span class="flip-decision-icon" id="flip-decision-icon" aria-hidden="true"></span>
+                  <div>
+                    <p class="calc-eyebrow">Buyer profit check</p>
+                    <h3 id="flip-decision-heading"></h3>
+                  </div>
+                </div>
+                <p id="flip-decision-summary"></p>
+                <ul id="flip-decision-notes"></ul>
+              </section>
+            </div>
+          </div>
+          <div class="creative-calculator-view" id="creative-calculator-view" hidden>
+            <div class="creative-mode-switch" id="creative-mode-switch" role="group" aria-label="Choose a creative-finance structure">
+              <button type="button" class="creative-mode-button is-selected" data-creative-mode="subjectTo" aria-pressed="true">Subject-To</button>
+              <button type="button" class="creative-mode-button" data-creative-mode="wrap" aria-pressed="false">Wrap</button>
+              <button type="button" class="creative-mode-button" data-creative-mode="sellerFinance" aria-pressed="false">Seller Finance</button>
+            </div>
+            <p class="creative-mode-description" id="creative-mode-description"></p>
+            <div class="creative-mode-fields" id="creative-mode-fields"></div>
+            <section class="creative-analysis" aria-labelledby="creative-analysis-heading">
+              <h3 id="creative-analysis-heading">Deal snapshot</h3>
+              <div class="calc-results" id="creative-results" aria-live="polite"></div>
+            </section>
+          </div>
+          <p class="calc-disclaimer">Estimates are for early-stage underwriting only. Confirm costs, financing, local rules, and resale assumptions with qualified professionals.</p>
+        </section>
+
+        <section class="calc-card calc-panel" id="reference-panel" role="tabpanel" aria-labelledby="reference-heading" hidden>
+          <div class="calc-panel-heading">
+            <div>
+              <p class="calc-eyebrow">Quick guide</p>
+              <h2 id="reference-heading">Underwriting reference</h2>
+              <p class="calc-panel-description">Starting points for a first pass. Local comps and contractor bids should drive the final numbers.</p>
+            </div>
+          </div>
+          <div class="reference-grid">
+            <article class="reference-card"><span>Light cosmetic</span><strong>$10–$20 / sq ft</strong><p>Paint, flooring touch-ups, fixtures, and small repairs.</p></article>
+            <article class="reference-card"><span>Moderate refresh</span><strong>$20–$35 / sq ft</strong><p>Budget finishes, kitchen or bath updates, and broader cosmetic work.</p></article>
+            <article class="reference-card"><span>Full renovation</span><strong>$35–$55 / sq ft</strong><p>More extensive interior updates and some major systems work.</p></article>
+            <article class="reference-card"><span>Heavy / gut rehab</span><strong>$55+ / sq ft</strong><p>Major systems, structural work, or a full interior rebuild.</p></article>
+          </div>
+          <p class="reference-note">Rule of thumb only: estimates vary significantly by market, property condition, labor, materials, and scope. Add a contingency and verify major repairs independently.</p>
+          <section class="reference-flipper" aria-labelledby="flipper-math-heading">
+            <div class="reference-flipper-heading">
+              <p class="calc-eyebrow">Flip benchmarks</p>
+              <h3 id="flipper-math-heading">Flipper’s Math</h3>
+              <p class="calc-panel-description">Underwrite the end buyer’s complete project, not just the gap between resale price and purchase price.</p>
+            </div>
+            <div class="reference-grid reference-metrics">
+              <article class="reference-card"><span>Net dollar profit</span><strong>$25,000+ where appropriate</strong><p>Resale price minus all project costs. Gross profit (resale minus purchase) excludes rehab and other expenses.</p></article>
+              <article class="reference-card"><span>Net profit margin</span><strong>10–20% suggested</strong><p>Net profit ÷ resale price × 100. Use a higher target as project risk increases.</p></article>
+              <article class="reference-card"><span>Project ROI</span><strong>15–25%+ suggested</strong><p>Net profit ÷ total project cost × 100. Verify the buyer’s total basis, not only the seller price.</p></article>
+            </div>
+
+            <h4>Suggested net profit targets by ARV</h4>
+            <div class="reference-table-wrap" role="region" aria-label="Suggested net profit targets by after-repair value" tabindex="0">
+              <table class="reference-table">
+                <thead><tr><th scope="col">After-repair value</th><th scope="col">Net dollar profit</th><th scope="col">Margin on ARV</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">$100,000</th><td>$15,000–$20,000</td><td>15–20%</td></tr>
+                  <tr><th scope="row">$150,000</th><td>$20,000–$30,000</td><td>13–20%</td></tr>
+                  <tr><th scope="row">$200,000</th><td>$25,000–$40,000</td><td>12.5–20%</td></tr>
+                  <tr><th scope="row">$250,000</th><td>$30,000–$50,000</td><td>12–20%</td></tr>
+                  <tr><th scope="row">$300,000</th><td>$40,000–$60,000</td><td>13–20%</td></tr>
+                  <tr><th scope="row">$400,000</th><td>$50,000–$80,000</td><td>12.5–20%</td></tr>
+                  <tr><th scope="row">$500,000</th><td>$60,000–$100,000</td><td>12–20%</td></tr>
+                  <tr><th scope="row">$750,000</th><td>$90,000–$150,000</td><td>12–20%</td></tr>
+                  <tr><th scope="row">$1,000,000</th><td>$120,000–$200,000</td><td>12–20%</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h4>Increase the margin as risk increases</h4>
+            <div class="reference-table-wrap" role="region" aria-label="Minimum net margin by project risk" tabindex="0">
+              <table class="reference-table reference-risk-table">
+                <thead><tr><th scope="col">Project risk</th><th scope="col">Minimum net margin</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Cosmetic / fast market</th><td>10%</td></tr>
+                  <tr><th scope="row">Standard renovation</th><td>15%</td></tr>
+                  <tr><th scope="row">Heavy renovation</th><td>20%</td></tr>
+                  <tr><th scope="row">Full gut / declining market</th><td>20–25%</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <details class="reference-details">
+              <summary>Show the $250,000 ARV worked example, MAO formula, and stress test</summary>
+              <h4>Maximum allowable offer (MAO) example</h4>
+              <div class="reference-table-wrap" role="region" aria-label="Worked maximum allowable offer example" tabindex="0">
+                <table class="reference-table">
+                  <thead><tr><th scope="col">Item</th><th scope="col">Amount</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Projected resale price (ARV)</th><td>$250,000</td></tr>
+                    <tr><th scope="row">Rehabilitation</th><td>$40,000</td></tr>
+                    <tr><th scope="row">Resale costs (8%)</th><td>$20,000</td></tr>
+                    <tr><th scope="row">Financing, holding, and purchase costs</th><td>$15,000</td></tr>
+                    <tr><th scope="row">Contingency</th><td>$5,000</td></tr>
+                    <tr><th scope="row">Total expenses excluding acquisition</th><td>$80,000</td></tr>
+                    <tr><th scope="row">Target flipper profit (15% of ARV)</th><td>$37,500</td></tr>
+                    <tr><th scope="row">Maximum cash buyer price</th><td>$132,500</td></tr>
+                    <tr><th scope="row">Assignment fee</th><td>$15,000</td></tr>
+                    <tr><th scope="row">Maximum seller contract price</th><td>$117,500</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="reference-formula">
+                <p><strong>Total project cost:</strong> $132,500 + $80,000 = $212,500.</p>
+                <p><strong>Net profit:</strong> $250,000 − $212,500 = $37,500.</p>
+                <p><strong>Net margin:</strong> $37,500 ÷ $250,000 = 15%.</p>
+                <p><strong>Project ROI:</strong> $37,500 ÷ $212,500 = 17.6%.</p>
+                <p><strong>Buyer MAO</strong> = ARV − all non-acquisition costs − required profit. <strong>Seller MAO</strong> = buyer MAO − assignment fee.</p>
+                <p><strong>Required profit</strong> = the greatest of the dollar minimum, ARV × target margin, or ARV × target ROI ÷ (1 + target ROI). Avoid double-counting costs.</p>
+                <p><strong>Traditional 70% rule:</strong> (ARV × 70%) − repairs = $135,000 in this example. The buyer MAO above accounts for all costs and the target profit instead.</p>
+              </div>
+              <div class="reference-stress">
+                <strong>Stress test</strong>
+                <p>If resale falls 5% and rehab rises $10,000 (other costs held fixed), profit falls to $15,000 and project ROI to 6.7%.</p>
+              </div>
+            </details>
+            <p class="reference-note">Illustrative targets only—not national averages or guaranteed returns, and before income taxes. Verify current comps, buyer criteria, and every cost for each deal.</p>
+            <a class="calc-button calc-button-primary reference-download" href="/documents/Dispo_Desk_Flippers_Math_Guide_Fillable.pdf" download>Download the fillable guide</a>
+          </section>
+        </section>
+        <p class="calc-status" id="calc-status" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+    <section class="calc-card calc-cta" aria-label="Get transaction support or partner with us">
+      <article class="calc-cta-item">
+        <div>
+          <h2>Need a TC?</h2>
+          <p>Click here to connect with C2C Closings.</p>
+        </div>
+        <a class="calc-button calc-button-primary" href="https://www.c2cclosings.com" target="_blank" rel="noopener noreferrer">Click here</a>
+      </article>
+      <article class="calc-cta-item">
+        <div>
+          <h2>Want to JV?</h2>
+          <p>Click here to visit our JV portal.</p>
+        </div>
+        <a class="calc-button calc-button-quiet calc-button-jv" href="https://www.godispodesk.com/jv" target="_blank" rel="noopener noreferrer">Click here</a>
+      </article>
+    </section>
+  </main>
+
+  <script src="/js/calculators.js?v=92"></script>
+</body>
+</html>
