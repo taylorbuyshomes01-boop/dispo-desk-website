@@ -2428,3 +2428,20 @@
 .noi-box[hidden] {
   display: none;
 }
+
+.creative-fee-guide {
+  font-size: 0.66rem;
+  color: var(--muted);
+}
+
+.creative-fee-guide summary {
+  cursor: pointer;
+  color: var(--gold, #d4a937);
+  font-weight: 600;
+}
+
+.creative-fee-guide ul {
+  margin: 0.35rem 0 0;
+  padding-left: 1.1rem;
+  line-height: 1.45;
+}

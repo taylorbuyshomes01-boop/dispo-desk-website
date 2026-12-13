@@ -85,7 +85,17 @@
   };
 
   const tcFeeHint = 'TC fees vary; expect at least $1,000 for a subject-to transaction. With a land trust, the fee may be up to $3,500 depending on the TC.';
-  const assignmentFeeHint = 'Auto-fills from the interest rate: 3% or lower = $10,000; over 3% through 5% = $7,500; over 5% through 8% = $5,000. Above 8%, enter a custom fee. Cash-flow reference: $2,000 in assignment fee per $100 in cash flow; this does not set the auto-fill. This is only a starting point; repair scope, market location/class, cash flow, equity, and exit strategy affect negotiations. Example: at 3% interest with $300 monthly cash flow, $25,000 in repairs, and little equity in a rural market, expect the fee to be negotiated down. Older homes built 1800–1970 needing major rehab, in rural or metro markets, may also require lower fees. More buyer equity can support a higher fee. Buyers generally want to be all-in at 8–10% of the purchase price, including cash to seller and assignment fee. Edit the fee to override the suggestion.';
+  const assignmentFeeHint = 'Auto-fills from the interest rate. Edit to override. Tap "Fee guide" for details.';
+  const assignmentFeeGuide = [
+    'Rate 0%: $15,000',
+    'Over 0% to 3%: $10,000',
+    'Over 3% to 5%: $7,500',
+    'Over 5% to 8%: $5,000',
+    'Over 8%: enter a custom fee',
+    'Cash-flow reference: $2,000 of fee per $100 of monthly cash flow (does not set the auto-fill).',
+    'Repairs, rural markets, little equity and 1800-1970 homes needing major rehab can push the fee lower. More buyer equity supports a higher fee.',
+    'Buyers generally want to be all-in at 8-10% of the purchase price, including cash to seller and the fee.'
+  ];
   const NOVATION_MINIMUM_PROFIT_TARGET = 2000;
   const rentalReserveFields = [
     { key: 'managementRate', label: 'Management fee', unit: '%', initial: 10, hint: 'Optional; suggested 10% of rent.' },
@@ -142,7 +152,7 @@
         ...additionalMonthlyExpenseFields,
         { key: 'closingCosts', label: 'Closing / legal costs', unit: '$', initial: 0 },
         { key: 'repairsUpfront', label: 'Upfront repairs', unit: '$', initial: 0 },
-        { key: 'assignmentFee', label: 'Assignment fee', unit: '$', initial: '', hint: assignmentFeeHint },
+        { key: 'assignmentFee', label: 'Assignment fee', unit: '$', initial: '', hint: assignmentFeeHint, guide: assignmentFeeGuide },
         { key: 'sellerCarryDownPayment', label: 'Seller carry / private loan down payment', unit: '$', initial: 0 },
         ...acquisitionCostFields,
         { key: 'sellerCarryPayment', label: 'Additional seller-note payment', unit: '$', initial: 0 }
@@ -192,7 +202,7 @@
         { key: 'cashToSeller', label: 'Cash To Seller', unit: '$', initial: '', placeholder: 'Auto-Calculated', hint: 'Leave blank to estimate acquisition price minus the underlying loan balance; enter an amount to override.' },
         { key: 'reinstatementFees', label: 'Reinstatement Fees', unit: '$', initial: 0 },
         { key: 'advertisingFee', label: 'Advertising Fee (Flat, Upfront)', unit: '$', initial: 0 },
-        { key: 'assignmentFee', label: 'Assignment Fee', unit: '$', initial: '', hint: assignmentFeeHint },
+        { key: 'assignmentFee', label: 'Assignment Fee', unit: '$', initial: '', hint: assignmentFeeHint, guide: assignmentFeeGuide },
         { key: 'tcFee', label: 'TC Fee', unit: '$', initial: 1000, hint: tcFeeHint },
         { key: 'closingCosts', label: 'Closing / Legal Costs', unit: '$', initial: 0 },
         { key: 'realtorCommissionRate', label: 'Realtor Fee (Optional)', unit: '%', initial: 0, hint: 'Enter the agreed percentage of the acquisition price, or use the flat-fee field below.' },
@@ -208,8 +218,18 @@
           fields: [
             { key: 'downPaymentRate', label: 'Down payment', unit: '%', initial: 0 },
             { key: 'interestRate', label: 'Interest rate', unit: '%', initial: '' },
-            { key: 'amortizationYears', label: 'Amortization term', unit: 'years', initial: 30 },
-            { key: 'tcFee', label: 'TC fee', unit: '$', initial: 1000, hint: tcFeeHint }
+            { key: 'amortizationYears', label: 'Amortization term', unit: 'years', initial: 30 }
+          ]
+        },
+        {
+          title: 'Entry fee & cash invested',
+          fields: [
+            { key: 'assignmentFee', label: 'Assignment fee', unit: '$', initial: '', hint: assignmentFeeHint, guide: assignmentFeeGuide },
+            { key: 'repairsUpfront', label: 'Repairs', unit: '$', initial: 0, hint: 'Included in cash invested for the cash-on-cash return.' },
+            { key: 'closingRate', label: 'Closing costs', unit: '%', initial: 0, hint: 'Percent of the purchase price.' },
+            { key: 'holdingRate', label: 'Holding costs', unit: '%', initial: 0, hint: 'Percent of the purchase price (utilities, taxes and insurance carried before the property is rented or sold).' },
+            { key: 'tcFee', label: 'TC fee', unit: '$', initial: 1000, hint: tcFeeHint },
+            { key: 'otherAcquisitionCosts', label: 'Other', unit: '$', initial: 0, hint: 'Any other cost to get into the deal (title, legal, marketing, etc.). Included in cash invested.' }
           ]
         },
         {
@@ -226,10 +246,7 @@
         { key: 'balloonYears', label: 'Balloon due in', unit: 'years', initial: 0 },
         ...rentalReserveFields,
         ...additionalMonthlyExpenseFields,
-        { key: 'closingRate', label: 'Closing costs', unit: '%', initial: 0 },
-        { key: 'repairsUpfront', label: 'Upfront repairs', unit: '$', initial: 0 },
-        { key: 'assignmentFee', label: 'Assignment fee', unit: '$', initial: '', hint: assignmentFeeHint },
-        ...acquisitionCostFields
+        ...acquisitionCostFields.filter((field) => field.key !== 'otherAcquisitionCosts')
       ]
     }
   };
@@ -888,6 +905,7 @@
     if (rateValue === '') return '';
     const rate = Number(rateValue);
     if (!Number.isFinite(rate)) return '';
+    if (rate === 0) return 15000;
     if (rate <= 3) return 10000;
     if (rate <= 5) return 7500;
     if (rate <= 8) return 5000;
@@ -1199,12 +1217,14 @@
       const annualNoi = operating.monthlyNoi * 12;
       const annualNetIncome = monthlyNetIncome * 12;
       const closingCosts = purchasePrice * creativeNumber(options, 'closingRate') / 100;
+      const holdingCosts = purchasePrice * creativeNumber(options, 'holdingRate') / 100;
       const repairsUpfront = creativeNumber(options, 'repairsUpfront');
       const tcFee = creativeNumber(options, 'tcFee');
       const assignmentFee = creativeNumber(options, 'assignmentFee');
       const realtorCommission = realtorCommissionCost(options, purchasePrice);
       const otherAcquisitionCosts = creativeNumber(options, 'otherAcquisitionCosts');
-      const acquisitionCosts = closingCosts + repairsUpfront + tcFee + assignmentFee +
+      const entryFee = downPayment + assignmentFee;
+      const acquisitionCosts = closingCosts + holdingCosts + repairsUpfront + tcFee + assignmentFee +
         realtorCommission + otherAcquisitionCosts;
       const totalAcquisitionCost = purchasePrice + acquisitionCosts;
       const cashNeeded = downPayment + acquisitionCosts;
@@ -1233,14 +1253,18 @@
           ['Seller-financed amount', amount(sellerPrincipal)],
           ['Estimated monthly payment to seller', sellerTermsReady ? amount(sellerPayment) : 'Enter seller rate or payment'],
           ['Realtor commission', amount(realtorCommission)],
-          ['Closing costs', amount(closingCosts)],
-          ['Upfront improvements / rehab', amount(repairsUpfront)],
-          ['TC fee', amount(tcFee)],
+          [`Down payment (${percent(creativeNumber(options, 'downPaymentRate'))})`, amount(downPayment)],
           ['Assignment fee', amount(assignmentFee)],
+          ['Entry fee (down payment + assignment fee)', amount(entryFee), 'The buyer\'s entry fee: the down payment plus the assignment fee.'],
+          [`Closing costs (${percent(creativeNumber(options, 'closingRate'))})`, amount(closingCosts)],
+          [`Holding costs (${percent(creativeNumber(options, 'holdingRate'))})`, amount(holdingCosts)],
+          ['Repairs', amount(repairsUpfront)],
+          ['TC fee', amount(tcFee)],
           ['Other acquisition costs', amount(otherAcquisitionCosts)],
-          ['Cash needed at closing', amount(cashNeeded)],
+          ['Total cash invested', amount(cashNeeded), 'Entry fee + repairs + closing costs + holding costs + TC fee + realtor commission + other acquisition costs.'],
           ['Total acquisition cost', amount(totalAcquisitionCost)],
-          ['Cash-on-cash return', sellerTermsReady && cashNeeded > 0 ? percent(annualNetIncome / cashNeeded * 100) : '—'],
+          ['Annual net cash flow (after seller payment)', sellerTermsReady ? amount(annualNetIncome) : '—'],
+          ['Cash-on-cash return', sellerTermsReady && cashNeeded > 0 ? percent(annualNetIncome / cashNeeded * 100) : '—', 'Annual net cash flow after the seller payment ÷ total cash invested (entry fee, repairs, closing and holding costs).'],
           capRateMetric(
             'Purchase cap rate',
             annualNoi,
@@ -1656,6 +1680,20 @@
       const hint = document.createElement('small');
       hint.textContent = field.hint;
       container.appendChild(hint);
+    }
+    if (field.guide) {
+      const details = document.createElement('details');
+      details.className = 'creative-fee-guide';
+      const summary = document.createElement('summary');
+      summary.textContent = 'Fee guide';
+      const list = document.createElement('ul');
+      field.guide.forEach((line) => {
+        const item = document.createElement('li');
+        item.textContent = line;
+        list.appendChild(item);
+      });
+      details.append(summary, list);
+      container.appendChild(details);
     }
     return container;
   }
