@@ -620,7 +620,7 @@
         metricTone: 'white',
         value: profit,
         status: profit >= options.targetProfit ? 'Close it' : 'Kill it',
-        ceilingLabel: 'Suggested Seller Price',
+        ceilingLabel: 'Suggested Max Seller Offer',
         ceiling: suggestedPrice
       },
       suggestedPrice,
@@ -803,7 +803,7 @@
         value: noi,
         status: capRate >= options.targetCap ? 'At target' : 'Below target',
         context: `Cap rate ${percent(capRate)}`,
-        ceilingLabel: 'Cash Buyer Maximum Offer',
+        ceilingLabel: 'Suggested Max Seller Offer',
         ceiling: Math.max(0, cashBuyerMaxOffer)
       }
     };
@@ -856,7 +856,7 @@
         ['Total project basis', amount(total)],
       ],
       compare: {
-        label: 'Suggested seller contract price',
+        label: 'Suggested Max Seller Offer',
         value: suggestedSellerContractPrice,
         status: decision === 'CLOSE IT'
           ? 'Close it'
@@ -909,7 +909,7 @@
         ['Net resale after selling costs', amount(netResale), 'Does not include the Novation fee.'],
         [`Seller closing costs (${percent(deal.closing)} of contract)`, amount(sellerClosingCosts)],
         [
-          'Suggested seller Novation price (estimated net)',
+          'Suggested seller Novation price (contract price to seller)',
           amount(suggestedSellerNet),
           `Quick-sale resale after a ${percent(options.resaleDiscount)} discount, less ${percent(suggestedSellerCostsRate)} combined seller closing costs, agent commissions, and concessions (applied to CMV), the Novation fee, and Misc Budget (${amount(deal.repairs)}).`,
           'is-suggested-seller-price'
@@ -923,7 +923,7 @@
         ]
       ],
       compare: {
-        label: 'Suggested seller net',
+        label: 'Suggested Max Seller Offer',
         value: suggestedSellerNet,
         status: decision === 'CLOSE IT'
           ? 'Close it'
@@ -2195,7 +2195,7 @@
     if (swapCeiling) primary.classList.add('is-ceiling-primary');
     const caption = document.createElement('p');
     caption.className = 'compare-card-caption';
-    caption.textContent = swapCeiling ? (result.compare.ceilingLabel || 'Suggested Seller Price') : titleCaseLabel(result.compare.label);
+    caption.textContent = swapCeiling ? (result.compare.ceilingLabel || 'Suggested Max Seller Offer') : titleCaseLabel(result.compare.label);
     const secondary = document.createElement('p');
     secondary.className = 'compare-card-secondary';
     if (result.compare.context) {
@@ -2208,7 +2208,7 @@
       const ceiling = document.createElement('span');
       ceiling.className = 'compare-card-ceiling';
       const ceilingLabel = document.createElement('span');
-      ceilingLabel.textContent = swapCeiling ? titleCaseLabel(result.compare.label) : (result.compare.ceilingLabel || 'Suggested Seller Price');
+      ceilingLabel.textContent = swapCeiling ? titleCaseLabel(result.compare.label) : (result.compare.ceilingLabel || 'Suggested Max Seller Offer');
       const ceilingValue = document.createElement('strong');
       ceilingValue.className = 'compare-card-ceiling-value';
       if (swapCeiling && result.compare.metricTone === 'gold') ceilingValue.classList.add('is-gold');
