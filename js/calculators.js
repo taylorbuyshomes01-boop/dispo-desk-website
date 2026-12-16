@@ -11,7 +11,7 @@
         ['additionalSaleCosts', 'Second Closing Costs', 3, '%', 'Enter 1–3%; suggested minimum: 3% (1% closing costs + 2% seller concessions).', 1, 3, 'standard'],
         ['resaleCosts', 'Custom resale costs', 9, '%', 'One combined resale rate; 9% reflects 6% agent commission plus the suggested 3% second closing costs.', 0, 100, 'custom'],
         ['agentFeeFromAssignment', 'Agent commission from our fee', 6, '%', 'If an agent writes our offer, this is deducted from the assignment fee.', 0, 100],
-        ['minimumNetFee', 'Minimum net fee after agent', 15000, '$', 'Our minimum assignment fee after any agent commission.']
+        ['minimumNetFee', 'Minimum net fee after agent', 5000, '$', 'Our minimum assignment fee after any agent commission.']
       ]
     },
     rental: {
@@ -312,7 +312,7 @@
   let nonWholetailRepairBudget = 0;
   let novationRepairBudget = 0;
   let novationFee = 35000;
-  let wholetailFee = 10000;
+  let wholetailFee = 5000;
   let rentalSnapshot = null;
   let nonNovationClosingRate = Number(closingCostInput.value);
   let novationClosingRate = 2;
@@ -324,6 +324,7 @@
   let nonRentalHoldingRate = Number(holdingCostInput.value);
   let standardRehabSelection = rehabLevelSelect.value;
   let novationRehabSelection = '5000';
+  let wholetailRehabSelection = '5000';
   let selectedWholetailRepairs = new Set();
   let rehabMode = 'mid';
   let rehabTier = 'mid';
@@ -350,7 +351,8 @@
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
   });
-  const assignmentFeeDefaults = { flip: 25000, rental: 15000, wholetail: 10000, novation: 35000 };
+  const assignmentFeeDefaults = { flip: 25000, rental: 15000, wholetail: 5000, novation: 35000 };
+  const assignmentFeeMinimums = { rental: 5000, wholetail: 5000 };
   const WHOLETAIL_COMPARE_CLOSE_IT_MINIMUM = 35000;
   const novationRehabOptions = [
     { value: '5000', label: 'Light - $5,000' },
@@ -381,8 +383,12 @@
 
   function updateQuickRehabOptions(strategy) {
     const isNovation = strategy === 'novation';
-    const options = isNovation ? novationRehabOptions : standardRehabOptions;
-    const selectedValue = isNovation ? novationRehabSelection : standardRehabSelection;
+    const isWholetail = strategy === 'wholetail';
+    const options = isNovation || isWholetail ? novationRehabOptions : standardRehabOptions;
+    const selectedValue = isNovation
+      ? novationRehabSelection
+      : isWholetail ? wholetailRehabSelection : standardRehabSelection;
+    document.getElementById('estimate-repairs').textContent = isWholetail ? 'Apply' : 'Use estimate';
     rehabLevelSelect.replaceChildren(...options.map(({ value, label }) => {
       const option = document.createElement('option');
       option.value = value;
@@ -481,24 +487,28 @@
     if (suggestedFee === undefined) {
       assignmentFeeInput.min = '0';
       assignmentFeeGuidance.textContent = strategy === 'compare'
-        ? `Flip minimum: ${amount(assignmentFeeDefaults.flip)}. Wholetail wholesale minimum: ${amount(assignmentFeeDefaults.wholetail)}. Rental suggested fee: ${amount(assignmentFeeDefaults.rental)}; lower Rental fees are allowed.`
+        ? `Auto-fill: Flip ${amount(assignmentFeeDefaults.flip)}, Rental ${amount(assignmentFeeDefaults.rental)}, Wholetail ${amount(assignmentFeeDefaults.wholetail)}. Flip accepts any amount; Rental and Wholetail minimum: ${amount(assignmentFeeMinimums.rental)}.`
         : `No preset assignment fee applies to ${strategy} deals; enter a custom amount.`;
       return;
     }
 
-    const enforceMinimum = strategy === 'flip' || strategy === 'wholetail';
-    assignmentFeeInput.min = enforceMinimum ? String(suggestedFee) : '0';
-    if (!assignmentFeeWasManuallyEdited || (enforceMinimum && Number(assignmentFeeInput.value) < suggestedFee)) {
+    const minimumFee = assignmentFeeMinimums[strategy];
+    assignmentFeeInput.min = String(minimumFee === undefined ? 0 : minimumFee);
+    if (!assignmentFeeWasManuallyEdited) {
       assignmentFeeInput.value = String(suggestedFee);
+    } else if (minimumFee !== undefined && Number(assignmentFeeInput.value) < minimumFee) {
+      assignmentFeeInput.value = String(minimumFee);
       assignmentFeeWasManuallyEdited = false;
     }
-    assignmentFeeGuidance.textContent = enforceMinimum
-      ? strategy === 'wholetail'
-        ? `Minimum wholesale deal fee for Wholetail: ${amount(suggestedFee)}. The field auto-fills to this amount; higher custom fees are allowed.`
-        : `Minimum assignment fee for Flip deals: ${amount(suggestedFee)}. The field auto-fills to this amount; higher custom fees are allowed.`
+    assignmentFeeGuidance.textContent = strategy === 'wholetail'
+      ? `Wholetail fee auto-fills to ${amount(suggestedFee)}, which is also the minimum. Type a higher amount to override it.`
+      : strategy === 'flip'
+        ? `Flip fee auto-fills to ${amount(suggestedFee)}. Type any amount to override it; there is no minimum.`
+      : strategy === 'rental'
+        ? `Rental fee auto-fills to ${amount(suggestedFee)}; the minimum is ${amount(minimumFee)}. Type any amount at or above the minimum.`
       : strategy === 'novation'
         ? `Suggested minimum Novation fee: ${amount(suggestedFee)}. The field starts at this amount; lower or higher custom fees are allowed.`
-        : `Suggested assignment fee for Rental deals: ${amount(suggestedFee)}. The field starts at this amount; lower or higher custom fees are allowed.`;
+        : '';
   }
 
   const rehabLevels = [
@@ -2202,7 +2212,7 @@
       additionalSaleCosts: 3,
       resaleCosts: 9,
       agentFeeFromAssignment: 6,
-      minimumNetFee: 15000
+      minimumNetFee: 5000
     };
     const rentOptions = {
       monthlyRent: 2000, vacancy: 5, operatingCosts: 35, targetCap: 10,
@@ -2413,10 +2423,10 @@
     });
   });
   assignmentFeeInput.addEventListener('change', () => {
-    if (activeStrategy !== 'wholetail') return;
-    const minimumWholetailFee = assignmentFeeDefaults.wholetail;
-    if (assignmentFeeInput.value !== '' && readNumber(assignmentFeeInput) >= minimumWholetailFee) return;
-    assignmentFeeInput.value = String(minimumWholetailFee);
+    const minimumFee = assignmentFeeMinimums[activeStrategy];
+    if (minimumFee === undefined) return;
+    if (assignmentFeeInput.value !== '' && readNumber(assignmentFeeInput) >= minimumFee) return;
+    assignmentFeeInput.value = String(minimumFee);
     assignmentFeeWasManuallyEdited = false;
     update();
   });
@@ -2475,6 +2485,7 @@
 
   rehabLevelSelect.addEventListener('change', () => {
     if (activeStrategy === 'novation') novationRehabSelection = rehabLevelSelect.value;
+    else if (activeStrategy === 'wholetail') wholetailRehabSelection = rehabLevelSelect.value;
     else standardRehabSelection = rehabLevelSelect.value;
   });
 
@@ -2502,6 +2513,9 @@
     if (activeStrategy === 'novation') {
       novationRepairBudget = readNumber(rehabLevelSelect);
       repairBudget.value = String(novationRepairBudget);
+    } else if (activeStrategy === 'wholetail') {
+      wholetailBaseRepairBudget = readNumber(rehabLevelSelect);
+      updateWholetailRepairBudget();
     } else {
       const sqft = readNumber(document.querySelector('[data-common="sqft"]'));
       const rate = readNumber(rehabLevelSelect);
@@ -2513,7 +2527,7 @@
   document.getElementById('reset-deal').addEventListener('click', () => {
     assignmentFeeWasManuallyEdited = false;
     wholetailBaseRepairBudget = 5000;
-    wholetailFee = 10000;
+    wholetailFee = 5000;
     rentalSnapshot = null;
     nonWholetailRepairBudget = 0;
     novationRepairBudget = 0;
@@ -2528,6 +2542,7 @@
     nonRentalHoldingRate = Number(holdingCostInput.defaultValue);
     standardRehabSelection = '25';
     novationRehabSelection = '5000';
+    wholetailRehabSelection = '5000';
     selectedWholetailRepairs = new Set();
     document.querySelectorAll('#multifamily-review input[type="checkbox"]')
       .forEach((input) => { input.checked = false; });

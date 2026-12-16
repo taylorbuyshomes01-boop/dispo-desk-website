@@ -1207,10 +1207,6 @@
   display: none;
 }
 
-.calculator-layout.is-wholetail .calc-estimator {
-  display: none;
-}
-
 .flip-calculator-view {
   display: grid;
   grid-template-columns: minmax(265px, 0.78fr) minmax(0, 1.22fr);
