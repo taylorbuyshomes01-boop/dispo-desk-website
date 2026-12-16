@@ -11,7 +11,7 @@
         ['additionalSaleCosts', 'Second Closing Costs', 3, '%', 'Enter 1–3%; suggested minimum: 3% (1% closing costs + 2% seller concessions).', 1, 3, 'standard'],
         ['resaleCosts', 'Custom resale costs', 9, '%', 'One combined resale rate; 9% reflects 6% agent commission plus the suggested 3% second closing costs.', 0, 100, 'custom'],
         ['agentFeeFromAssignment', 'Agent commission from our fee', 6, '%', 'If an agent writes our offer, this is deducted from the assignment fee.', 0, 100],
-        ['minimumNetFee', 'Minimum net fee after agent', 5000, '$', 'Our minimum assignment fee after any agent commission.']
+        ['minimumNetFee', 'Minimum Net Fee After Agent Commission', 5000, '$', 'The least you want to net on this deal if an agent brings the buyer. Agents are paid either out of your assignment fee or by their buyer, so this is your deal minimum after that cost.']
       ]
     },
     rental: {
