@@ -1764,12 +1764,12 @@
     dealContractField.hidden = isWrap;
     label.textContent = activeStrategy === 'creative'
       ? isWrap ? 'Acquisition Price' : 'Creative Purchase Price'
-      : 'Contract Price To Seller';
+      : 'Actual Contract Price To Seller';
     dealContractField.querySelector('small').textContent = isWrap
       ? 'What we pay to acquire the property; used in wrap cash-in calculations.'
       : activeStrategy === 'creative'
         ? 'Agreed price for the property; used in the creative-finance estimates.'
-        : 'Negotiated purchase price paid to the seller; used in deal calculations.';
+        : 'This is your actual negotiated price to the seller for your final numbers.';
   }
 
   function creativeOptions() {
@@ -2312,10 +2312,10 @@
     dealHoldingField.hidden = strategy === 'creative';
     document.querySelector('label[for="deal-contract"]').textContent = strategy === 'creative'
       ? 'Creative purchase price'
-      : 'Contract price to seller';
+      : 'Actual Contract Price to Seller';
     dealContractField.querySelector('small').textContent = strategy === 'creative'
       ? 'Agreed price for the property; used in the creative-finance estimates.'
-      : 'Negotiated purchase price paid to the seller; used in deal calculations.';
+      : 'This is your actual negotiated price to the seller for your final numbers.';
     document.querySelector('label[for="deal-fee"]').textContent = strategy === 'novation'
       ? 'Novation fee'
       : 'Assignment / deal fee';
@@ -2586,7 +2586,7 @@
     const lines = [
       `Dispo Desk deal summary${deal.address ? ` — ${deal.address}` : ''}`
     ];
-    lines.push(`Seller's ask: ${amount(deal.ask)}`);
+    lines.push(`Seller's asking price: ${amount(deal.ask)}`);
     const contractLabel = activeStrategy === 'creative'
       ? activeCreativeMode === 'wrap' ? 'Acquisition Price' : 'Creative Purchase Price'
       : 'Contract Price';

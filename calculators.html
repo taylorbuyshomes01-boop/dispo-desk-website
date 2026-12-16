@@ -170,10 +170,10 @@
             <input id="deal-sqft" data-common="sqft" type="number" min="0" step="1" inputmode="numeric" value="0">
             <span>sq ft</span>
           </div>
-          <small>Prices the rehab estimate</small>
+          <small>Enter the home's confirmed square footage. It prices the rehab estimate, and a value is required to get the repair budget.</small>
         </div>
         <div class="calc-field" id="seller-ask-field">
-          <label for="deal-ask">Seller's ask</label>
+          <label for="deal-ask">Seller's Asking Price</label>
           <div class="calc-input-with-prefix">
             <span>$</span>
             <input id="deal-ask" data-common="ask" type="number" min="0" step="1000" inputmode="decimal" value="0">
@@ -182,12 +182,12 @@
           <div class="seller-ask-decision" id="seller-ask-decision" role="status" aria-live="polite" hidden></div>
         </div>
         <div class="calc-field" id="deal-contract-field">
-          <label for="deal-contract">Contract price to seller</label>
+          <label for="deal-contract">Actual Contract Price to Seller</label>
           <div class="calc-input-with-prefix">
             <span>$</span>
             <input id="deal-contract" data-common="contract" type="number" min="0" step="1000" inputmode="decimal" value="140000">
           </div>
-          <small>Negotiated purchase price paid to the seller; used in deal calculations.</small>
+          <small>This is your actual negotiated price to the seller for your final numbers.</small>
         </div>
       </div>
     </section>
@@ -215,7 +215,7 @@
             <label for="deal-arv">After-repair value</label>
             <div class="calc-input-with-prefix calc-input-compact">
               <span>$</span>
-              <input id="deal-arv" data-common="arv" type="number" min="0" step="1000" inputmode="decimal" value="320000">
+              <input id="deal-arv" data-common="arv" type="number" min="0" step="1000" inputmode="decimal" value="0">
             </div>
             <small>Shared across calculators that use ARV. Enter the as-is CMV separately.</small>
           </div>
@@ -223,7 +223,7 @@
             <label for="deal-cmv">CMV (current market value, as-is)</label>
             <div class="calc-input-with-prefix calc-input-compact">
               <span>$</span>
-              <input id="deal-cmv" data-common="cmv" type="number" min="0" step="1000" inputmode="decimal" value="320000">
+              <input id="deal-cmv" data-common="cmv" type="number" min="0" step="1000" inputmode="decimal" value="0">
             </div>
             <small>Shared with Compare, Wholetail, Novation, and Creative; kept separate from ARV.</small>
           </div>
@@ -813,7 +813,7 @@
     </section>
   </main>
 
-  <script src="/js/calculators.js?v=105"></script>
+  <script src="/js/calculators.js?v=107"></script>
   <script src="/js/arv-calculator.js?v=4"></script>
 </body>
 </html>
