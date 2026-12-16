@@ -135,7 +135,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/styles.css?v=88">
-  <link rel="stylesheet" href="/css/calculators.css?v=38">
+  <link rel="stylesheet" href="/css/calculators.css?v=39">
 </head>
 <body class="calculators-page">
   <header class="calc-appbar">
@@ -491,8 +491,18 @@
               <label class="arv-check"><input id="arv-stale" data-arv-setting type="checkbox" checked> Apply stale-comp haircut (&minus;10% to &minus;20%)</label>
               <label class="arv-check"><input id="arv-actives" data-arv-setting type="checkbox"> Actives sitting 90+ days (ARV &minus;5%)</label>
               <label class="arv-check"><input id="arv-ppsf" data-arv-setting type="checkbox"> PPSF safety haircut ($10&ndash;$20 / sq ft)</label>
+              <details class="arv-range-help"><summary>Which boxes should I check?</summary>
+                <p>These three boxes lower your ARV on purpose, to protect you from overpaying. Think of them as safety cushions.</p>
+                <ul>
+                  <li><strong>Stale-comp haircut (checked for you):</strong> shaves 10&ndash;20% off any comp that sold too long ago (over 180 days, or 90 in a buyer's market), because old prices may be too high today. Keep it checked. Uncheck it only if prices are clearly rising and you have no newer comps. Does nothing in a seller's market.</li>
+                  <li><strong>Actives sitting 90+ days:</strong> takes 5% off the final ARV. Check it when similar houses for sale near the subject have been listed 90+ days without selling. That means buyers are rejecting those prices. Leave it off if listings are selling fast.</li>
+                  <li><strong>PPSF safety haircut:</strong> takes $10&ndash;$20 off for every sq ft of the subject. Check it when homes for sale are priced lower per sq ft than your sold comps, or your comps are not close in size. Leave it off when your comps are recent, close in size and match the listings. Enter the subject's sq ft first.</li>
+                </ul>
+                <p><strong>Not sure?</strong> Leave the stale-comp box checked and the other two off. Check the other two only when the homes for sale tell you the market is softer than your sold comps.</p>
+              </details>
             </div>
           </div>
+          <p class="arv-props-note"><strong>You never type a plus or minus.</strong> Fill in the Subject card and each Comp card with what each house has. The calculator adds or subtracts for you. Look in the <strong>results table below the cards</strong>: a <strong>+</strong> means it added to that comp, a <strong>&minus;</strong> means it subtracted.</p>
           <div class="arv-props" id="arv-props"></div>
           <div class="arv-actions">
             <button type="button" class="calc-button calc-button-quiet" id="arv-add-comp">Add comp</button>
@@ -650,8 +660,16 @@
         <li><strong>Send it to your deal.</strong> Click Use as deal ARV to fill the ARV field used by the Flip, Rental, Wholetail and Compare tabs.</li>
       </ol>
 
-      <h3>The golden rule</h3>
-      <p>Adjust the comp to look like your subject. If the comp <strong>has</strong> something the subject doesn't, <strong>subtract</strong>. If the subject <strong>has</strong> something the comp doesn't, <strong>add</strong>. Under $500K use flat dollars; at $500K and up use percentages or paired sales.</p>
+      <h3>The golden rule: where to add and where to subtract</h3>
+      <p><strong>You never type a plus or a minus.</strong> The calculator adds and subtracts for you. Your job is to enter what each house has. Here is where everything happens:</p>
+      <ol class="arv-where">
+        <li><strong>Where you type:</strong> the <strong>Subject property</strong> card (what your house has) and each <strong>Comp</strong> card (what each sold house has). Fill in the same boxes on every card: beds, baths, garage, pool and so on.</li>
+        <li><strong>Where it adds or subtracts:</strong> the calculator compares each comp to the subject, one feature at a time.</li>
+        <li><strong>Where you see it:</strong> the results table that appears under the cards. Each row is one feature (Bedrooms, Bathrooms, Garage, Pool, Major road...). Each comp column shows a <strong>+ amount (added)</strong> or a <strong>&minus; amount (subtracted)</strong>. The <strong>Total adjustments</strong> row adds them up, and the <strong>Adjusted comp</strong> row is the sale price after adjusting.</li>
+      </ol>
+      <p><strong>How the sign is decided:</strong> if the comp <strong>has</strong> something the subject doesn't, that row shows a <strong>minus (subtract)</strong>, because the comp is worth more than your house. If the subject <strong>has</strong> something the comp doesn't, that row shows a <strong>plus (add)</strong>, because your house is worth more than the comp.</p>
+      <p><strong>Example:</strong> the subject has a garage and the comp doesn't. The Garage row shows <strong>+$10,000</strong> under that comp. The comp has a pool and the subject doesn't. The Pool row shows a <strong>minus</strong> under that comp.</p>
+      <p>Under $500K the dollar amounts are flat dollars; at $500K and up they use percentages or paired sales. The only boxes where you type a dollar value or percent yourself are ADU value, the railroad / industrial deduction %, and the optional highest sale in the area.</p>
 
       <h3>Settings</h3>
       <dl class="arv-defs">
@@ -662,9 +680,9 @@
         <dt>Highest sale in the area</dt><dd>Optional. ARV is capped at the highest sale plus 10%, because a bigger house's price per sq ft math won't hold.</dd>
         <dt>Railroad / industrial location</dt><dd>A deduction taken off the averaged ARV: ARV &times; (1 &minus; deduction %). Tracks within about 750 ft: 5&ndash;7%. Across the street from tracks: 10&ndash;15%. Backs or sides active tracks: 15&ndash;20% (the high end at a horn crossing). Abandoned line or rail-trail: 0&ndash;2%. Light industrial uses the midpoint of the commercial backs / sides / fronts tiers, and heavy industrial uses the high end. Known contamination is 15% or more and is a disclosure issue that can kill the deal. Open "Where these numbers come from" under the field for the research behind each range.</dd>
         <dt>Deduction %</dt><dd>Fills in with the suggested default when you pick a location. Edit it if your paired sales show something different. It is disabled when "None nearby" is selected. Under $500K, industrial options are priced in dollars and converted to a % of this ARV.</dd>
-        <dt>Stale-comp haircut</dt><dd>Takes 10%&ndash;20% off a comp sold more than 180 days ago (90 days in a buyer's market). Not applied in a seller's market.</dd>
-        <dt>Actives sitting 90+ days</dt><dd>Lowers the final ARV 5%, because stale listings show the market is rejecting those prices.</dd>
-        <dt>PPSF safety haircut</dt><dd>Subtracts $10&ndash;$20 per sq ft of the subject when actives don't support your solds.</dd>
+        <dt>Stale-comp haircut (on by default)</dt><dd><strong>What it does:</strong> takes 10%&ndash;20% off the price of any comp that sold too long ago (more than 180 days, or 90 days in a buyer's market). <strong>Why:</strong> an old sale price may be higher than what the same house would sell for today. <strong>Keep it checked</strong> in a normal or slow market. <strong>Uncheck it</strong> only if prices are clearly rising and you cannot find newer comps. It does nothing in a seller's market, and it does nothing to comps that are recent enough. Example: a $200,000 comp sold 200 days ago in a neutral market comes down about $30,000 on Midpoint.</dd>
+        <dt>Actives sitting 90+ days (ARV &minus;5%)</dt><dd><strong>What it does:</strong> lowers the final ARV by 5%. <strong>Why:</strong> if similar houses near the subject have been listed for 90 days or more and have not sold, buyers are saying those asking prices are too high. <strong>Check it</strong> when you look at the for-sale listings around the subject and several have sat 90+ days. <strong>Leave it unchecked</strong> when the active listings are selling fast. Example: a $300,000 ARV becomes $285,000.</dd>
+        <dt>PPSF safety haircut ($10&ndash;$20 per sq ft)</dt><dd><strong>What it does:</strong> subtracts a set number of dollars for every square foot of the subject ($10 on Low end, $15 on Midpoint, $20 on High end). <strong>Why:</strong> it is a safety cushion for when your sold comps look better than the market today. <strong>Check it</strong> when the houses currently for sale are priced lower per sq ft than your sold comps, or your comps are different sizes and you want to be careful. <strong>Leave it unchecked</strong> when your comps are recent, close in size and match the active listings. It needs the subject's living sq ft. Example: 1,500 sq ft on Midpoint takes $22,500 off.</dd>
       </dl>
 
       <h3>The property cells</h3>

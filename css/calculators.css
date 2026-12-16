@@ -2499,3 +2499,19 @@
   color: var(--muted);
   line-height: 1.5;
 }
+
+.arv-props-note {
+  margin: 0.6rem 0;
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid var(--gold-light, #e8c456);
+  background: rgba(201, 162, 39, 0.08);
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.arv-where {
+  margin: 0.4rem 0 0.8rem;
+  padding-left: 1.2rem;
+  line-height: 1.55;
+}
