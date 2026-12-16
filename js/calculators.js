@@ -2589,7 +2589,7 @@
     lines.push(`Seller's asking price: ${amount(deal.ask)}`);
     const contractLabel = activeStrategy === 'creative'
       ? activeCreativeMode === 'wrap' ? 'Acquisition Price' : 'Creative Purchase Price'
-      : 'Contract Price';
+      : 'Actual Contract Price to Seller';
     lines.push(`${contractLabel}: ${amount(deal.contract)}`);
     if (activeStrategy === 'creative' || activeStrategy === 'compare') {
       lines.push(`CMV (as-is): ${amount(deal.cmv)}`, `ARV: ${amount(deal.arv)}`);
@@ -2639,6 +2639,7 @@
     } else {
       lines.push('Run each strategy tab for its detailed assumptions and results.');
     }
+    lines.push('', 'Run your own numbers free: https://www.godispodesk.com/calculators');
     if (!navigator.clipboard || !navigator.clipboard.writeText) {
       status.textContent = 'Clipboard access is unavailable here. Copy the deal inputs manually.';
       return;
