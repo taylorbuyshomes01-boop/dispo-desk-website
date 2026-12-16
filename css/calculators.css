@@ -2441,3 +2441,26 @@
   padding-left: 1.1rem;
   line-height: 1.45;
 }
+
+#strategy-results .result-card.is-buffer-zone {
+  background: linear-gradient(145deg, rgba(76, 195, 112, 0.14), rgba(8, 10, 8, 0.78));
+  border-color: rgba(76, 195, 112, 0.6);
+}
+
+#strategy-results .result-card.is-buffer-zone > span {
+  color: #a7eeb8;
+}
+
+#strategy-results .result-card.is-buffer-zone > strong {
+  color: var(--white);
+  font-weight: 700;
+}
+
+#strategy-results .result-card.is-buffer-zone.is-buffer-negative {
+  background: linear-gradient(145deg, rgba(200, 70, 60, 0.16), rgba(8, 10, 8, 0.78));
+  border-color: rgba(220, 90, 80, 0.6);
+}
+
+#strategy-results .result-card.is-buffer-zone.is-buffer-negative > span {
+  color: #f1a9a2;
+}

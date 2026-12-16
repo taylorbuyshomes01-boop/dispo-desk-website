@@ -857,6 +857,7 @@
     const holdingCosts = deal.contract * deal.holding / 100;
     const suggestedSellerCostsRate = deal.closing + options.agentCommission + options.concessions;
     const suggestedSellerNet = resale - deal.cmv * suggestedSellerCostsRate / 100 - deal.fee - deal.repairs;
+    const bufferZone = suggestedSellerNet - deal.contract;
     const projectedProfit = netResale - deal.contract - deal.repairs - sellerClosingCosts - holdingCosts;
     const decision = projectedProfit >= NOVATION_MINIMUM_PROFIT_TARGET
       ? 'CLOSE IT'
@@ -892,7 +893,13 @@
           `Quick-sale resale after a ${percent(options.resaleDiscount)} discount, less ${percent(suggestedSellerCostsRate)} combined seller closing costs, agent commissions, and concessions (applied to CMV), the Novation fee, and Misc Budget (${amount(deal.repairs)}).`,
           'is-suggested-seller-price'
         ],
-        [`Holding costs (${percent(deal.holding)} of contract)`, amount(holdingCosts)]
+        [`Holding costs (${percent(deal.holding)} of contract)`, amount(holdingCosts)],
+        [
+          'Buffer zone (additional spread)',
+          amount(bufferZone),
+          `Suggested seller Novation price (${amount(suggestedSellerNet)}) minus your actual contract price (${amount(deal.contract)}). This is the additional spread on top of your Novation fee. Use it as room for listing price adjustments or keep it as extra profit. If it is negative, your contract price is above the suggested price.`,
+          bufferZone < 0 ? 'is-buffer-zone is-buffer-negative' : 'is-buffer-zone'
+        ]
       ],
       compare: {
         label: 'Suggested seller net',
