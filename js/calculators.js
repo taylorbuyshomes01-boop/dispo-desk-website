@@ -2126,12 +2126,12 @@
   }
 
   function renderSellerAskDecision() {
-    sellerAskField.classList.remove('is-ask-close', 'is-ask-high');
+    sellerAskField.classList.remove('is-ask-close', 'is-ask-high', 'is-ask-warn');
     sellerAskDecision.className = 'seller-ask-decision';
     sellerAskDecision.hidden = true;
     sellerAskDecision.textContent = '';
 
-    if (!['flip', 'rental', 'wholetail'].includes(activeStrategy)) return;
+    if (!['flip', 'rental', 'wholetail', 'novation'].includes(activeStrategy)) return;
     const deal = commonValues();
     if (deal.ask <= 0) return;
 
@@ -2150,6 +2150,19 @@
       const result = rentalResult(deal, options);
       ceiling = Math.floor(result.maxOffer);
       isClose = result.maxOffer > 0 && deal.ask <= result.maxOffer;
+    } else if (activeStrategy === 'novation') {
+      if (deal.cmv <= 0) return;
+      const result = novationResult(deal, strategyValues());
+      const suggested = Math.floor(result.compare.value);
+      ceiling = suggested;
+      isClose = suggested > 0 && deal.ask <= suggested;
+      if (!isClose && suggested > 0 && deal.ask <= suggested + NOVATION_RENEGOTIATE_MARGIN) {
+        sellerAskDecision.hidden = false;
+        sellerAskField.classList.add('is-ask-warn');
+        sellerAskDecision.classList.add('is-warn');
+        sellerAskDecision.textContent = `RENEGOTIATE IT — Seller's ask is ${amount(deal.ask - suggested)} over the suggested seller price. Try to bring the ask to ${amount(suggested)} or less.`;
+        return;
+      }
     } else {
       if (deal.cmv <= 0) return;
       const options = strategyValues();

@@ -189,6 +189,23 @@
   color: #ff9a9a;
 }
 
+#seller-ask-field.is-ask-warn {
+  background: rgba(150, 110, 20, 0.14);
+  border-radius: 5px;
+  outline: 2px solid rgba(240, 190, 70, 0.68);
+  outline-offset: 4px;
+}
+
+#seller-ask-field.is-ask-warn label {
+  color: #ffd080;
+}
+
+.seller-ask-decision.is-warn {
+  color: #ffd080;
+  background: rgba(150, 110, 20, 0.2);
+  border-color: rgba(240, 190, 70, 0.55);
+}
+
 .seller-ask-decision {
   padding: 0.55rem 0.65rem;
   border: 1px solid #343a34;
