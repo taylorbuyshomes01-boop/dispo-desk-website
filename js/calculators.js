@@ -2142,8 +2142,8 @@
       const options = strategyValues();
       options.targetProfit = deal.arv * options.targetProfitRate / 100;
       const result = flipResult(deal, options);
-      ceiling = Math.floor(result.maxOffer);
-      isClose = result.maxOffer > 0 && deal.ask <= result.maxOffer;
+      ceiling = Math.floor(result.suggestedPrice);
+      isClose = result.suggestedPrice > 0 && deal.ask <= result.suggestedPrice;
     } else if (activeStrategy === 'rental') {
       const options = strategyValues();
       if (deal.arv <= 0 || options.monthlyRent <= 0) return;
