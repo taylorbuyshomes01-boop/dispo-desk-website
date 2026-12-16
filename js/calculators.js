@@ -34,7 +34,7 @@
       description: 'Model a light clean-up and resale using current market value as-is, without a full renovation budget.',
       fields: [
         ['resaleDiscount', 'Quick-sale discount', 3, '%', 'Days on market are critical: cash buyers generally want to be in and out within 60 days. Check local DOM; longer DOM calls for a deeper quick-sale discount. Rule of thumb: about 3% at 30–60 days, 5% at 60–90 days, and 7–10% at 120+ days. Use local comps to guide other timeframes.'],
-        ['targetProfit', 'Minimum project profit', 45000, '$', 'Recommended minimum deal margin: $35,000 after project costs and your fee. Starts at $45,000 and can be adjusted as needed.'],
+        ['targetProfit', 'Minimum project profit', 35000, '$', 'Your minimum profit after project costs and your fee. Starts at $35,000 and can be adjusted. The deal decision and the Suggested Max Seller Offer both use this number.'],
         ['resaleCosts', 'Resale costs', 9, '%', 'Suggested starting minimum: 9% (6% agent fees + 2% closing costs + 1% concessions), applied to resale. Auto-populates at 9%; editable as needed.']
       ]
     },
@@ -353,7 +353,6 @@
   });
   const assignmentFeeDefaults = { flip: 25000, rental: 15000, wholetail: 5000, novation: 35000 };
   const assignmentFeeMinimums = { rental: 5000, wholetail: 5000 };
-  const WHOLETAIL_COMPARE_CLOSE_IT_MINIMUM = 35000;
   const novationRehabOptions = [
     { value: '5000', label: 'Light - $5,000' },
     { value: '10000', label: 'Medium - $10,000' },
@@ -819,21 +818,28 @@
     const profit = netResale - deal.contract - deal.fee - deal.repairs - buyerClosingCosts - holdingCosts;
     const maxOffer = Math.floor((netResale - deal.repairs - options.targetProfit - deal.fee) /
       (1 + (deal.closing + deal.holding) / 100));
-    const decision = profit >= WHOLETAIL_COMPARE_CLOSE_IT_MINIMUM
-      ? 'CLOSE IT'
-      : profit > 0
-        ? 'RENEGOTIATE IT'
-        : 'KILL IT';
-    const decisionNote = decision === 'CLOSE IT'
-      ? `Meets the ${amount(WHOLETAIL_COMPARE_CLOSE_IT_MINIMUM)} minimum profit target.`
-      : decision === 'RENEGOTIATE IT'
-        ? `Positive, but below the ${amount(WHOLETAIL_COMPARE_CLOSE_IT_MINIMUM)} minimum target.`
-        : 'Break-even or negative.';
-    const decisionModifier = decision === 'CLOSE IT'
-      ? 'is-decision-close'
-      : decision === 'RENEGOTIATE IT'
-        ? 'is-decision-renegotiate'
-        : 'is-decision-kill';
+    const noContract = deal.contract <= 0;
+    const decision = noContract
+      ? 'ENTER CONTRACT PRICE'
+      : profit >= options.targetProfit
+        ? 'CLOSE IT'
+        : profit > 0
+          ? 'RENEGOTIATE IT'
+          : 'KILL IT';
+    const decisionNote = decision === 'ENTER CONTRACT PRICE'
+      ? 'Enter the actual contract price to seller to get a decision.'
+      : decision === 'CLOSE IT'
+        ? `Meets your ${amount(options.targetProfit)} minimum project profit.`
+        : decision === 'RENEGOTIATE IT'
+          ? `Positive, but below your ${amount(options.targetProfit)} minimum project profit.`
+          : 'Break-even or negative.';
+    const decisionModifier = decision === 'ENTER CONTRACT PRICE'
+      ? ''
+      : decision === 'CLOSE IT'
+        ? 'is-decision-close'
+        : decision === 'RENEGOTIATE IT'
+          ? 'is-decision-renegotiate'
+          : 'is-decision-kill';
     const suggestedSellerContractPrice = Math.max(0, maxOffer);
     return {
       primary: ['Deal decision', decision, decisionNote, decisionModifier],
@@ -858,12 +864,14 @@
       compare: {
         label: 'Suggested Max Seller Offer',
         value: suggestedSellerContractPrice,
-        status: decision === 'CLOSE IT'
-          ? 'Close it'
-          : decision === 'RENEGOTIATE IT'
-            ? 'Renegotiate it'
-            : 'Kill it',
-        context: `Project profit ${amount(profit)}`
+        status: decision === 'ENTER CONTRACT PRICE'
+          ? 'Enter contract price'
+          : decision === 'CLOSE IT'
+            ? 'Close it'
+            : decision === 'RENEGOTIATE IT'
+              ? 'Renegotiate it'
+              : 'Kill it',
+        context: noContract ? 'No contract price entered' : `Project profit ${amount(profit)}`
       },
       maxOffer
     };
@@ -2144,6 +2152,13 @@
       const result = flipResult(deal, options);
       ceiling = Math.floor(result.suggestedPrice);
       isClose = result.suggestedPrice > 0 && deal.ask <= result.suggestedPrice;
+      if (!isClose && ceiling > 0 && deal.ask <= ceiling + NOVATION_RENEGOTIATE_MARGIN) {
+        sellerAskDecision.hidden = false;
+        sellerAskField.classList.add('is-ask-warn');
+        sellerAskDecision.classList.add('is-warn');
+        sellerAskDecision.textContent = `RENEGOTIATE IT — Seller's ask is ${amount(deal.ask - ceiling)} over the suggested seller price. Try to bring the ask to ${amount(ceiling)} or less.`;
+        return;
+      }
     } else if (activeStrategy === 'rental') {
       const options = strategyValues();
       if (deal.arv <= 0 || options.monthlyRent <= 0) return;
@@ -2260,7 +2275,7 @@
       buyerAgentFee: 0, refinanceCostRate: 0,
       ...(rentalSnapshot || {})
     };
-    const wholetailOptions = { resaleDiscount: 3, targetProfit: 45000, resaleCosts: 9 };
+    const wholetailOptions = { resaleDiscount: 3, targetProfit: 35000, resaleCosts: 9 };
     const novationOptions = { resaleDiscount: 1, agentCommission: 6, concessions: 2 };
     compareResults.replaceChildren(
       renderCompareCard('Flip', flipResult(deal, flipOptions), 'flip'),
