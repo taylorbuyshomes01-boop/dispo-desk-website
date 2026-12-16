@@ -10,7 +10,7 @@
         ['agentCommission', 'Agent fee on resale', 6, '%', 'Sell-side agent commission, applied to the resale value; use 0% if none.', 0, 100, 'standard'],
         ['additionalSaleCosts', 'Second Closing Costs', 3, '%', 'Enter 1–3%; suggested minimum: 3% (1% closing costs + 2% seller concessions).', 1, 3, 'standard'],
         ['resaleCosts', 'Custom resale costs', 9, '%', 'One combined resale rate; 9% reflects 6% agent commission plus the suggested 3% second closing costs.', 0, 100, 'custom'],
-        ['agentFeeFromAssignment', 'Agent commission from our fee', 6, '%', 'If an agent writes our offer, this is deducted from the assignment fee.', 0, 100],
+        ['agentFeeFromAssignment', 'Agent commission from our fee', 0, '%', 'If an agent writes our offer, this is deducted from the assignment fee.', 0, 100],
         ['minimumNetFee', 'Minimum Net Fee After Agent Commission', 5000, '$', 'The least you want to net on this deal if an agent brings the buyer. Agents are paid either out of your assignment fee or by their buyer, so this is your deal minimum after that cost.']
       ]
     },
@@ -2239,7 +2239,7 @@
       agentCommission: 6,
       additionalSaleCosts: 3,
       resaleCosts: 9,
-      agentFeeFromAssignment: 6,
+      agentFeeFromAssignment: 0,
       minimumNetFee: 5000
     };
     const rentOptions = {
