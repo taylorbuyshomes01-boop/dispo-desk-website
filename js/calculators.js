@@ -96,7 +96,7 @@
     'Repairs, rural markets, little equity and 1800-1970 homes needing major rehab can push the fee lower. More buyer equity supports a higher fee.',
     'Buyers generally want to be all-in at 8-10% of the purchase price, including cash to seller and the fee.'
   ];
-  const NOVATION_MINIMUM_PROFIT_TARGET = 2000;
+  const NOVATION_RENEGOTIATE_MARGIN = 5000;
   const rentalReserveFields = [
     { key: 'managementRate', label: 'Management fee', unit: '%', initial: 10, hint: 'Optional; suggested 10% of rent.' },
     { key: 'maintenanceReserveRate', label: 'Deferred maintenance reserve', unit: '%', initial: 5, hint: 'Optional; we recommend 5% of rent.' },
@@ -877,19 +877,18 @@
     const sellerClosingCosts = deal.contract * deal.closing / 100;
     const holdingCosts = deal.contract * deal.holding / 100;
     const suggestedSellerCostsRate = deal.closing + options.agentCommission + options.concessions;
-    const suggestedSellerNet = resale - deal.cmv * suggestedSellerCostsRate / 100 - deal.fee - deal.repairs;
+    const suggestedSellerNet = resale - resale * suggestedSellerCostsRate / 100 - deal.fee - deal.repairs;
     const bufferZone = suggestedSellerNet - deal.contract;
-    const projectedProfit = netResale - deal.contract - deal.repairs - sellerClosingCosts - holdingCosts;
-    const decision = projectedProfit >= NOVATION_MINIMUM_PROFIT_TARGET
+    const decision = bufferZone >= 0
       ? 'CLOSE IT'
-      : projectedProfit > 0
+      : bufferZone >= -NOVATION_RENEGOTIATE_MARGIN
         ? 'RENEGOTIATE IT'
         : 'KILL IT';
     const decisionNote = decision === 'CLOSE IT'
-      ? 'Meets the minimum profit target.'
+      ? 'Contract price is at or below the suggested seller price.'
       : decision === 'RENEGOTIATE IT'
-        ? 'Positive, but below the minimum target.'
-        : 'Break-even or negative.';
+        ? `Contract price is ${amount(-bufferZone)} over the suggested seller price. Try to bring it down.`
+        : `Contract price is ${amount(-bufferZone)} over the suggested seller price.`;
     const decisionModifier = decision === 'CLOSE IT'
       ? 'is-decision-close'
       : decision === 'RENEGOTIATE IT'
@@ -911,7 +910,7 @@
         [
           'Suggested seller Novation price (contract price to seller)',
           amount(suggestedSellerNet),
-          `Quick-sale resale after a ${percent(options.resaleDiscount)} discount, less ${percent(suggestedSellerCostsRate)} combined seller closing costs, agent commissions, and concessions (applied to CMV), the Novation fee, and Misc Budget (${amount(deal.repairs)}).`,
+          `Quick-sale resale after a ${percent(options.resaleDiscount)} discount, less ${percent(suggestedSellerCostsRate)} combined seller closing costs, agent commissions, and concessions (applied to the resale price), the Novation fee, and Misc Budget (${amount(deal.repairs)}).`,
           'is-suggested-seller-price'
         ],
         [`Holding costs (${percent(deal.holding)} of contract)`, amount(holdingCosts)],
