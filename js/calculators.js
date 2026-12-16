@@ -2165,6 +2165,13 @@
       const result = rentalResult(deal, options);
       ceiling = Math.floor(result.maxOffer);
       isClose = result.maxOffer > 0 && deal.ask <= result.maxOffer;
+      if (!isClose && ceiling > 0 && deal.ask <= ceiling + NOVATION_RENEGOTIATE_MARGIN) {
+        sellerAskDecision.hidden = false;
+        sellerAskField.classList.add('is-ask-warn');
+        sellerAskDecision.classList.add('is-warn');
+        sellerAskDecision.textContent = `RENEGOTIATE IT — Seller's ask is ${amount(deal.ask - ceiling)} over the suggested max seller offer. Try to bring the ask to ${amount(ceiling)} or less.`;
+        return;
+      }
     } else if (activeStrategy === 'novation') {
       if (deal.cmv <= 0) return;
       const result = novationResult(deal, strategyValues());
