@@ -2464,3 +2464,9 @@
 #strategy-results .result-card.is-buffer-zone.is-buffer-negative > span {
   color: #f1a9a2;
 }
+
+.rental-deal-recommendation.is-negative {
+  color: #f1a9a2;
+  background: rgba(200, 70, 60, 0.16);
+  border-color: rgba(220, 90, 80, 0.6);
+}

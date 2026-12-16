@@ -720,19 +720,38 @@
       }
     ];
     const qualifiedChecks = dealChecks.filter((check) => check.qualifies).length;
-    const dealRecommendation = qualifiedChecks >= 3
-      ? 'GREAT DEAL'
-      : qualifiedChecks === 2
-        ? 'CLOSE IT'
-        : 'KEEP EVALUATING';
-    const decisionModifier = qualifiedChecks >= 2
+    const returnCheckMet = dealChecks[0].qualifies || dealChecks[3].qualifies;
+    const checksCloseIt = qualifiedChecks >= 3 || (qualifiedChecks === 2 && returnCheckMet);
+    const askWithinCeiling = deal.ask > 0 && maxOffer > 0 && deal.ask <= maxOffer;
+    let dealRecommendation;
+    let decisionNote;
+    if (qualifiedChecks >= 3) {
+      dealRecommendation = 'GREAT DEAL';
+      decisionNote = `${qualifiedChecks} of 4 rental benchmarks met.`;
+    } else if (checksCloseIt) {
+      dealRecommendation = 'CLOSE IT';
+      decisionNote = '2 of 4 benchmarks met, including COC Return or Rent %.';
+    } else if (deal.ask > 0) {
+      dealRecommendation = askWithinCeiling ? 'CLOSE IT' : 'KILL IT';
+      decisionNote = qualifiedChecks === 2
+        ? '2 of 4 met, but neither is COC Return or Rent %, so the seller asking price decides: '
+        : `${qualifiedChecks} of 4 benchmarks met, so the seller asking price decides: `;
+      decisionNote += askWithinCeiling
+        ? `the ask of ${amount(deal.ask)} is at or below the seller price ceiling of ${amount(Math.max(0, maxOffer))}.`
+        : `the ask of ${amount(deal.ask)} is above the seller price ceiling of ${amount(Math.max(0, maxOffer))}.`;
+    } else {
+      dealRecommendation = 'KEEP EVALUATING';
+      decisionNote = `${qualifiedChecks} of 4 benchmarks met. Enter the seller asking price to get a Close It or Kill It decision.`;
+    }
+    const decisionClose = dealRecommendation === 'GREAT DEAL' || dealRecommendation === 'CLOSE IT';
+    const decisionModifier = decisionClose
       ? 'is-decision-close'
       : 'is-decision-kill';
     return {
       primary: [
         'Deal decision',
         dealRecommendation,
-        `${qualifiedChecks} of 4 rental benchmarks met.`,
+        decisionNote,
         decisionModifier
       ],
       secondary: [
@@ -756,6 +775,8 @@
       dealChecks,
       qualifiedChecks,
       dealRecommendation,
+      decisionClose,
+      decisionNote,
       maxOffer,
       noiBreakdown: {
         monthlyRent: options.monthlyRent * units,
@@ -1862,7 +1883,7 @@
     document.getElementById('cash-buyer-math').textContent =
       `${amount(cash.rent)} rent × ${cash.multiplier} = ${amount(cash.value)}, minus ${amount(cash.repairs)} repairs, minus ${amount(cash.fee)} assignment fee.`;
 
-    recommendation.className = `rental-deal-recommendation ${result.qualifiedChecks >= 2 ? 'is-positive' : 'is-neutral'}`;
+    recommendation.className = `rental-deal-recommendation ${result.decisionClose ? 'is-positive' : result.dealRecommendation === 'KILL IT' ? 'is-negative' : 'is-neutral'}`;
     recommendation.textContent = `${result.qualifiedChecks} of 4 checks pass — ${result.dealRecommendation}`;
   }
 
@@ -2634,6 +2655,10 @@
         lines.push(`Closing / holding basis: ${result.usesArvCostBasis ? 'ARV' : 'contract price'}`);
         lines.push(`Net fee after agent: ${amount(result.netFee)} (minimum ${amount(options.minimumNetFee)})`);
         lines.push(`Buyer profit stress test at 25% higher rehab: ${amount(result.profit - deal.repairs * 0.25)}`);
+      }
+      if (activeStrategy === 'novation') {
+        const buffer = result.secondary.find(([label]) => label.startsWith('Buffer zone'));
+        if (buffer) lines.push(`Buffer zone note: additional spread on top of the Novation fee (suggested seller Novation price minus actual contract price). Room for listing price adjustments or extra profit.`);
       }
       if (activeStrategy === 'wholetail') {
         const selectedRepairs = wholetailRepairOptions
