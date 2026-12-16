@@ -2470,3 +2470,32 @@
   background: rgba(200, 70, 60, 0.16);
   border-color: rgba(220, 90, 80, 0.6);
 }
+
+.arv-range-help {
+  margin-top: 0.35rem;
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+.arv-range-help summary {
+  cursor: pointer;
+  color: var(--gold-light, #e8c456);
+  font-weight: 600;
+}
+
+.arv-range-help p,
+.arv-range-help ul {
+  margin: 0.4rem 0 0;
+  line-height: 1.5;
+}
+
+.arv-range-help ul {
+  padding-left: 1.1rem;
+}
+
+.arv-values-intro {
+  margin: 0.4rem 0 0.6rem;
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.5;
+}

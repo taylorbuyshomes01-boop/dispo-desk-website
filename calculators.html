@@ -135,7 +135,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/styles.css?v=88">
-  <link rel="stylesheet" href="/css/calculators.css?v=37">
+  <link rel="stylesheet" href="/css/calculators.css?v=38">
 </head>
 <body class="calculators-page">
   <header class="calc-appbar">
@@ -419,7 +419,17 @@
                 <option value="0">Low end of each range</option>
                 <option value="0.5" selected>Midpoint</option>
                 <option value="1">High end (use in buyer's market)</option>
-              </select><small>Cheat sheet gives a range for most adjustments.</small></div>
+              </select><small>Not sure? Pick <strong>Midpoint</strong>.</small>
+              <details class="arv-range-help"><summary>What does this mean?</summary>
+                <p>Most adjustments (a bedroom, a pool, a garage) are not one exact dollar amount. The cheat sheet gives a range, like <strong>$10,000 to $25,000</strong> for a bedroom. This setting picks where in that range the calculator works.</p>
+                <ul>
+                  <li><strong>Low end:</strong> the smallest number in each range. Use it when extras add little, such as lower-priced, older or rural homes, or a fast seller's market.</li>
+                  <li><strong>Midpoint:</strong> the middle number. Use it when you are not sure. This is the safe default.</li>
+                  <li><strong>High end:</strong> the biggest number in each range. Use it in a slow buyer's market, or for nicer, newer homes where extras are worth more.</li>
+                </ul>
+                <p><strong>Example:</strong> your subject has 4 bedrooms and the comp has 3, so the comp needs a bedroom added. Low adds $10,000, Midpoint adds $17,500, High adds $25,000. A comp that sold for $200,000 becomes $210,000, $217,500 or $225,000.</p>
+                <p>Check your result: if the comps still do not agree after you adjust, find better comps. Do not keep changing this setting until the number looks right.</p>
+              </details></div>
             <div class="calc-field"><label for="arv-direction">Market direction</label>
               <select id="arv-direction" data-arv-setting>
                 <option value="-1">Cooling (subtract)</option>
@@ -493,7 +503,7 @@
             <button type="button" class="calc-button calc-button-primary" id="arv-use">Use as deal ARV</button>
             <span class="arv-status" id="arv-status" role="status"></span>
           </div>
-          <details class="arv-values"><summary>Adjustment values used</summary><div id="arv-values"></div></details>
+          <details class="arv-values"><summary>Cheat Sheet Guide (Adjustment Values Used)</summary><p class="arv-values-intro">These are the dollar amounts the calculator is using right now. They change when you change <strong>Adjustment range</strong>, <strong>Market direction</strong> or <strong>Garage climate</strong>. Low end uses the smallest value in each range, Midpoint the middle, High end the biggest.</p><div id="arv-values"></div></details>
           <p class="calc-disclaimer">Figures are rules of thumb, not formal appraisal requirements. Under $500K use flat dollars; $500K+ uses percentages or paired sales. Verify against local sold evidence on every deal. Never comp pendings or actives; pendings show the trend, actives show demand. &ldquo;ADU possible&rdquo; with no ADU is worth $0.</p>
         </section>
 
@@ -646,7 +656,7 @@
       <h3>Settings</h3>
       <dl class="arv-defs">
         <dt>Market (months of inventory)</dt><dd>Buyer's (6+ months): comps within 90 days, travel distance for recency, build in buffer. Neutral (3&ndash;6): comps within 6 months. Seller's (under 3): stay close, older comps are OK while prices rise.</dd>
-        <dt>Adjustment range</dt><dd>Most values on the cheat sheet are ranges. Low uses the bottom, Midpoint the middle, High the top. Use High in a buyer's market.</dd>
+        <dt>Adjustment range</dt><dd>Most adjustments on the cheat sheet are a range of dollars, not one number. For example, a bedroom is $10,000 to $25,000. This setting picks where in that range the calculator works. <strong>Low end</strong> uses the smallest number (lower-priced, older or rural homes, fast seller's market). <strong>Midpoint</strong> uses the middle number; choose it when you are not sure. <strong>High end</strong> uses the biggest number (slow buyer's market, or nicer, newer homes). Example: the subject has 4 bedrooms and the comp has 3, so the comp gets a bedroom added: $10,000 on Low, $17,500 on Midpoint, $25,000 on High. A $200,000 comp becomes $210,000, $217,500 or $225,000.</dd>
         <dt>Market direction</dt><dd>Cooling subtracts and Heating adds $10K&ndash;$25K on every comp, based on whether actives, pendings and inventory are growing or shrinking.</dd>
         <dt>Garage climate</dt><dd>A garage is worth about $10K. In extreme heat or cold (Phoenix, Minneapolis, Detroit) it can reach $25K.</dd>
         <dt>Highest sale in the area</dt><dd>Optional. ARV is capped at the highest sale plus 10%, because a bigger house's price per sq ft math won't hold.</dd>
