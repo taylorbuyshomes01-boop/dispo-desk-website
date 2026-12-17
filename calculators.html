@@ -135,7 +135,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/styles.css?v=89">
-  <link rel="stylesheet" href="/css/calculators.css?v=40">
+  <link rel="stylesheet" href="/css/calculators.css?v=41">
 </head>
 <body class="calculators-page">
   <header class="calc-appbar">
@@ -211,6 +211,7 @@
           <p class="calc-eyebrow">01 / Deal inputs</p>
           <h2 id="deal-inputs-heading">Underwrite the deal</h2>
         </div>
+        <p class="calc-tab-note" id="tab-independence-note" hidden>ARV, CMV and the repair budget start from the Flip tab. Anything you change here stays on this tab and does not change the other tabs.</p>
         <div class="shared-inputs">
           <div class="calc-field">
             <label for="deal-arv">After-repair value</label>
@@ -218,7 +219,7 @@
               <span>$</span>
               <input id="deal-arv" data-common="arv" type="number" min="0" step="1000" inputmode="decimal" value="0">
             </div>
-            <small>Shared across calculators that use ARV. Enter the as-is CMV separately.</small>
+            <small>Starts from the Flip tab. Changing it on Rental, Wholetail or Novation only changes that tab.</small>
           </div>
           <div class="calc-field" id="deal-cmv-field">
             <label for="deal-cmv">CMV (current market value, as-is)</label>
@@ -226,7 +227,7 @@
               <span>$</span>
               <input id="deal-cmv" data-common="cmv" type="number" min="0" step="1000" inputmode="decimal" value="0">
             </div>
-            <small>Shared with Compare, Wholetail, Novation, and Creative; kept separate from ARV.</small>
+            <small>Starts from the Flip tab. Changing it on Wholetail or Novation only changes that tab. Kept separate from ARV.</small>
           </div>
           <div class="calc-field" id="deal-fee-field">
             <label for="deal-fee">Assignment / deal fee</label>
@@ -842,7 +843,7 @@
     </section>
   </main>
 
-  <script src="/js/calculators.js?v=124"></script>
+  <script src="/js/calculators.js?v=125"></script>
   <script src="/js/arv-calculator.js?v=4"></script>
   <script src="/js/promo-popup.js?v=5" defer></script>
 </body>

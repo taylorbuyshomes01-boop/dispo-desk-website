@@ -308,6 +308,24 @@
   const status = document.getElementById('calc-status');
   let activeStrategy = 'compare';
   let assignmentFeeWasManuallyEdited = false;
+  // ARV, CMV and the Rental repair budget start from the Flip tab (the base) and then run
+  // independently: editing them on Rental, Wholetail or Novation never changes the other tabs.
+  const independentTabs = ['rental', 'wholetail', 'novation'];
+  const baseDealValues = { arv: 0, cmv: 0 };
+  const tabDealOverrides = { rental: {}, wholetail: {}, novation: {} };
+  let rentalRepairOverride = null;
+  function tabDealValue(tab, field) {
+    const override = tabDealOverrides[tab] && tabDealOverrides[tab][field];
+    return override === undefined ? baseDealValues[field] : override;
+  }
+  function loadTabDealValues(strategy) {
+    ['arv', 'cmv'].forEach((field) => {
+      const input = commonInputs.find((item) => item.dataset.common === field);
+      if (input) input.value = String(independentTabs.includes(strategy) ? tabDealValue(strategy, field) : baseDealValues[field]);
+    });
+    const note = document.getElementById('tab-independence-note');
+    if (note) note.hidden = !independentTabs.includes(strategy);
+  }
   let wholetailBaseRepairBudget = 5000;
   let nonWholetailRepairBudget = 0;
   let novationRepairBudget = 0;
@@ -2288,16 +2306,23 @@
       renderCompareCard('Flip', flipResult(deal, flipOptions), 'flip'),
       renderCompareCard('Rental', rentalResult({
         ...deal,
+        arv: tabDealValue('rental', 'arv'),
+        cmv: tabDealValue('rental', 'cmv'),
+        repairs: rentalRepairOverride === null ? deal.repairs : rentalRepairOverride,
         closing: rentalClosingRate,
         holding: rentalHoldingRate
       }, rentOptions), 'rental'),
       renderCompareCard('Wholetail', wholetailResult({
         ...deal,
+        arv: tabDealValue('wholetail', 'arv'),
+        cmv: tabDealValue('wholetail', 'cmv'),
         fee: wholetailFee,
         repairs: wholetailBaseRepairBudget + wholetailRepairAddonTotal()
       }, wholetailOptions), 'wholetail'),
       renderCompareCard('Novation', novationResult({
         ...deal,
+        arv: tabDealValue('novation', 'arv'),
+        cmv: tabDealValue('novation', 'cmv'),
         fee: novationFee,
         repairs: novationRepairBudget,
         closing: novationClosingRate,
@@ -2326,6 +2351,7 @@
       rentalSnapshot = strategyValues();
       rentalClosingRate = readNumber(closingCostInput);
       rentalHoldingRate = readNumber(holdingCostInput);
+      repairBudgetInput.value = String(nonWholetailRepairBudget);
       closingCostInput.value = String(nonRentalClosingRate);
       holdingCostInput.value = String(nonRentalHoldingRate);
     }
@@ -2355,6 +2381,7 @@
       holdingCostInput.max = '10';
       closingCostInput.value = String(rentalClosingRate);
       holdingCostInput.value = String(rentalHoldingRate);
+      repairBudgetInput.value = String(rentalRepairOverride === null ? nonWholetailRepairBudget : rentalRepairOverride);
     } else if (strategy !== 'rental') {
       closingCostInput.min = '1';
       closingCostInput.max = '3';
@@ -2365,6 +2392,7 @@
         .classList.toggle('is-required-field', strategy === 'rental');
     });
     activeStrategy = strategy;
+    loadTabDealValues(strategy);
     dealContractField.hidden = false;
     dealCmvField.hidden = !['compare', 'wholetail', 'novation', 'creative'].includes(strategy);
     dealFeeField.hidden = strategy === 'creative';
@@ -2477,11 +2505,18 @@
       if (input === assignmentFeeInput && enteredValue !== '') {
         assignmentFeeWasManuallyEdited = Number(enteredValue) === Number(input.value);
       }
+      if (input.dataset.common === 'arv' || input.dataset.common === 'cmv') {
+        const entered = readNumber(input);
+        if (independentTabs.includes(activeStrategy)) tabDealOverrides[activeStrategy][input.dataset.common] = entered;
+        else baseDealValues[input.dataset.common] = entered;
+      }
       if (input === repairBudgetInput && activeStrategy === 'wholetail') {
         wholetailBaseRepairBudget = Math.max(0, readNumber(input) - wholetailRepairAddonTotal());
         updateWholetailRepairBudget();
       } else if (input === repairBudgetInput && activeStrategy === 'novation') {
         novationRepairBudget = readNumber(input);
+      } else if (input === repairBudgetInput && activeStrategy === 'rental') {
+        rentalRepairOverride = readNumber(input);
       } else if (input === repairBudgetInput) {
         nonWholetailRepairBudget = readNumber(input);
       }
@@ -2590,12 +2625,18 @@
       const sqft = readNumber(document.querySelector('[data-common="sqft"]'));
       const rate = readNumber(rehabLevelSelect);
       repairBudget.value = String(Math.round(sqft * rate / 500) * 500);
+      if (activeStrategy === 'rental') rentalRepairOverride = readNumber(repairBudget);
+      else nonWholetailRepairBudget = readNumber(repairBudget);
     }
     update();
   });
 
   document.getElementById('reset-deal').addEventListener('click', () => {
     assignmentFeeWasManuallyEdited = false;
+    baseDealValues.arv = 0;
+    baseDealValues.cmv = 0;
+    independentTabs.forEach((tab) => { tabDealOverrides[tab] = {}; });
+    rentalRepairOverride = null;
     wholetailBaseRepairBudget = 5000;
     wholetailFee = 5000;
     rentalSnapshot = null;
