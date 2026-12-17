@@ -20,8 +20,8 @@
     };
   } else if (isHome || isCalc || isAbout) {
     promo = {
-      key: 'dd-promo-jv',
-      delay: isCalc ? 20000 : 5000,
+      key: isCalc ? 'dd-promo-jv-calc' : 'dd-promo-jv',
+      delay: isCalc ? 30000 : 5000,
       eyebrow: 'JV Portal',
       title: 'Have a deal that needs a buyer? Let’s JV!',
       text: 'Send us your deal and our nationwide dispo team will get it sold.',
@@ -30,6 +30,11 @@
     };
   }
   if (!promo) return;
+
+  // Once per browser tab: sessionStorage clears when the tab is closed.
+  try {
+    if (sessionStorage.getItem(promo.key)) return;
+  } catch (e) { /* storage unavailable: show normally */ }
 
   var lastFocus = null;
   var overlay = null;
@@ -48,6 +53,10 @@
 
   function show() {
     if (overlay) return;
+    try {
+      if (sessionStorage.getItem(promo.key)) return;
+      sessionStorage.setItem(promo.key, '1');
+    } catch (e) { /* ignore */ }
     lastFocus = document.activeElement;
     overlay = document.createElement('div');
     overlay.className = 'promo-overlay';

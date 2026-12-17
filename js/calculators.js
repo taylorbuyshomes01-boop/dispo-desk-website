@@ -2463,9 +2463,17 @@
   });
 
   commonInputs.forEach((input) => {
+    input.addEventListener('focus', () => {
+      if (input.type === 'number' && input.value === '0') input.select();
+    });
     input.addEventListener('input', () => {
       const enteredValue = input.value;
-      if (input.type === 'number' && input.value !== '') input.value = String(readNumber(input));
+      if (input.type === 'number' && input.value !== '') {
+        // Only correct values that are out of range or have a leading zero; leave everything else
+        // alone so the field does not rewrite what is being typed or move the cursor.
+        const clamped = readNumber(input);
+        if (Number(input.value) !== clamped || /^0\d/.test(input.value)) input.value = String(clamped);
+      }
       if (input === assignmentFeeInput && enteredValue !== '') {
         assignmentFeeWasManuallyEdited = Number(enteredValue) === Number(input.value);
       }
