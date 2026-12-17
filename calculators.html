@@ -135,7 +135,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/styles.css?v=89">
-  <link rel="stylesheet" href="/css/calculators.css?v=41">
+  <link rel="stylesheet" href="/css/calculators.css?v=43">
 </head>
 <body class="calculators-page">
   <header class="calc-appbar">
@@ -526,6 +526,113 @@
               <p class="calc-panel-description">Starting points for a first pass. Local comps and contractor bids should drive the final numbers.</p>
             </div>
           </div>
+          <section class="reference-flipper cheat-card" aria-labelledby="cheat-card-heading">
+            <div class="reference-flipper-heading">
+              <p class="calc-eyebrow">Cheat card</p>
+              <h3 id="cheat-card-heading">What every calculator section means</h3>
+              <p class="calc-panel-description">Tap a calculator to see what each input and result is, in plain words.</p>
+            </div>
+            <details class="reference-details cheat-details"><summary>Flip tab</summary>
+              <div class="cheat-body">
+                <h4>The decision</h4>
+                <p><strong>CLOSE IT</strong> when the buyer's profit hits the target (15% of ARV by default). <strong>KILL IT</strong> when it doesn't. The seller-ask box turns <strong>green</strong> at or under the suggested price, <strong>yellow</strong> up to $5,000 over (room to negotiate), and <strong>red</strong> beyond that.</p>
+                <h4>Inputs</h4>
+                <dl>
+                  <dt>ARV</dt><dd>What the house sells for after repairs. Everything starts from this number.</dd>
+                  <dt>Buyer target net profit</dt><dd>The profit % of ARV your end buyer wants to keep.</dd>
+                  <dt>Agent fee on resale / Second closing costs</dt><dd>What the buyer pays to sell it (6% agent plus 3% closing and concessions = 9% by default).</dd>
+                  <dt>1st closing and holding %</dt><dd>Costs of buying and carrying the house. 2% closing and 3% holding by default.</dd>
+                  <dt>Buyer lender points / interest rate / loan-to-cost / months held</dt><dd>Optional financing. Leave points and interest at 0 to ignore it. Light to medium rehab is about 3 months; medium to heavy is about 6.</dd>
+                  <dt>Agent commission from our fee</dt><dd>Share of your assignment fee paid to an agent who brings the offer (0% by default).</dd>
+                  <dt>Minimum net fee</dt><dd>The least you want to keep after the agent is paid.</dd>
+                </dl>
+                <h4>Results</h4>
+                <dl>
+                  <dt>Estimated buyer profit</dt><dd>ARV minus every cost: price, your fee, repairs, buying, holding, financing and selling.</dd>
+                  <dt>Suggested seller price</dt><dd>The most you can pay the seller and still hit the buyer's target profit.</dd>
+                  <dt>Financing costs</dt><dd>Points plus interest on the buyer's loan. Included in the all-in cost.</dd>
+                  <dt>Buyer ROI</dt><dd>Buyer profit divided by the buyer's all-in cost.</dd>
+                  <dt>70% rule max offer</dt><dd>The classic check: 70% of ARV, minus repairs, minus your fee. Price + fee + repairs should stay at or under 70% of ARV.</dd>
+                </dl>
+              </div>
+            </details>
+            <details class="reference-details cheat-details"><summary>Rental tab</summary>
+              <div class="cheat-body">
+                <h4>The decision</h4>
+                <p>Four checks: <strong>cash-on-cash 10%+</strong>, <strong>BRRRR works</strong>, <strong>$10,000+ equity</strong>, and <strong>Rent % of 1%+</strong>. Pass 3 or 4 and it's a <strong>GREAT DEAL</strong>. Pass exactly 2 (including cash-on-cash or Rent %) and it's <strong>CLOSE IT</strong>. Otherwise the seller's ask decides.</p>
+                <h4>Inputs</h4>
+                <dl>
+                  <dt>Expected monthly rent</dt><dd>Rent before any vacancy.</dd>
+                  <dt>Vacancy allowance</dt><dd>Income held back for empty months and non-payment.</dd>
+                  <dt>Operating expenses</dt><dd>Taxes, insurance, repairs, management and reserves as a % of rent (35% by default).</dd>
+                  <dt>Minimum cap rate</dt><dd>Used to work out the highest price the rent can support.</dd>
+                  <dt>Down payment, interest rate, loan term</dt><dd>Your purchase loan. Drives the mortgage payment, cash invested and DSCR.</dd>
+                  <dt>Refinance loan-to-value</dt><dd>% of ARV the refinance lender will lend. 80% by default, editable.</dd>
+                  <dt>Refinance cost estimate</dt><dd>Lender, appraisal and title fees as a % of the new loan.</dd>
+                </dl>
+                <h4>Results</h4>
+                <dl>
+                  <dt>Annual NOI</dt><dd>Net operating income: rent after vacancy and operating expenses, before any loan payment.</dd>
+                  <dt>Cap rate</dt><dd>NOI divided by price. A quick yield measure that ignores the loan.</dd>
+                  <dt>COC Return (cash-on-cash)</dt><dd>Yearly cash flow after the loan, divided by the cash you put in.</dd>
+                  <dt>Total cash invested</dt><dd>Down payment, repairs, closing, holding and fees: the cash out of your pocket.</dd>
+                  <dt>Monthly cash flow before refinance</dt><dd>What's left each month after expenses and the purchase loan payment.</dd>
+                  <dt>Rent %</dt><dd>Monthly rent divided by all-in cost (the 1% rule). Ignores expenses and the loan.</dd>
+                  <dt>DSCR</dt><dd>Yearly NOI divided by yearly loan payments. It's a lender metric; 1.20x or higher is typical. Shown before and after the refinance.</dd>
+                  <dt>BRRRR</dt><dd>Whether the refinance pays back most or all of your cash. Uses the refinance LTV on ARV.</dd>
+                  <dt>Equity before BRRRR</dt><dd>ARV minus your all-in cost.</dd>
+                  <dt>Seller price ceiling</dt><dd>The highest contract price that still meets your minimum cap rate.</dd>
+                </dl>
+              </div>
+            </details>
+            <details class="reference-details cheat-details"><summary>Wholetail tab</summary>
+              <div class="cheat-body">
+                <h4>The decision</h4>
+                <p><strong>CLOSE IT</strong> when project profit is at least your Minimum project profit ($35,000 by default). <strong>RENEGOTIATE IT</strong> when there is profit but it falls short. <strong>KILL IT</strong> at $0 or less. It shows <strong>ENTER CONTRACT PRICE</strong> until you put in a price.</p>
+                <h4>Inputs</h4>
+                <dl>
+                  <dt>CMV</dt><dd>Current market value: what it sells for as-is, with little or no work.</dd>
+                  <dt>Quick-sale discount</dt><dd>How far under CMV you price to sell fast. About 3% at 30 to 60 days on market, 5% at 60 to 90, 7 to 10% at 120+.</dd>
+                  <dt>Minimum project profit</dt><dd>The profit you need after all costs and your fee. Feeds both the decision and the max offer.</dd>
+                  <dt>Resale costs</dt><dd>Agent, closing and concessions on the sale (9% by default).</dd>
+                  <dt>Assignment fee</dt><dd>Your fee. Starts at $5,000; type any amount.</dd>
+                  <dt>Repair budget</dt><dd>Light work to get it market-ready.</dd>
+                  <dt>Loan points, interest rate, loan-to-cost, months held</dt><dd>Optional, for deals you borrow on. Leave points and interest at 0 if you pay cash. Loan-to-cost is the share of price + fee + repairs you borrow (90% by default); months held defaults to 3.</dd>
+                </dl>
+                <h4>Results</h4>
+                <dl>
+                  <dt>Quick-sale resale estimate</dt><dd>CMV after the quick-sale discount. This is the price the house is expected to sell at.</dd>
+                  <dt>Amount borrowed, interest you pay, loan points</dt><dd>Shown once you enter an interest rate or points. Interest is the yearly rate ÷ 12 × months held × the amount borrowed.</dd>
+                  <dt>Total project basis</dt><dd>Everything the project costs: contract, fee, repairs, buying, holding.</dd>
+                  <dt>Suggested max seller offer</dt><dd>The most you can pay the seller and still keep the minimum project profit.</dd>
+                </dl>
+              </div>
+            </details>
+            <details class="reference-details cheat-details"><summary>Novation tab</summary>
+              <div class="cheat-body">
+                <h4>The decision</h4>
+                <p>Compare your contract price to the suggested price. <strong>CLOSE IT</strong> at or under it. <strong>RENEGOTIATE IT</strong> up to $5,000 over (the buffer zone). <strong>KILL IT</strong> beyond that.</p>
+                <h4>Inputs</h4>
+                <dl>
+                  <dt>CMV and quick-sale discount</dt><dd>Value of the house and how far under it you list for a faster sale (1% by default).</dd>
+                  <dt>Agent commissions, concessions and seller closing costs</dt><dd>6% commission, 2% buyer rebates and 2% seller closing costs (10% together by default). All three come off the resale price.</dd>
+                  <dt>Novation fee</dt><dd>Your fee for running the sale.</dd>
+                  <dt>Seller payoff (mortgage and liens)</dt><dd>What the seller still owes. Leave $0 if unknown.</dd>
+                </dl>
+                <h4>Results</h4>
+                <dl>
+                  <dt>Quick-sale resale estimate</dt><dd>CMV minus the quick-sale discount. This is the base for all selling costs.</dd>
+                  <dt>Net resale after selling costs</dt><dd>Resale price minus commissions and concessions, before your fee.</dd>
+                  <dt>Suggested seller novation price</dt><dd>Resale price minus the 10% selling costs, your fee and repairs. This is the most to offer the seller.</dd>
+                  <dt>Buffer zone</dt><dd>Suggested price minus your actual contract price. Extra spread on top of your fee. Negative means you are over.</dd>
+                  <dt>Your projected net</dt><dd>Your fee plus the buffer at your contract price.</dd>
+                  <dt>Break-even resale price</dt><dd>The lowest resale price where you still cover the contract, fee and repairs after selling costs.</dd>
+                  <dt>Seller walks away with</dt><dd>Contract price minus the seller's closing costs and payoff. Warns you if the payoff isn't covered.</dd>
+                </dl>
+              </div>
+            </details>
+            <p class="reference-note">Defaults are starting points, not guarantees. Every input can be changed, and the Flip tab's ARV and CMV carry over to the other tabs, which then run on their own.</p>
+          </section>
           <div class="reference-grid">
             <article class="reference-card"><span>Light cosmetic</span><strong>$10–$20 / sq ft</strong><p>Paint, flooring touch-ups, fixtures, and small repairs.</p></article>
             <article class="reference-card"><span>Moderate refresh</span><strong>$20–$35 / sq ft</strong><p>Budget finishes, kitchen or bath updates, and broader cosmetic work.</p></article>
@@ -843,7 +950,7 @@
     </section>
   </main>
 
-  <script src="/js/calculators.js?v=130"></script>
+  <script src="/js/calculators.js?v=132"></script>
   <script src="/js/arv-calculator.js?v=4"></script>
   <script src="/js/promo-popup.js?v=5" defer></script>
 </body>

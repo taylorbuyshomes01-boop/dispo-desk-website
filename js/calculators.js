@@ -40,7 +40,11 @@
       fields: [
         ['resaleDiscount', 'Quick-sale discount', 3, '%', 'Days on market are critical: cash buyers generally want to be in and out within 60 days. Check local DOM; longer DOM calls for a deeper quick-sale discount. Rule of thumb: about 3% at 30–60 days, 5% at 60–90 days, and 7–10% at 120+ days. Use local comps to guide other timeframes.'],
         ['targetProfit', 'Minimum project profit', 35000, '$', 'Your minimum profit after project costs and your fee. Starts at $35,000 and can be adjusted. The deal decision and the Suggested Max Seller Offer both use this number.'],
-        ['resaleCosts', 'Resale costs', 9, '%', 'Suggested starting minimum: 9% (6% agent fees + 2% closing costs + 1% concessions), applied to resale. Auto-populates at 9%; editable as needed.']
+        ['resaleCosts', 'Resale costs', 9, '%', 'Suggested starting minimum: 9% (6% agent fees + 2% closing costs + 1% concessions), applied to resale. Auto-populates at 9%; editable as needed.'],
+        ['loanPoints', 'Loan points (lender fee)', 0, '%', 'Optional. Points you pay the lender up front, as a percent of the amount borrowed. Leave at 0 if none. You can change it.', 0, 10],
+        ['loanInterestRate', 'Loan interest rate (yearly)', 0, '%', 'Optional. Yearly interest rate on the money you borrow. Leave at 0 if you pay cash. You can change it.', 0, 30],
+        ['loanToCost', 'Loan-to-cost (% borrowed)', 90, '%', 'Share of contract price + fee + repairs that you borrow. It only matters once points or interest are above 0. You can change it.', 0, 100],
+        ['monthsHeld', 'Months held', 3, 'months', 'How long you carry the loan before the sale closes. Interest is charged for this many months. Auto-fills at 3; you can change it.', 1, 24]
       ]
     },
     novation: {
@@ -871,10 +875,21 @@
     const netResale = resale - resaleCosts;
     const buyerClosingCosts = deal.contract * deal.closing / 100;
     const holdingCosts = deal.contract * deal.holding / 100;
-    const total = deal.contract + deal.fee + deal.repairs + buyerClosingCosts + holdingCosts + resaleCosts;
-    const profit = netResale - deal.contract - deal.fee - deal.repairs - buyerClosingCosts - holdingCosts;
-    const maxOffer = Math.floor((netResale - deal.repairs - options.targetProfit - deal.fee) /
-      (1 + (deal.closing + deal.holding) / 100));
+    const loanPointsRate = options.loanPoints || 0;
+    const loanInterestRate = options.loanInterestRate || 0;
+    const loanToCost = options.loanToCost === undefined ? 90 : options.loanToCost;
+    const monthsHeld = options.monthsHeld === undefined ? 3 : options.monthsHeld;
+    const borrowRate = loanToCost / 100;
+    const financingRate = borrowRate * (loanPointsRate / 100 + loanInterestRate / 100 / 12 * monthsHeld);
+    const costBasis = deal.contract + deal.fee + deal.repairs;
+    const loanAmount = costBasis * borrowRate;
+    const loanPointsCost = loanAmount * loanPointsRate / 100;
+    const loanInterestCost = loanAmount * loanInterestRate / 100 / 12 * monthsHeld;
+    const financingCost = costBasis * financingRate;
+    const total = costBasis + buyerClosingCosts + holdingCosts + resaleCosts + financingCost;
+    const profit = netResale - costBasis - buyerClosingCosts - holdingCosts - financingCost;
+    const maxOffer = Math.floor((netResale - (deal.repairs + deal.fee) * (1 + financingRate) - options.targetProfit) /
+      (1 + (deal.closing + deal.holding) / 100 + financingRate));
     const noContract = deal.contract <= 0;
     const decision = noContract
       ? 'ENTER CONTRACT PRICE'
@@ -916,6 +931,13 @@
           'is-suggested-seller-price'
         ],
         [`Holding costs (${percent(deal.holding)} of contract)`, amount(holdingCosts)],
+        ...(loanInterestRate > 0 || loanPointsRate > 0 ? [
+          [`Amount borrowed (${percent(loanToCost)} of price + fee + repairs)`, amount(loanAmount)],
+          [`Interest you pay (${percent(loanInterestRate)} for ${monthsHeld} months)`, amount(loanInterestCost),
+            'Yearly rate ÷ 12 × months held × amount borrowed.'],
+          [`Loan points you pay (${percent(loanPointsRate)})`, amount(loanPointsCost)],
+          ['Total financing costs', amount(financingCost), 'Interest plus points. Included in the total project basis and the project profit.']
+        ] : []),
         ['Total project basis', amount(total)],
       ],
       compare: {
@@ -1583,6 +1605,27 @@
       const minimum = minValue === undefined ? (unit === 'years' || unit === 'units' ? '1' : '0') : String(minValue);
       const maximum = maxValue === undefined ? (unit === '%' ? '100' : '') : String(maxValue);
       wrapper.hidden = group === 'custom';
+      if (strategy === 'wholetail' && key === 'loanPoints') {
+        const guide = document.createElement('details');
+        guide.className = 'loan-cheat-guide';
+        guide.innerHTML = `<summary>Borrowing money? Cheat sheet in plain English</summary>
+          <div class="cheat-body">
+            <p><strong>The idea:</strong> if you use a lender's money to buy the house, the lender charges you for it. This section adds that cost to your deal so your profit is the real number.</p>
+            <h4>The 4 boxes</h4>
+            <dl>
+              <dt>Loan points</dt><dd>A one-time fee to the lender. 1 point = 1% of the loan. Borrow $100,000 at 2 points and you pay $2,000 up front. No points? Leave it at 0.</dd>
+              <dt>Loan interest rate (yearly)</dt><dd>The lender's price for using their money, quoted per year. 12% means 12% of the loan per year, or 1% each month.</dd>
+              <dt>Loan-to-cost</dt><dd>How much of your total cost the lender covers. At 90%, the lender pays $90 of every $100 and you bring $10. Paying all cash? Leave interest and points at 0.</dd>
+              <dt>Months held</dt><dd>How many months you owe interest before you sell. Wholetail is a light clean-up, so about 3 months is common. Each extra month costs more interest.</dd>
+            </dl>
+            <h4>Example</h4>
+            <p>Contract $100,000, fee $5,000, repairs $5,000 = <strong>$110,000</strong> cost. Borrow 90% = <strong>$99,000</strong>. At 12% for 3 months, interest is $99,000 × 1% × 3 = <strong>$2,970</strong>. With 2 points you also pay $1,980. Total financing: <strong>$4,950</strong>, which comes out of your profit.</p>
+            <h4>What changes on the results</h4>
+            <p>You'll see <strong>Amount borrowed</strong>, <strong>Interest you pay</strong>, <strong>Loan points you pay</strong> and <strong>Total financing costs</strong>. Your profit goes down by that amount, and the <strong>Suggested max seller offer</strong> drops so you still make your minimum profit after paying the lender.</p>
+            <p><strong>Rule of thumb:</strong> the longer you hold it and the higher the rate, the lower the price you can pay the seller.</p>
+          </div>`;
+        strategyFields.appendChild(guide);
+      }
       wrapper.innerHTML = `<label for="${id}">${label}</label>
         <div class="strategy-input-wrap">
           <span aria-hidden="true">${marker}</span>
