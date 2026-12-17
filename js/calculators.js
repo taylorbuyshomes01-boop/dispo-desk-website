@@ -45,7 +45,8 @@
       fields: [
         ['resaleDiscount', 'Quick-sale discount', 1, '%', 'Suggested discount: 1% below CMV to price under market for a faster sale. Auto-fills at 1%; editable as needed.', 0],
         ['agentCommission', 'Agent commissions', 6, '%', 'Suggested starting rate: 6% of the resale price.'],
-        ['concessions', 'Concessions (retail buyer rebates)', 2, '%', 'Retail buyer rebates paid at resale. Suggested rate: 2%; auto-populates at 2%.']
+        ['concessions', 'Concessions (retail buyer rebates)', 2, '%', 'Retail buyer rebates paid at resale. Suggested rate: 2%; auto-populates at 2%.'],
+        ['sellerPayoff', 'Seller payoff (mortgage and liens)', 0, '$', 'What the seller still owes: mortgage balance plus any liens. Used to show what the seller walks away with and to warn if your contract price does not cover the payoff. Leave at $0 if unknown.']
       ]
     },
     creative: {
@@ -917,6 +918,15 @@
     const suggestedSellerCostsRate = deal.closing + options.agentCommission + options.concessions;
     const suggestedSellerNet = resale - resale * suggestedSellerCostsRate / 100 - deal.fee - deal.repairs;
     const bufferZone = suggestedSellerNet - deal.contract;
+    const sellerPayoff = options.sellerPayoff || 0;
+    const hasContract = deal.contract > 0;
+    const projectedNet = bufferZone + deal.fee;
+    const feePercentOfResale = resale > 0 ? deal.fee / resale * 100 : 0;
+    const keepRate = 1 - suggestedSellerCostsRate / 100;
+    const breakEvenResale = hasContract && keepRate > 0 ? (deal.contract + deal.fee + deal.repairs) / keepRate : 0;
+    const resaleCushion = resale - breakEvenResale;
+    const sellerNetProceeds = deal.contract - sellerClosingCosts - sellerPayoff;
+    const maxPriceCoversPayoff = deal.closing < 100 ? sellerPayoff / (1 - deal.closing / 100) : 0;
     const decision = bufferZone >= 0
       ? 'CLOSE IT'
       : bufferZone >= -NOVATION_RENEGOTIATE_MARGIN
@@ -957,6 +967,34 @@
           amount(bufferZone),
           `Suggested seller Novation price (${amount(suggestedSellerNet)}) minus your actual contract price (${amount(deal.contract)}). This is the additional spread on top of your Novation fee. Use it as room for listing price adjustments or keep it as extra profit. If it is negative, your contract price is above the suggested price.`,
           bufferZone < 0 ? 'is-buffer-zone is-buffer-negative' : 'is-buffer-zone'
+        ],
+        [
+          'Your projected net at your contract price',
+          hasContract ? amount(projectedNet) : 'Enter contract price',
+          hasContract
+            ? `Your Novation fee (${amount(deal.fee)}, ${percent(feePercentOfResale)} of resale) plus the Buffer zone (${amount(bufferZone)}). If the Buffer zone is negative, it comes out of your fee.`
+            : 'Enter the actual contract price to seller to see what you net.',
+          hasContract && projectedNet < 0 ? 'is-buffer-zone is-buffer-negative' : ''
+        ],
+        [
+          'Break-even resale price',
+          hasContract ? amount(breakEvenResale) : 'Enter contract price',
+          hasContract
+            ? `Lowest sale price where you still net your Novation fee at your contract price. Your quick-sale estimate is ${amount(Math.abs(resaleCushion))} ${resaleCushion >= 0 ? 'above' : 'below'} it, so ${resaleCushion >= 0 ? 'that is how far the listing price can drop before the deal stops working.' : 'the deal does not work at the quick-sale price.'}`
+            : 'Enter the actual contract price to seller to see your break-even resale price.',
+          hasContract && resaleCushion < 0 ? 'is-buffer-zone is-buffer-negative' : ''
+        ],
+        [
+          'Seller walks away with',
+          hasContract ? amount(sellerNetProceeds) : 'Enter contract price',
+          !hasContract
+            ? 'Enter the actual contract price to seller to see what the seller nets.'
+            : sellerPayoff > 0
+              ? (sellerNetProceeds >= 0
+                ? `Contract price less seller closing costs (${amount(sellerClosingCosts)}) and the ${amount(sellerPayoff)} payoff. The payoff is covered.`
+                : `Contract price less seller closing costs (${amount(sellerClosingCosts)}) and the ${amount(sellerPayoff)} payoff. The seller is short ${amount(-sellerNetProceeds)}; the contract price must be at least ${amount(maxPriceCoversPayoff)} to clear the payoff.`)
+              : `Contract price less seller closing costs (${amount(sellerClosingCosts)}). Enter the seller payoff above to check that the price clears their loan.`,
+          hasContract && sellerPayoff > 0 && sellerNetProceeds < 0 ? 'is-buffer-zone is-buffer-negative' : ''
         ]
       ],
       compare: {
@@ -2313,7 +2351,7 @@
       ...(rentalSnapshot || {})
     };
     const wholetailOptions = { resaleDiscount: 3, targetProfit: 35000, resaleCosts: 9 };
-    const novationOptions = { resaleDiscount: 1, agentCommission: 6, concessions: 2 };
+    const novationOptions = { resaleDiscount: 1, agentCommission: 6, concessions: 2, sellerPayoff: 0 };
     compareResults.replaceChildren(
       renderCompareCard('Flip', flipResult(deal, flipOptions), 'flip'),
       renderCompareCard('Rental', rentalResult({
