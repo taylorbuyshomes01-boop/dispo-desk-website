@@ -10,6 +10,10 @@
         ['agentCommission', 'Agent fee on resale', 6, '%', 'Sell-side agent commission, applied to the resale value; use 0% if none.', 0, 100, 'standard'],
         ['additionalSaleCosts', 'Second Closing Costs', 3, '%', 'Enter 1–3%; suggested minimum: 3% (1% closing costs + 2% seller concessions).', 1, 3, 'standard'],
         ['resaleCosts', 'Custom resale costs', 9, '%', 'One combined resale rate; 9% reflects 6% agent commission plus the suggested 3% second closing costs.', 0, 100, 'custom'],
+        ['loanPoints', 'Buyer lender points', 0, '%', 'Optional. Points the buyer pays a hard-money lender, as a percent of the loan. Leave at 0 to leave financing out of the numbers. You can change it.', 0, 10],
+        ['loanInterestRate', 'Buyer loan interest rate', 0, '%', 'Optional. Yearly interest rate on the buyer\u2019s loan. Leave at 0 to ignore financing interest. You can change it.', 0, 30],
+        ['loanToCost', 'Loan-to-cost', 90, '%', 'Share of price + fee + repairs the lender funds. It only matters once points or interest are above 0. You can change it.', 0, 100],
+        ['monthsHeld', 'Months held', 3, 'months', 'How long the buyer holds the property before selling. Light to medium rehab: about 3 months. Medium to heavy rehab: about 6 months. It drives the financing interest. Auto-fills at 3; you can change it.', 1, 24],
         ['agentFeeFromAssignment', 'Agent commission from our fee', 0, '%', 'If an agent writes our offer, this is deducted from the assignment fee.', 0, 100],
         ['minimumNetFee', 'Minimum Net Fee After Agent Commission', 5000, '$', 'The least you want to net on this deal if an agent brings the buyer. Agents are paid either out of your assignment fee or by their buyer, so this is your deal minimum after that cost.']
       ]
@@ -595,12 +599,22 @@
     const closingAndHoldingBasis = usesArvCostBasis ? deal.arv : deal.contract;
     const buyerClosingCosts = closingAndHoldingBasis * deal.closing / 100;
     const holdingCosts = closingAndHoldingBasis * deal.holding / 100;
-    const total = deal.contract + deal.fee + deal.repairs + buyerClosingCosts + holdingCosts + resaleCosts;
+    const loanPointsRate = options.loanPoints || 0;
+    const loanInterestRate = options.loanInterestRate || 0;
+    const loanToCost = options.loanToCost === undefined ? 90 : options.loanToCost;
+    const monthsHeld = options.monthsHeld === undefined ? 3 : options.monthsHeld;
+    const financingRate = loanToCost / 100 * (loanPointsRate / 100 + loanInterestRate / 100 / 12 * monthsHeld);
+    const financingCost = (deal.contract + deal.fee + deal.repairs) * financingRate;
+    const total = deal.contract + deal.fee + deal.repairs + buyerClosingCosts + holdingCosts + resaleCosts + financingCost;
     const profit = deal.arv - total;
+    const roi = total > 0 ? profit / total * 100 : 0;
+    const seventyRuleMaxOffer = deal.arv * 0.7 - deal.repairs - deal.fee;
+    const allInPercentOfArv = deal.arv > 0 ? (deal.contract + deal.fee + deal.repairs) / deal.arv * 100 : 0;
     const maxOffer = Math.floor(usesArvCostBasis
-      ? deal.arv - resaleCosts - buyerClosingCosts - holdingCosts - deal.repairs - options.targetProfit - deal.fee
-      : (deal.arv - resaleCosts - deal.repairs - options.targetProfit - deal.fee) /
-        (1 + (deal.closing + deal.holding) / 100));
+      ? (deal.arv - resaleCosts - buyerClosingCosts - holdingCosts - deal.repairs - options.targetProfit - deal.fee -
+        financingRate * (deal.fee + deal.repairs)) / (1 + financingRate)
+      : (deal.arv - resaleCosts - options.targetProfit - (deal.repairs + deal.fee) * (1 + financingRate)) /
+        (1 + (deal.closing + deal.holding) / 100 + financingRate));
     const agentFeeRate = options.agentFeeFromAssignment || 0;
     const minimumNetFee = options.minimumNetFee || 0;
     const agentFeeFromAssignment = deal.contract * agentFeeRate / 100;
@@ -617,13 +631,15 @@
           [`Second Closing Costs (${percent(additionalSaleRate)})`, amount(additionalSaleCosts)],
           [`1st Closing Costs (${percent(deal.closing)})`, amount(buyerClosingCosts)],
           [`Combined transaction rates`, percent(resaleCostRate + deal.closing)],
-          [`Holding costs (${percent(deal.holding)})`, amount(holdingCosts)]
+          [`Holding costs (${percent(deal.holding)})`, amount(holdingCosts)],
+          [`Financing costs (${percent(loanPointsRate)} points, ${percent(loanInterestRate)} interest, ${monthsHeld} mo)`, amount(financingCost)]
         ]
       : [
           [`Custom resale costs (${percent(resaleCostRate)})`, amount(resaleCosts)],
           [`1st Closing Costs (${percent(deal.closing)})`, amount(buyerClosingCosts)],
           [`Combined transaction rates`, percent(resaleCostRate + deal.closing)],
-          [`Holding costs (${percent(deal.holding)})`, amount(holdingCosts)]
+          [`Holding costs (${percent(deal.holding)})`, amount(holdingCosts)],
+          [`Financing costs (${percent(loanPointsRate)} points, ${percent(loanInterestRate)} interest, ${monthsHeld} mo)`, amount(financingCost)]
         ];
     return {
       primary: ['Estimated buyer profit', amount(profit)],
@@ -631,7 +647,10 @@
         ['Buyer all-in, including sale costs', amount(total)],
         ...costBreakdown,
         ['Suggested seller price', amount(suggestedPrice)],
-        ['Profit margin on ARV', percent(deal.arv > 0 ? profit / deal.arv * 100 : 0)]
+        ['Profit margin on ARV', percent(deal.arv > 0 ? profit / deal.arv * 100 : 0)],
+        ['Buyer ROI (profit ÷ all-in cost)', percent(roi)],
+        ['70% rule max offer', amount(Math.max(0, seventyRuleMaxOffer)),
+          `ARV × 70% less repairs and your fee. The buyer's price + fee + repairs is ${percent(allInPercentOfArv)} of ARV.`]
       ],
       compare: {
         label: 'Buyer profit',
@@ -652,6 +671,13 @@
       additionalSaleCosts,
       buyerClosingCosts,
       holdingCosts,
+      financingCost,
+      roi,
+      seventyRuleMaxOffer,
+      allInPercentOfArv,
+      monthsHeld,
+      loanPointsRate,
+      loanInterestRate,
       usesArvCostBasis,
       netFee,
       agentFeeFromAssignment,
@@ -1552,7 +1578,7 @@
       wrapper.dataset.costGroup = group || '';
       if (strategy === 'rental' && key === 'monthlyRent') wrapper.classList.add('is-required-field');
       const id = `strategy-${key}`;
-      const step = unit === '$' || unit === 'units' ? '1' : '0.1';
+      const step = unit === '$' || unit === 'units' || unit === 'months' ? '1' : '0.1';
       const marker = unit === '$' ? '$' : unit;
       const minimum = minValue === undefined ? (unit === 'years' || unit === 'units' ? '1' : '0') : String(minValue);
       const maximum = maxValue === undefined ? (unit === '%' ? '100' : '') : String(maxValue);
@@ -2121,6 +2147,8 @@
     }
     renderFlipRow(buyerBreakdown, `1st Closing Costs (${percent(deal.closing)})`, amount(result.buyerClosingCosts));
     renderFlipRow(buyerBreakdown, `Holding costs (${percent(deal.holding)})`, amount(result.holdingCosts));
+    renderFlipRow(buyerBreakdown, 'Financing costs', amount(result.financingCost),
+      '', `${percent(result.loanPointsRate)} points + ${percent(result.loanInterestRate)} interest for ${result.monthsHeld} months`);
     renderFlipRow(buyerBreakdown, 'Buyer all-in cost', amount(result.total), 'is-total',
       result.usesArvCostBasis
         ? `${percent(result.resaleCostRate + deal.closing)} transaction rates and holding costs applied to ARV`
@@ -2129,6 +2157,9 @@
     renderFlipRow(buyerBreakdown, 'Buyer profit', amount(result.profit),
       result.profit >= options.targetProfit ? 'is-positive' : 'is-negative');
     renderFlipRow(buyerBreakdown, 'Profit margin on ARV', percent(deal.arv > 0 ? result.profit / deal.arv * 100 : 0));
+    renderFlipRow(buyerBreakdown, 'Buyer ROI', percent(result.roi), '', 'Buyer profit divided by the buyer all-in cost');
+    renderFlipRow(buyerBreakdown, '70% rule max offer', amount(Math.max(0, result.seventyRuleMaxOffer)),
+      '', `ARV × 70% less repairs and your fee. Price + fee + repairs is ${percent(result.allInPercentOfArv)} of ARV.`);
     renderFlipRow(buyerBreakdown, 'Buyer target net profit',
       `${percent(options.targetProfitRate)} of ARV (${amount(options.targetProfit)})`);
     renderFlipRow(buyerBreakdown, 'Maximum seller price for target profit', amount(Math.max(0, result.maxOffer)));
@@ -2147,6 +2178,8 @@
     const stressProfit = result.profit - (stressRepairs - deal.repairs);
     const notes = [
       `Maximum seller price for the buyer-profit target: ${amount(Math.max(0, result.maxOffer))}.`,
+      `70% rule max offer: ${amount(Math.max(0, result.seventyRuleMaxOffer))}. Price + fee + repairs is ${percent(result.allInPercentOfArv)} of ARV, ${result.allInPercentOfArv <= 70 ? 'within' : 'over'} the 70% rule.`,
+      `Buyer ROI is ${percent(result.roi)}${result.financingCost > 0 ? ` after ${amount(result.financingCost)} of financing costs` : ''}.`,
       `With rehab 25% higher (${amount(stressRepairs)}), estimated buyer profit is ${amount(stressProfit)}${stressProfit >= options.targetProfit ? ' and still meets the target.' : ', below the target.'}`
     ];
     if (feeIsShort) {
@@ -2342,6 +2375,10 @@
       additionalSaleCosts: 3,
       resaleCosts: 9,
       agentFeeFromAssignment: 0,
+      loanPoints: 0,
+      loanInterestRate: 0,
+      loanToCost: 90,
+      monthsHeld: 3,
       minimumNetFee: 5000
     };
     const rentOptions = {
@@ -2787,6 +2824,8 @@
         lines.push(`Buyer decision: ${result.compare.status}`);
         lines.push(`Closing / holding basis: ${result.usesArvCostBasis ? 'ARV' : 'contract price'}`);
         lines.push(`Net fee after agent: ${amount(result.netFee)} (minimum ${amount(options.minimumNetFee)})`);
+        lines.push(`Buyer ROI: ${percent(result.roi)}; financing costs: ${amount(result.financingCost)} (${percent(result.loanPointsRate)} points, ${percent(result.loanInterestRate)} interest, ${result.monthsHeld} months)`);
+        lines.push(`70% rule max offer: ${amount(Math.max(0, result.seventyRuleMaxOffer))} (price + fee + repairs is ${percent(result.allInPercentOfArv)} of ARV)`);
         lines.push(`Buyer profit stress test at 25% higher rehab: ${amount(result.profit - deal.repairs * 0.25)}`);
       }
       if (activeStrategy === 'novation') {
