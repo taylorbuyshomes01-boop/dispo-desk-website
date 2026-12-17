@@ -1567,7 +1567,7 @@
     const basisDescription = options.arvCostBasis
       ? '1st closing costs and holding are applied to ARV.'
       : 'Resale costs apply to ARV; 1st closing costs and holding apply to contract price.';
-    const buyerNote = '1st closing costs suggested minimum: 3% (editable from 1–3%), to account for buyer- and seller-side costs plus the transaction coordinator (TC) fee on a wholesale deal. For subject-to transactions, expect $2,500–$4,000 in closing costs, depending on the city and state.';
+    const buyerNote = '1st closing costs auto-fill at 2% (editable from 1–3%), to account for buyer- and seller-side costs plus the transaction coordinator (TC) fee on a wholesale deal. For subject-to transactions, expect $2,500–$4,000 in closing costs, depending on the city and state.';
     const resaleNote = 'Second closing costs suggested minimum: 3% (1% closing costs + 2% seller concessions; editable from 1–3%).';
     const customModeNote = standardCosts
       ? ''
@@ -2434,8 +2434,8 @@
       : strategy === 'rental'
         ? 'Auto-populates at the 2% minimum; enter any rate from 0–10%. Covers buyer- and seller-side closing costs plus the transaction coordinator (TC) fee.'
       : strategy === 'flip'
-        ? 'Enter 1–3%; suggested minimum: 3%. 1st closing costs cover buyer- and seller-side costs plus the transaction coordinator (TC) fee on a wholesale deal. For subject-to transactions, expect $2,500–$4,000 in closing costs, depending on the city and state.'
-        : 'Enter 1–3%; suggested minimum: 3%. On a wholesale deal, the buyer pays both buyer- and seller-side closing costs, plus the transaction coordinator (TC) fee. For subject-to transactions, expect $2,500–$4,000 in closing costs, depending on the city and state.';
+        ? 'Auto-fills at 2%; enter 1–3%. 1st closing costs cover buyer- and seller-side costs plus the transaction coordinator (TC) fee on a wholesale deal. For subject-to transactions, expect $2,500–$4,000 in closing costs, depending on the city and state.'
+        : 'Auto-fills at 2%; enter 1–3%. On a wholesale deal, the buyer pays both buyer- and seller-side closing costs, plus the transaction coordinator (TC) fee. For subject-to transactions, expect $2,500–$4,000 in closing costs, depending on the city and state.';
     holdingCostGuidance.textContent = strategy === 'novation'
       ? 'Unless you have recurring monthly expenses, such as mortgage payments or utility bills, keep this at 0%. Enter a rate only if you have monthly expenses.'
       : strategy === 'rental'
