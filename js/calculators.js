@@ -371,7 +371,7 @@
     maximumFractionDigits: 2
   });
   const assignmentFeeDefaults = { flip: 25000, rental: 15000, wholetail: 5000, novation: 35000 };
-  const assignmentFeeMinimums = { rental: 5000, wholetail: 5000 };
+  const assignmentFeeMinimums = { rental: 5000 };
   const novationRehabOptions = [
     { value: '5000', label: 'Light - $5,000' },
     { value: '10000', label: 'Medium - $10,000' },
@@ -505,7 +505,7 @@
     if (suggestedFee === undefined) {
       assignmentFeeInput.min = '0';
       assignmentFeeGuidance.textContent = strategy === 'compare'
-        ? `Auto-fill: Flip ${amount(assignmentFeeDefaults.flip)}, Rental ${amount(assignmentFeeDefaults.rental)}, Wholetail ${amount(assignmentFeeDefaults.wholetail)}. Flip accepts any amount; Rental and Wholetail minimum: ${amount(assignmentFeeMinimums.rental)}.`
+        ? `Auto-fill: Flip ${amount(assignmentFeeDefaults.flip)}, Rental ${amount(assignmentFeeDefaults.rental)}, Wholetail ${amount(assignmentFeeDefaults.wholetail)}. Flip and Wholetail accept any amount; Rental minimum: ${amount(assignmentFeeMinimums.rental)}.`
         : `No preset assignment fee applies to ${strategy} deals; enter a custom amount.`;
       return;
     }
@@ -519,7 +519,7 @@
       assignmentFeeWasManuallyEdited = false;
     }
     assignmentFeeGuidance.textContent = strategy === 'wholetail'
-      ? `Wholetail fee auto-fills to ${amount(suggestedFee)}, which is also the minimum. Type a higher amount to override it.`
+      ? `Wholetail fee auto-fills to ${amount(suggestedFee)}. Type any amount to override it; there is no minimum.`
       : strategy === 'flip'
         ? `Flip fee auto-fills to ${amount(suggestedFee)}. Type any amount to override it; there is no minimum.`
       : strategy === 'rental'
