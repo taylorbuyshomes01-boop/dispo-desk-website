@@ -26,7 +26,8 @@
         ['interestRate', 'Interest rate', 7.5, '%', 'Estimated fixed mortgage rate used for acquisition and post-BRRRR loan payments.'],
         ['loanTerm', 'Loan term', 30, 'years', 'Amortization term used for estimated acquisition and post-BRRRR mortgage payments.'],
         ['buyerAgentFee', 'Buyer-paid realtor fee', 0, '%', 'Optional acquisition fee as a percentage of end-buyer price; avoid duplicating fees included elsewhere.', 0, 100],
-        ['refinanceCostRate', 'Refinance cost estimate', 0, '%', 'Percent of the 80% ARV refinance proceeds for lender, appraisal, title, and recording fees.', 0, 100]
+        ['refinanceLtv', 'Refinance loan-to-value', 80, '%', 'Percent of ARV the lender will loan on the refinance. Auto-fills at 80%; change it for lenders that offer a different percentage (many do 70–75%).', 0, 100],
+        ['refinanceCostRate', 'Refinance cost estimate', 0, '%', 'Percent of the refinance loan amount for lender, appraisal, title, and recording fees.', 0, 100]
       ]
     },
     wholetail: {
@@ -689,13 +690,19 @@
     const buyerAgentFeeRate = options.buyerAgentFee || 0;
     const buyerAgentFee = priceAndFee * buyerAgentFeeRate / 100;
     const refinanceCostRate = options.refinanceCostRate || 0;
-    const grossRefinanceProceeds = deal.arv * 0.8;
+    const refinanceLtv = options.refinanceLtv === undefined ? 80 : options.refinanceLtv;
+    const grossRefinanceProceeds = deal.arv * refinanceLtv / 100;
     const refinanceCosts = grossRefinanceProceeds * refinanceCostRate / 100;
     const refinanceMonthlyPayment = loanPayment(grossRefinanceProceeds, options.interestRate, options.loanTerm);
     const monthlyCashFlowAfterRefinance = noi / 12 - refinanceMonthlyPayment;
     const loan = priceAndFee * (1 - options.downPayment / 100);
     const annualDebt = loanPayment(loan, options.interestRate, options.loanTerm) * 12;
     const annualCashFlow = noi - annualDebt;
+    const refinanceAnnualDebt = refinanceMonthlyPayment * 12;
+    const dscrBefore = annualDebt > 0 ? noi / annualDebt : null;
+    const dscrAfter = refinanceAnnualDebt > 0 ? noi / refinanceAnnualDebt : null;
+    const dscrText = (value) => value === null ? 'N/A (no loan)' : `${value.toFixed(2)}x`;
+    const dscrNote = 'NOI divided by yearly loan payments. 1.00x is break-even; lenders usually want 1.20x or higher.';
     const cashInvested = priceAndFee * options.downPayment / 100 + deal.repairs +
       closingAndHolding + buyerAgentFee;
     const coc = cashInvested > 0 ? annualCashFlow / cashInvested * 100 : 0;
@@ -720,7 +727,7 @@
       {
         label: 'BRRRR',
         value: brrrrResult,
-        detail: '80% ARV refinance covers all-in costs and fees',
+        detail: `${percent(refinanceLtv)} ARV refinance covers all-in costs and fees`,
         qualifies: isBrrrr
       },
       {
@@ -773,6 +780,11 @@
       ],
       secondary: [
         ['Estimated annual cash flow before refinance', amount(annualCashFlow)],
+        ['Estimated monthly cash flow before refinance', amount(annualCashFlow / 12)],
+        ['Total cash invested', amount(cashInvested),
+          'Down payment on price + fee, plus repairs, closing, holding and any realtor fee. This is the amount the cash-on-cash return is measured against.'],
+        ['DSCR before refinance', dscrText(dscrBefore), dscrNote],
+        ['DSCR after refinance', dscrText(dscrAfter), `${dscrNote} Uses the ${percent(refinanceLtv)} refinance loan.`],
         ['Estimated annual NOI', amount(noi)],
         ['Estimated monthly mortgage payment after BRRRR', amount(refinanceMonthlyPayment)],
         ['Estimated monthly cash flow after BRRRR', amount(monthlyCashFlowAfterRefinance)],
@@ -2296,7 +2308,7 @@
     };
     const rentOptions = {
       monthlyRent: 2000, vacancy: 5, operatingCosts: 35, targetCap: 10,
-      downPayment: 25, interestRate: 7.5, loanTerm: 30, rentTarget: 1.5,
+      downPayment: 25, interestRate: 7.5, loanTerm: 30, rentTarget: 1.5, refinanceLtv: 80,
       buyerAgentFee: 0, refinanceCostRate: 0,
       ...(rentalSnapshot || {})
     };
