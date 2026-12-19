@@ -1,4 +1,6 @@
 import { geoAlbersUsa, geoPath } from 'd3-geo';
+import { select } from 'd3-selection';
+import { zoom, zoomIdentity, zoomTransform } from 'd3-zoom';
 
 const root = '/data/market-report/';
 const int = value => value == null ? 'Not reported' : Math.round(value).toLocaleString('en-US');
@@ -33,22 +35,70 @@ function map(id, rows, states, heat) {
   svg.setAttribute('viewBox', '0 0 960 600');
   svg.setAttribute('role', 'group');
   svg.setAttribute('aria-label', `${heat ? 'Heat tiers' : 'Main screen'} county map. County dots can be selected for details.`);
+  const layer = document.createElementNS(ns, 'g');
+  svg.append(layer);
   const projection = geoAlbersUsa().fitExtent([[10, 10], [950, 590]], states);
   const path = geoPath(projection);
   for (const state of states.features) {
     const shape = document.createElementNS(ns, 'path');
     shape.setAttribute('d', path(state) || '');
     shape.setAttribute('class', 'state');
-    svg.append(shape);
+    layer.append(shape);
   }
   const maxPop = Math.max(...rows.map(row => row.population || 0), 1);
+  const dots = [];
+  let selectedPoint = null;
+  const controls = element('div', null, 'map-zoom-controls');
+  const mapName = heat ? 'hot list' : 'main screen';
+  const zoomIn = element('button', '+');
+  const zoomOut = element('button', '−');
+  const reset = element('button', 'Reset');
+  const zoomLevel = element('span', '100%', 'map-zoom-level');
+  zoomLevel.setAttribute('aria-live', 'polite');
+  for (const [button, label] of [[zoomIn, `Zoom in on ${mapName} map`], [zoomOut, `Zoom out on ${mapName} map`], [reset, `Reset ${mapName} map zoom`]]) {
+    button.type = 'button';
+    button.setAttribute('aria-label', label);
+  }
+  controls.append(zoomIn, zoomOut, reset, zoomLevel);
+  const behavior = zoom()
+    .extent([[0, 0], [960, 600]])
+    .translateExtent([[0, 0], [960, 600]])
+    .scaleExtent([1, 16])
+    .on('start', event => {
+      if (event.sourceEvent) selectedPoint = null;
+    })
+    .on('zoom', event => {
+      const { transform } = event;
+      layer.setAttribute('transform', transform.toString());
+      for (const { dot, radius } of dots) dot.setAttribute('r', String(radius / transform.k));
+      svg.classList.toggle('is-zoomed', transform.k > 1);
+      zoomIn.disabled = transform.k >= 16;
+      zoomOut.disabled = transform.k <= 1;
+      reset.disabled = transform.k <= 1;
+      zoomLevel.textContent = `${Math.round(transform.k * 100)}%`;
+    });
+  const selection = select(svg).call(behavior).on('wheel.zoom', null).on('dblclick.zoom', null);
+  const changeZoom = factor => {
+    const anchor = selectedPoint ? zoomTransform(svg).apply(selectedPoint) : [480, 300];
+    selection.call(behavior.scaleBy, factor, anchor);
+    if (selectedPoint) selection.call(behavior.translateTo, ...selectedPoint);
+  };
+  zoomIn.addEventListener('click', () => changeZoom(2));
+  zoomOut.addEventListener('click', () => changeZoom(0.5));
+  reset.addEventListener('click', () => {
+    selectedPoint = null;
+    selection.call(behavior.transform, zoomIdentity);
+  });
+  zoomOut.disabled = true;
+  reset.disabled = true;
   for (const row of rows) {
     const point = row.lon != null && row.lat != null ? projection([row.lon, row.lat]) : null;
     if (!point) continue;
     const dot = document.createElementNS(ns, 'circle');
     dot.setAttribute('cx', point[0]);
     dot.setAttribute('cy', point[1]);
-    dot.setAttribute('r', String(2.5 + 7 * Math.sqrt((row.population || 0) / maxPop)));
+    const radius = 2.5 + 7 * Math.sqrt((row.population || 0) / maxPop);
+    dot.setAttribute('r', String(radius));
     dot.setAttribute('class', `dot-${heat ? row.tier.toLowerCase() : 'main'}`);
     dot.setAttribute('tabindex', '0');
     dot.setAttribute('role', 'button');
@@ -59,12 +109,17 @@ function map(id, rows, states, heat) {
     dot.append(title);
     const show = () => { detail.textContent = description; };
     dot.addEventListener('mouseenter', show);
-    dot.addEventListener('focus', show);
-    dot.addEventListener('click', show);
+    dot.addEventListener('focus', () => {
+      show();
+      selectedPoint = point;
+      if (zoomTransform(svg).k > 1) selection.call(behavior.translateTo, ...point);
+    });
+    dot.addEventListener('click', () => { selectedPoint = point; show(); });
     dot.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); show(); } });
-    svg.append(dot);
+    layer.append(dot);
+    dots.push({ dot, radius });
   }
-  container.append(svg);
+  container.append(controls, element('p', 'Select a dot, then use + or − to zoom. After zooming, drag the map to move around.', 'map-zoom-help'), svg);
 }
 function table(id, rows, heat) {
   const target = document.getElementById(`${id}-table`);

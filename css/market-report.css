@@ -29,9 +29,17 @@
 .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .75rem; margin: 1rem 0; }
 .metric { background: var(--card); border: 1px solid var(--border-light); border-top: 3px solid var(--accent); border-radius: .5rem; padding: 1rem; }
 .metric strong { display: block; font-size: 1.4rem; } .metric span { color: var(--muted-light); font-size: .8rem; }
-.report-map svg { display: block; width: 100%; height: auto; }
-.report-map .state { fill: #343b3c; stroke: #8c9996; stroke-width: .8; }
-.report-map circle { stroke: #fff; stroke-width: .7; opacity: .9; cursor: pointer; }
+.map-zoom-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.map-zoom-controls button { min-width: 2.75rem; min-height: 2.75rem; color: var(--white); background: var(--card); border: 1px solid var(--accent); border-radius: .3rem; padding: .4rem .8rem; font-size: 1rem; }
+.map-zoom-controls button:disabled { opacity: .45; cursor: default; }
+.map-zoom-controls button:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
+.map-zoom-level, .map-zoom-help { color: var(--muted-light); font-size: .85rem; }
+.map-zoom-help { margin-top: .5rem; }
+.report-map svg { display: block; width: 100%; height: auto; overflow: hidden; cursor: grab; }
+.report-map svg.is-zoomed { touch-action: none; }
+.report-map svg:active { cursor: grabbing; }
+.report-map .state { fill: #343b3c; stroke: #8c9996; stroke-width: .8; vector-effect: non-scaling-stroke; }
+.report-map circle { stroke: #fff; stroke-width: .7; opacity: .9; cursor: pointer; vector-effect: non-scaling-stroke; }
 .report-map circle:focus { outline: none; stroke: #fff; stroke-width: 3; }
 .report-map .dot-hot { fill: #d93f3f; } .report-map .dot-warm { fill: #f08c1a; } .report-map .dot-mild { fill: #d9b21f; }
 .report-map .dot-main { fill: #2f6fde; }
