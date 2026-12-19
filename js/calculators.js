@@ -342,6 +342,7 @@
   let novationFee = 35000;
   let wholetailFee = 5000;
   let rentalSnapshot = null;
+  const strategySnapshots = {};
   let nonNovationClosingRate = Number(closingCostInput.value);
   let novationClosingRate = 2;
   let nonNovationHoldingRate = Number(holdingCostInput.value);
@@ -753,6 +754,19 @@
       : isBrrrr
         ? `Yes · ${amount(refinanceCash)} potential cash out`
         : `No · ${amount(-refinanceCash)} left in after refinance`;
+    const refinanceProceedsNet = grossRefinanceProceeds - refinanceCosts;
+    const cashLeftInDeal = Math.max(0, allInCost - refinanceProceedsNet);
+    const cashOutAtRefinance = Math.max(0, refinanceProceedsNet - allInCost);
+    const annualCashFlowAfterRefinance = monthlyCashFlowAfterRefinance * 12;
+    const cocAfter = cashLeftInDeal > 0 ? annualCashFlowAfterRefinance / cashLeftInDeal * 100 : null;
+    const equityAfterRefinance = deal.arv - grossRefinanceProceeds;
+    const rentFactor = 12 * (1 - options.vacancy / 100) * (1 - options.operatingCosts / 100);
+    const rentForDebt = (debt) => rentFactor > 0 ? debt / rentFactor : 0;
+    const breakEvenRentBefore = rentForDebt(annualDebt);
+    const breakEvenRentAfter = rentForDebt(refinanceAnnualDebt);
+    const dscrTargetRentBefore = rentForDebt(annualDebt * 1.2);
+    const dscrTargetRentAfter = rentForDebt(refinanceAnnualDebt * 1.2);
+    const rentNote = `Total monthly rent across ${units} unit${units === 1 ? '' : 's'}. You enter ${amount(options.monthlyRent * units)}.`;
     const dealChecks = [
       { label: 'COC Return', value: percent(coc), detail: 'Minimum 10%', qualifies: coc >= 10 },
       {
@@ -772,31 +786,37 @@
         value: `${rentToAllIn.toFixed(2)}%`,
         detail: rentStatus,
         qualifies: rentToAllIn >= 1
+      },
+      {
+        label: 'DSCR after refinance',
+        value: dscrText(dscrAfter),
+        detail: 'Minimum 1.20x (lender standard)',
+        qualifies: dscrAfter !== null && dscrAfter >= 1.2
       }
     ];
     const qualifiedChecks = dealChecks.filter((check) => check.qualifies).length;
-    const returnCheckMet = dealChecks[0].qualifies || dealChecks[3].qualifies;
-    const checksCloseIt = qualifiedChecks >= 3 || (qualifiedChecks === 2 && returnCheckMet);
+    const returnCheckMet = dealChecks[0].qualifies || dealChecks[3].qualifies || dealChecks[4].qualifies;
+    const checksCloseIt = qualifiedChecks >= 4 || (qualifiedChecks === 3 && returnCheckMet);
     const askWithinCeiling = deal.ask > 0 && maxOffer > 0 && deal.ask <= maxOffer;
     let dealRecommendation;
     let decisionNote;
-    if (qualifiedChecks >= 3) {
+    if (qualifiedChecks >= 4) {
       dealRecommendation = 'GREAT DEAL';
-      decisionNote = `${qualifiedChecks} of 4 rental benchmarks met.`;
+      decisionNote = `${qualifiedChecks} of 5 rental benchmarks met.`;
     } else if (checksCloseIt) {
       dealRecommendation = 'CLOSE IT';
-      decisionNote = '2 of 4 benchmarks met, including COC Return or Rent %.';
+      decisionNote = '3 of 5 benchmarks met, including COC Return, Rent % or DSCR.';
     } else if (deal.ask > 0) {
       dealRecommendation = askWithinCeiling ? 'CLOSE IT' : 'KILL IT';
-      decisionNote = qualifiedChecks === 2
-        ? '2 of 4 met, but neither is COC Return or Rent %, so the seller asking price decides: '
-        : `${qualifiedChecks} of 4 benchmarks met, so the seller asking price decides: `;
+      decisionNote = qualifiedChecks === 3
+        ? '3 of 5 met, but none is COC Return, Rent % or DSCR, so the seller asking price decides: '
+        : `${qualifiedChecks} of 5 benchmarks met, so the seller asking price decides: `;
       decisionNote += askWithinCeiling
         ? `the ask of ${amount(deal.ask)} is at or below the seller price ceiling of ${amount(Math.max(0, maxOffer))}.`
         : `the ask of ${amount(deal.ask)} is above the seller price ceiling of ${amount(Math.max(0, maxOffer))}.`;
     } else {
       dealRecommendation = 'KEEP EVALUATING';
-      decisionNote = `${qualifiedChecks} of 4 benchmarks met. Enter the seller asking price to get a Close It or Kill It decision.`;
+      decisionNote = `${qualifiedChecks} of 5 benchmarks met. Enter the seller asking price to get a Close It or Kill It decision.`;
     }
     const decisionClose = dealRecommendation === 'GREAT DEAL' || dealRecommendation === 'CLOSE IT';
     const decisionModifier = decisionClose
@@ -816,6 +836,20 @@
           'Down payment on price + fee, plus repairs, closing, holding and any realtor fee. This is the amount the cash-on-cash return is measured against.'],
         ['DSCR before refinance', dscrText(dscrBefore), dscrNote],
         ['DSCR after refinance', dscrText(dscrAfter), `${dscrNote} Uses the ${percent(refinanceLtv)} refinance loan.`],
+        ['Cash left in the deal after refinance', amount(cashLeftInDeal),
+          cashOutAtRefinance > 0
+            ? `The refinance pays back all your cash with ${amount(cashOutAtRefinance)} to spare. You have nothing left in the deal.`
+            : `All-in cost (${amount(allInCost)}) minus the refinance loan after fees (${amount(refinanceProceedsNet)}). This is the cash still stuck in the property.`],
+        ['Cash-on-cash after refinance', cocAfter === null ? 'No cash left in (unlimited)' : percent(cocAfter),
+          'Yearly cash flow after the refinance payment, divided by the cash left in the deal.'],
+        ['Equity after refinance', amount(equityAfterRefinance),
+          `ARV (${amount(deal.arv)}) minus the refinance loan (${amount(grossRefinanceProceeds)}). This is what you own after the refinance.`],
+        ['Break-even rent before refinance', amount(breakEvenRentBefore),
+          `Monthly rent where cash flow is $0 with your purchase loan. ${rentNote}`],
+        ['Break-even rent after refinance', amount(breakEvenRentAfter),
+          `Monthly rent where cash flow is $0 with the refinance loan. ${rentNote}`],
+        ['Rent needed for 1.20x DSCR after refinance', amount(dscrTargetRentAfter),
+          `Monthly rent a lender wants to see on the refinance loan. Before the refinance it is ${amount(dscrTargetRentBefore)}. ${rentNote}`],
         ['Estimated annual NOI', amount(noi)],
         ['Estimated monthly mortgage payment after BRRRR', amount(refinanceMonthlyPayment)],
         ['Estimated monthly cash flow after BRRRR', amount(monthlyCashFlowAfterRefinance)],
@@ -975,16 +1009,26 @@
     const resaleCushion = resale - breakEvenResale;
     const sellerNetProceeds = deal.contract - sellerClosingCosts - sellerPayoff;
     const maxPriceCoversPayoff = deal.closing < 100 ? sellerPayoff / (1 - deal.closing / 100) : 0;
-    const decision = bufferZone >= 0
+    const payoffGap = sellerPayoff > 0 ? maxPriceCoversPayoff - suggestedSellerNet : 0;
+    const payoffTooHigh = payoffGap > NOVATION_RENEGOTIATE_MARGIN;
+    const payoffTight = payoffGap > 0 && !payoffTooHigh;
+    let decision = bufferZone >= 0
       ? 'CLOSE IT'
       : bufferZone >= -NOVATION_RENEGOTIATE_MARGIN
         ? 'RENEGOTIATE IT'
         : 'KILL IT';
-    const decisionNote = decision === 'CLOSE IT'
+    if (payoffTooHigh) decision = 'KILL IT';
+    else if (payoffTight && decision === 'CLOSE IT') decision = 'RENEGOTIATE IT';
+    let decisionNote = bufferZone >= 0
       ? 'Contract price is at or below the suggested seller price.'
-      : decision === 'RENEGOTIATE IT'
+      : bufferZone >= -NOVATION_RENEGOTIATE_MARGIN
         ? `Contract price is ${amount(-bufferZone)} over the suggested seller price. Try to bring it down.`
         : `Contract price is ${amount(-bufferZone)} over the suggested seller price.`;
+    if (payoffTooHigh) {
+      decisionNote = `The seller's ${amount(sellerPayoff)} payoff needs a contract price of at least ${amount(maxPriceCoversPayoff)}, but the most this deal can pay is ${amount(suggestedSellerNet)}.`;
+    } else if (payoffTight) {
+      decisionNote += ` The seller's payoff needs a price of at least ${amount(maxPriceCoversPayoff)}, slightly above the suggested ${amount(suggestedSellerNet)}.`;
+    }
     const decisionModifier = decision === 'CLOSE IT'
       ? 'is-decision-close'
       : decision === 'RENEGOTIATE IT'
@@ -1010,6 +1054,14 @@
           'is-suggested-seller-price'
         ],
         [`Holding costs (${percent(deal.holding)} of contract)`, amount(holdingCosts)],
+        ...(sellerPayoff > 0 ? [[
+          'Seller payoff check',
+          payoffGap <= 0 ? 'Payoff fits' : `Short ${amount(payoffGap)}`,
+          payoffGap <= 0
+            ? `The suggested price (${amount(suggestedSellerNet)}) clears the seller's ${amount(sellerPayoff)} payoff after their closing costs, with ${amount(-payoffGap)} to spare.`
+            : `To clear the ${amount(sellerPayoff)} payoff the seller needs ${amount(maxPriceCoversPayoff)}, but this deal can only pay ${amount(suggestedSellerNet)}. Options: the seller brings cash to closing, the lender accepts less (short sale), or you take a smaller fee.`,
+          payoffGap > 0 ? 'is-buffer-zone is-buffer-negative' : 'is-buffer-zone'
+        ]] : []),
         [
           'Buffer zone (additional spread)',
           amount(bufferZone),
@@ -1605,6 +1657,27 @@
       const minimum = minValue === undefined ? (unit === 'years' || unit === 'units' ? '1' : '0') : String(minValue);
       const maximum = maxValue === undefined ? (unit === '%' ? '100' : '') : String(maxValue);
       wrapper.hidden = group === 'custom';
+      if (strategy === 'flip' && key === 'loanPoints') {
+        const guide = document.createElement('details');
+        guide.className = 'loan-cheat-guide';
+        guide.innerHTML = `<summary>Buyer borrowing money? Cheat sheet in plain English</summary>
+          <div class="cheat-body">
+            <p><strong>The idea:</strong> most flippers use a lender's money. The lender charges for it, and that cost comes out of the buyer's profit. These boxes add it so the max offer to the seller is real.</p>
+            <h4>The 4 boxes</h4>
+            <dl>
+              <dt>Buyer lender points</dt><dd>A one-time fee to the lender. 1 point = 1% of the loan. A $100,000 loan at 2 points costs $2,000 up front. No points? Leave it at 0.</dd>
+              <dt>Buyer loan interest rate</dt><dd>The yearly price of the money. 12% means 1% of the loan each month.</dd>
+              <dt>Loan-to-cost</dt><dd>How much of the cost the lender covers. At 90%, the lender pays $90 of every $100 and the buyer brings $10.</dd>
+              <dt>Months held</dt><dd>How long the buyer owes interest before selling. Light to medium rehab is about 3 months. Medium to heavy is about 6.</dd>
+            </dl>
+            <h4>Example</h4>
+            <p>Price $150,000, fee $25,000, repairs $40,000 = <strong>$215,000</strong> cost. Borrow 90% = <strong>$193,500</strong>. At 12% for 6 months, interest is $193,500 × 1% × 6 = <strong>$11,610</strong>. With 2 points add $3,870. Financing costs the buyer <strong>$15,480</strong>.</p>
+            <h4>What changes</h4>
+            <p>The <strong>Financing costs</strong> line grows, buyer profit shrinks, and the <strong>Suggested seller price</strong> drops so the buyer still hits the target profit. <strong>Buyer ROI</strong> shows the return on the buyer's all-in cost.</p>
+            <p><strong>Rule of thumb:</strong> a longer rehab and a higher rate mean a lower price you can offer the seller.</p>
+          </div>`;
+        strategyFields.appendChild(guide);
+      }
       if (strategy === 'wholetail' && key === 'loanPoints') {
         const guide = document.createElement('details');
         guide.className = 'loan-cheat-guide';
@@ -1651,6 +1724,22 @@
         strategyFields.appendChild(targetWrapper);
       }
     });
+    if (strategySnapshots[strategy]) {
+      const saved = strategySnapshots[strategy];
+      strategyFields.querySelectorAll('[data-strategy-value]').forEach((input) => {
+        const value = saved[input.dataset.strategyValue];
+        if (value === undefined) return;
+        if (input.type === 'checkbox') input.checked = Boolean(value);
+        else input.value = String(value);
+      });
+      const standardBox = strategyFields.querySelector('#flip-standard-costs');
+      if (standardBox) {
+        strategyFields.querySelectorAll('[data-cost-group]').forEach((field) => {
+          field.hidden = field.dataset.costGroup === 'standard' ? !standardBox.checked :
+            field.dataset.costGroup === 'custom' ? standardBox.checked : false;
+        });
+      }
+    }
     if (strategy === 'rental' && rentalSnapshot) {
       strategyFields.querySelectorAll('[data-strategy-value]').forEach((input) => {
         const saved = rentalSnapshot[input.dataset.strategyValue];
@@ -2028,7 +2117,7 @@
       `${amount(cash.rent)} rent × ${cash.multiplier} = ${amount(cash.value)}, minus ${amount(cash.repairs)} repairs, minus ${amount(cash.fee)} assignment fee.`;
 
     recommendation.className = `rental-deal-recommendation ${result.decisionClose ? 'is-positive' : result.dealRecommendation === 'KILL IT' ? 'is-negative' : 'is-neutral'}`;
-    recommendation.textContent = `${result.qualifiedChecks} of 4 checks pass — ${result.dealRecommendation}`;
+    recommendation.textContent = `${result.qualifiedChecks} of 5 checks pass — ${result.dealRecommendation}`;
   }
 
   function selectedAddonCost(addon, sqft) {
@@ -2410,8 +2499,9 @@
 
   function renderCompare() {
     const deal = commonValues();
+    const flipSaved = strategySnapshots.flip || {};
     const flipOptions = {
-      targetProfit: deal.arv * 0.15,
+      targetProfitRate: 15,
       standardCosts: true,
       arvCostBasis: false,
       agentCommission: 6,
@@ -2422,16 +2512,18 @@
       loanInterestRate: 0,
       loanToCost: 90,
       monthsHeld: 3,
-      minimumNetFee: 5000
+      minimumNetFee: 5000,
+      ...flipSaved
     };
+    flipOptions.targetProfit = deal.arv * flipOptions.targetProfitRate / 100;
     const rentOptions = {
       monthlyRent: 2000, vacancy: 5, operatingCosts: 35, targetCap: 10,
       downPayment: 25, interestRate: 7.5, loanTerm: 30, rentTarget: 1.5, refinanceLtv: 80,
       buyerAgentFee: 0, refinanceCostRate: 0,
       ...(rentalSnapshot || {})
     };
-    const wholetailOptions = { resaleDiscount: 3, targetProfit: 35000, resaleCosts: 9 };
-    const novationOptions = { resaleDiscount: 1, agentCommission: 6, concessions: 2, sellerPayoff: 0 };
+    const wholetailOptions = { resaleDiscount: 3, targetProfit: 35000, resaleCosts: 9, ...(strategySnapshots.wholetail || {}) };
+    const novationOptions = { resaleDiscount: 1, agentCommission: 6, concessions: 2, sellerPayoff: 0, ...(strategySnapshots.novation || {}) };
     compareResults.replaceChildren(
       renderCompareCard('Flip', flipResult(deal, flipOptions), 'flip'),
       renderCompareCard('Rental', rentalResult({
@@ -2473,6 +2565,9 @@
   function selectStrategy(strategy, updateHash) {
     if (!['compare', 'reference', 'arv', ...Object.keys(strategies)].includes(strategy)) return;
     const previousStrategy = activeStrategy;
+    if (['flip', 'wholetail', 'novation'].includes(previousStrategy)) {
+      strategySnapshots[previousStrategy] = strategyValues();
+    }
     if (previousStrategy === 'wholetail' && strategy !== 'wholetail') {
       wholetailFee = readNumber(assignmentFeeInput);
       repairBudgetInput.value = String(nonWholetailRepairBudget);
@@ -2770,6 +2865,7 @@
     wholetailBaseRepairBudget = 5000;
     wholetailFee = 5000;
     rentalSnapshot = null;
+    Object.keys(strategySnapshots).forEach((key) => { delete strategySnapshots[key]; });
     nonWholetailRepairBudget = 0;
     novationRepairBudget = 0;
     novationFee = 35000;

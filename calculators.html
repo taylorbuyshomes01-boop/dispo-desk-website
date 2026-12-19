@@ -135,7 +135,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/styles.css?v=89">
-  <link rel="stylesheet" href="/css/calculators.css?v=43">
+  <link rel="stylesheet" href="/css/calculators.css?v=44">
 </head>
 <body class="calculators-page">
   <header class="calc-appbar">
@@ -321,7 +321,7 @@
           <section class="rental-deal-checks" id="rental-deal-checks" aria-labelledby="rental-deal-checks-title" hidden>
             <h3 id="rental-deal-checks-title">Rental deal checks</h3>
             <div class="rental-deal-checks-grid" id="rental-deal-checks-grid" role="list"></div>
-            <p class="rental-deal-checks-note">Two green checks = CLOSE IT. Three or four green checks = GREAT DEAL.</p>
+            <p class="rental-deal-checks-note">Three green checks (including cash-on-cash, Rent % or DSCR) = CLOSE IT. Four or five green checks = GREAT DEAL.</p>
             <p class="rental-deal-checks-note">New to rental underwriting? Read the <a href="/how-to-comp-a-rental-property">in-depth landlord training post</a> or jump to the how-to guide below.</p>
             <p class="rental-deal-recommendation" id="rental-deal-recommendation" aria-live="polite"></p>
           </section>
@@ -559,7 +559,7 @@
             <details class="reference-details cheat-details"><summary>Rental tab</summary>
               <div class="cheat-body">
                 <h4>The decision</h4>
-                <p>Four checks: <strong>cash-on-cash 10%+</strong>, <strong>BRRRR works</strong>, <strong>$10,000+ equity</strong>, and <strong>Rent % of 1%+</strong>. Pass 3 or 4 and it's a <strong>GREAT DEAL</strong>. Pass exactly 2 (including cash-on-cash or Rent %) and it's <strong>CLOSE IT</strong>. Otherwise the seller's ask decides.</p>
+                <p>Five checks: <strong>cash-on-cash 10%+</strong>, <strong>BRRRR works</strong>, <strong>$10,000+ equity</strong>, <strong>Rent % of 1%+</strong>, and <strong>DSCR 1.20x+ after the refinance</strong>. Pass 4 or 5 and it's a <strong>GREAT DEAL</strong>. Pass exactly 3 (including cash-on-cash, Rent % or DSCR) and it's <strong>CLOSE IT</strong>. Otherwise the seller's ask decides.</p>
                 <h4>Inputs</h4>
                 <dl>
                   <dt>Expected monthly rent</dt><dd>Rent before any vacancy.</dd>
@@ -579,6 +579,10 @@
                   <dt>Monthly cash flow before refinance</dt><dd>What's left each month after expenses and the purchase loan payment.</dd>
                   <dt>Rent %</dt><dd>Monthly rent divided by all-in cost (the 1% rule). Ignores expenses and the loan.</dd>
                   <dt>DSCR</dt><dd>Yearly NOI divided by yearly loan payments. It's a lender metric; 1.20x or higher is typical. Shown before and after the refinance.</dd>
+                  <dt>Cash left in the deal after refinance</dt><dd>Your all-in cost minus what the refinance loan pays back. It's the cash still stuck in the property. $0 means you got it all back.</dd>
+                  <dt>Cash-on-cash after refinance</dt><dd>Yearly cash flow after the refinance payment, divided by the cash left in the deal. If nothing is left in, the return is unlimited.</dd>
+                  <dt>Equity after refinance</dt><dd>ARV minus the refinance loan. It's what you own after the refinance.</dd>
+                  <dt>Break-even rent</dt><dd>The monthly rent where cash flow is exactly $0. Shown before and after the refinance, plus the rent needed for a 1.20x DSCR.</dd>
                   <dt>BRRRR</dt><dd>Whether the refinance pays back most or all of your cash. Uses the refinance LTV on ARV.</dd>
                   <dt>Equity before BRRRR</dt><dd>ARV minus your all-in cost.</dd>
                   <dt>Seller price ceiling</dt><dd>The highest contract price that still meets your minimum cap rate.</dd>
@@ -624,6 +628,7 @@
                   <dt>Quick-sale resale estimate</dt><dd>CMV minus the quick-sale discount. This is the base for all selling costs.</dd>
                   <dt>Net resale after selling costs</dt><dd>Resale price minus commissions and concessions, before your fee.</dd>
                   <dt>Suggested seller novation price</dt><dd>Resale price minus the 10% selling costs, your fee and repairs. This is the most to offer the seller.</dd>
+                  <dt>Seller payoff check</dt><dd>Shows when you enter a payoff. Tells you whether the suggested price is high enough to pay off the seller's loan. If not, the deal turns Renegotiate or Kill.</dd>
                   <dt>Buffer zone</dt><dd>Suggested price minus your actual contract price. Extra spread on top of your fee. Negative means you are over.</dd>
                   <dt>Your projected net</dt><dd>Your fee plus the buffer at your contract price.</dd>
                   <dt>Break-even resale price</dt><dd>The lowest resale price where you still cover the contract, fee and repairs after selling costs.</dd>
@@ -847,7 +852,7 @@
         <li><strong>Set your minimum cap rate.</strong> It starts at 10%. Check what investors in the area are actually paying and change it to match. This number drives your seller price ceiling.</li>
         <li><strong>Add the financing assumptions.</strong> Down payment, interest rate and loan term decide the mortgage payment, cash flow and cash-on-cash. Use your buyer&rsquo;s terms, not yours.</li>
         <li><strong>Pick the rent target.</strong> This sets the multiple used for the cash buyer&rsquo;s max offer. Use 2% in C-class areas, 1% to 1.5% in B and A areas.</li>
-        <li><strong>Read the four deal checks.</strong> Cash-on-cash of 10% or more, a BRRRR refinance that covers all-in cost, $10,000+ of equity before refinance, and rent at 1% or more of all-in cost. Two green checks is CLOSE IT. Three or four is a GREAT DEAL.</li>
+        <li><strong>Read the five deal checks.</strong> Cash-on-cash of 10% or more, a BRRRR refinance that covers all-in cost, $10,000+ of equity before refinance, rent at 1% or more of all-in cost, and a DSCR of 1.20x or more after the refinance. Three green checks is CLOSE IT. Four or five is a GREAT DEAL.</li>
         <li><strong>Check the seller price ceiling.</strong> That is the most you can offer the seller. If the seller&rsquo;s ask is above it, renegotiate, change the exit, or pass.</li>
       </ol>
 
@@ -950,7 +955,7 @@
     </section>
   </main>
 
-  <script src="/js/calculators.js?v=132"></script>
+  <script src="/js/calculators.js?v=133"></script>
   <script src="/js/arv-calculator.js?v=4"></script>
   <script src="/js/promo-popup.js?v=5" defer></script>
 </body>

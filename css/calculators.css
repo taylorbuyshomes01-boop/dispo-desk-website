@@ -2601,3 +2601,7 @@
   font-weight: 600;
   cursor: pointer;
 }
+
+.rental-deal-checks-grid > .rental-check-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
