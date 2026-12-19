@@ -9,6 +9,7 @@
 .color-key h2, .methodology h2 { font-size: 1.5rem; }
 .color-key ul { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; margin-top: 1rem; }
 .color-key li { display: flex; align-items: center; gap: .5rem; font-size: .9rem; }
+.color-key p { margin-top: 1rem; }
 .swatch { display: inline-block; flex: none; width: 1rem; height: 1rem; border-radius: .2rem; }
 .cities { background: #39ff14; } .hot-list { background: #1e9e5a; } .main-list { background: #2f6fde; }
 .hot { background: #d93f3f; } .warm { background: #f08c1a; } .mild { background: #d9b21f; }
