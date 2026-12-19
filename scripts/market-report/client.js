@@ -2,6 +2,7 @@ import { geoAlbersUsa, geoPath } from 'd3-geo';
 import { select } from 'd3-selection';
 import { zoom, zoomIdentity, zoomTransform } from 'd3-zoom';
 import { countyCsv } from './csv.mjs';
+import { nearestTouchDot } from './map-touch.mjs';
 
 const root = '/data/market-report/';
 const int = value => value == null ? 'Not reported' : Math.round(value).toLocaleString('en-US');
@@ -178,9 +179,34 @@ function map(id, rows, states, heat) {
     dot.addEventListener('click', () => { selectedPoint = point; show(true); });
     dot.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); show(true); } });
     layer.append(dot);
-    dots.push({ dot, radius });
+    dots.push({ dot, radius, point, show });
   }
-  container.append(controls, element('p', 'Select a dot to see its county. Use + or − to zoom, then drag the map to move around.', 'map-zoom-help'), canvas);
+  let touchStart = null;
+  svg.addEventListener('touchstart', event => {
+    if (event.touches.length !== 1) {
+      touchStart = null;
+      return;
+    }
+    const touch = event.touches[0];
+    touchStart = { id: touch.identifier, x: touch.clientX, y: touch.clientY };
+  }, { capture: true, passive: true });
+  svg.addEventListener('touchmove', event => {
+    if (!touchStart) return;
+    const touch = Array.from(event.touches).find(item => item.identifier === touchStart.id);
+    if (event.touches.length !== 1 || !touch || Math.hypot(touch.clientX - touchStart.x, touch.clientY - touchStart.y) > 10) touchStart = null;
+  }, { capture: true, passive: true });
+  svg.addEventListener('touchcancel', () => { touchStart = null; }, { capture: true, passive: true });
+  svg.addEventListener('touchend', event => {
+    const touch = touchStart && Array.from(event.changedTouches).find(item => item.identifier === touchStart.id);
+    touchStart = null;
+    if (!touch || event.touches.length) return;
+    const selected = nearestTouchDot(dots, zoomTransform(svg), svg.getBoundingClientRect(), touch.clientX, touch.clientY);
+    if (!selected) return;
+    event.preventDefault();
+    selectedPoint = selected.point;
+    selected.show(true);
+  }, { capture: true, passive: false });
+  container.append(controls, element('p', 'Tap or select a dot to see its county. Use + or − to zoom, then drag the map to move around.', 'map-zoom-help'), canvas);
 }
 function table(id, rows, heat, dataMonth) {
   const target = document.getElementById(`${id}-table`);
