@@ -19,9 +19,10 @@ years even when a newer population vintage is available.
 
 Edit `config.json` to adjust the city-screen state exclusions and disclosure
 notes. After changing browser code, run `npm run market:bundle` and commit the
-generated `js/market-report.js`. `npm run market:seed` imports the supplied
-November 2026 CSVs instead of downloading current data; the seed's original
-update date is unknown, and private-market fields and explanations are removed.
+generated `js/market-report.js`. `npm run market:seed` requires at least 15
+seed cities; the supplied November 2026 CSV contains only 10, so use the build
+command to produce the complete ranking. The seed's original update date is
+unknown, and private-market fields and explanations are removed on import.
 The local `market-report-seed/` directory is ignored by Git because the supplied
 CSV files contain private-market flags and should not be published.
 

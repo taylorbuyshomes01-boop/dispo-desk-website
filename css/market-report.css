@@ -35,6 +35,13 @@
 .map-zoom-controls button:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
 .map-zoom-level, .map-zoom-help { color: var(--muted-light); font-size: .85rem; }
 .map-zoom-help { margin-top: .5rem; }
+.map-canvas { position: relative; }
+.map-popup { position: absolute; z-index: 1; max-width: min(17rem, 100%); padding: .65rem 2rem .65rem .75rem; color: var(--text); background: #202020; border: 1px solid var(--accent); border-radius: .4rem; box-shadow: 0 .25rem .75rem #0009; pointer-events: none; }
+.map-popup.is-pinned { pointer-events: auto; }
+.map-popup strong, .map-popup-info { display: block; }
+.map-popup-info { margin-top: .2rem; font-size: .8rem; line-height: 1.4; }
+.map-popup-close { position: absolute; top: .25rem; right: .35rem; padding: 0 .25rem; color: var(--white); background: none; border: 0; font-size: 1.2rem; line-height: 1; }
+.map-popup-close:focus-visible { outline: 2px solid var(--white); }
 .report-map svg { display: block; width: 100%; height: auto; overflow: hidden; cursor: grab; }
 .report-map svg.is-zoomed { touch-action: none; }
 .report-map svg:active { cursor: grabbing; }

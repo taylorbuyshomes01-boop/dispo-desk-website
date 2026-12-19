@@ -15,6 +15,7 @@ const [main, hot, top10] = await Promise.all([
   readCsv('counties_nov2026.csv'), readCsv('hot_counties_nov2026.csv'), readCsv('top10_cities_nov2026.csv')
 ]);
 const seedCities = top10.map(clean);
+if (seedCities.length < 15) throw new Error('The seed contains fewer than 15 cities; run npm run market:build instead');
 score(seedCities, [
   { field: 'median_dom', weight: 30, lower: true },
   { field: 'median_list_price', weight: 25, lower: true },
@@ -24,7 +25,7 @@ score(seedCities, [
 const lists = {
   main: main.map(clean),
   hot: hot.map(row => ({ ...clean(row), tier: Number(row.heat_score) >= 80 ? 'Hot' : Number(row.heat_score) >= 60 ? 'Warm' : 'Mild' })),
-  top10: seedCities.map(row => {
+  top15: seedCities.slice(0, 15).map(row => {
     const explanation = why(row);
     const { score: unusedScore, scorePrecise, scoreParts, ...cleanRow } = row;
     return { ...cleanRow, why: explanation, rules: rules(cleanRow.state) };

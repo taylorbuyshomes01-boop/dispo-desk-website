@@ -28,7 +28,7 @@ jobs:
       - run: npm run market:build
       - name: Commit and push changed report data
         run: |
-          git add data/market-report/top10.json data/market-report/hot.json data/market-report/main.json market-report.html
+          git add data/market-report/top15.json data/market-report/hot.json data/market-report/main.json market-report.html
           if git diff --cached --quiet; then
             echo "Market report is unchanged."
             exit 0

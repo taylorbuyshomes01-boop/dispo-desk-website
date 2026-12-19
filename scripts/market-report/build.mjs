@@ -60,7 +60,7 @@ const newest = source.reduce((month, row) => row.month_date_yyyymm > month ? row
 const latest = source.filter(row => row.month_date_yyyymm === newest);
 let publishedMonth;
 try {
-  const existing = JSON.parse(await readFile(new URL('top10.json', reportDir), 'utf8'));
+  const existing = JSON.parse(await readFile(new URL('top15.json', reportDir), 'utf8'));
   publishedMonth = existing.dataMonth;
 } catch (error) {
   if (error.code !== 'ENOENT') throw error;
@@ -115,6 +115,7 @@ const counties = latest.map(row => {
 }).filter(Boolean);
 if (missingPopulation) console.warn(`${missingPopulation} Realtor.com counties could not be matched to Census population data`);
 const lists = makeLists(counties, cbsa);
+if (lists.top15.length < 15) throw new Error(`Only ${lists.top15.length} eligible cities; refusing to overwrite the top 15 report`);
 for (const [name, rows] of Object.entries(lists)) {
   if (!rows.length) throw new Error(`${name} list is empty; refusing to overwrite data`);
   const missing = rows.filter(row => row.lon == null || row.lat == null);

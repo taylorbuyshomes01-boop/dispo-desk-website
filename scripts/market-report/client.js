@@ -1,6 +1,7 @@
 import { geoAlbersUsa, geoPath } from 'd3-geo';
 import { select } from 'd3-selection';
 import { zoom, zoomIdentity, zoomTransform } from 'd3-zoom';
+import { countyCsv } from './csv.mjs';
 
 const root = '/data/market-report/';
 const int = value => value == null ? 'Not reported' : Math.round(value).toLocaleString('en-US');
@@ -48,6 +49,45 @@ function map(id, rows, states, heat) {
   const maxPop = Math.max(...rows.map(row => row.population || 0), 1);
   const dots = [];
   let selectedPoint = null;
+  let popupPoint = null;
+  let popupPinned = false;
+  const canvas = element('div', null, 'map-canvas');
+  const popup = element('div', null, 'map-popup');
+  const popupTitle = element('strong');
+  const popupInfo = element('span', null, 'map-popup-info');
+  const popupClose = element('button', '×', 'map-popup-close');
+  popupClose.type = 'button';
+  popupClose.setAttribute('aria-label', 'Close county details');
+  popup.setAttribute('role', 'group');
+  popup.setAttribute('aria-label', 'County details');
+  popup.hidden = true;
+  popup.append(popupTitle, popupInfo, popupClose);
+  canvas.append(svg, popup);
+  function hidePopup() {
+    popup.hidden = true;
+    popupPoint = null;
+    popupPinned = false;
+  }
+  function positionPopup() {
+    if (popup.hidden || !popupPoint) return;
+    const [x, y] = zoomTransform(svg).apply(popupPoint);
+    const bounds = svg.getBoundingClientRect();
+    const left = x / 960 * bounds.width;
+    const top = y / 600 * bounds.height;
+    const maxLeft = Math.max(0, bounds.width - popup.offsetWidth);
+    const maxTop = Math.max(0, bounds.height - popup.offsetHeight);
+    const popupTop = top - popup.offsetHeight - 10 >= 0 ? top - popup.offsetHeight - 10 : top + 10;
+    popup.style.left = `${Math.max(0, Math.min(maxLeft, left - popup.offsetWidth / 2))}px`;
+    popup.style.top = `${Math.max(0, Math.min(maxTop, popupTop))}px`;
+  }
+  popupClose.addEventListener('click', hidePopup);
+  container.addEventListener('keydown', event => {
+    if (event.key === 'Escape') hidePopup();
+  });
+  svg.addEventListener('click', event => {
+    if (event.target.tagName !== 'circle') hidePopup();
+  });
+  window.addEventListener('resize', positionPopup);
   const controls = element('div', null, 'map-zoom-controls');
   const mapName = heat ? 'hot list' : 'main screen';
   const zoomIn = element('button', '+');
@@ -65,7 +105,10 @@ function map(id, rows, states, heat) {
     .translateExtent([[0, 0], [960, 600]])
     .scaleExtent([1, 16])
     .on('start', event => {
-      if (event.sourceEvent) selectedPoint = null;
+      if (event.sourceEvent) {
+        selectedPoint = null;
+        hidePopup();
+      }
     })
     .on('zoom', event => {
       const { transform } = event;
@@ -76,6 +119,7 @@ function map(id, rows, states, heat) {
       zoomOut.disabled = transform.k <= 1;
       reset.disabled = transform.k <= 1;
       zoomLevel.textContent = `${Math.round(transform.k * 100)}%`;
+      positionPopup();
     });
   const selection = select(svg).call(behavior).on('wheel.zoom', null).on('dblclick.zoom', null);
   const changeZoom = factor => {
@@ -87,6 +131,7 @@ function map(id, rows, states, heat) {
   zoomOut.addEventListener('click', () => changeZoom(0.5));
   reset.addEventListener('click', () => {
     selectedPoint = null;
+    hidePopup();
     selection.call(behavior.transform, zoomIdentity);
   });
   zoomOut.disabled = true;
@@ -102,26 +147,42 @@ function map(id, rows, states, heat) {
     dot.setAttribute('class', `dot-${heat ? row.tier.toLowerCase() : 'main'}`);
     dot.setAttribute('tabindex', '0');
     dot.setAttribute('role', 'button');
-    const description = `${row.label}: population ${int(row.population)}, ${int(row.median_dom)} days, ${money(row.median_list_price)} median list price${heat ? `, ${row.tier}, heat score ${row.heat_score}` : ''}.`;
+    dot.setAttribute('data-fips', row.fips);
+    const countyName = `${row.county}, ${row.state}`;
+    const summary = `Population ${int(row.population)} · ${int(row.median_dom)} days on market · ${money(row.median_list_price)} median list price${heat ? ` · ${row.tier}, heat score ${row.heat_score}` : ''}`;
+    const description = `${countyName}: ${summary}.`;
     dot.setAttribute('aria-label', description);
     const title = document.createElementNS(ns, 'title');
     title.textContent = description;
     dot.append(title);
-    const show = () => { detail.textContent = description; };
-    dot.addEventListener('mouseenter', show);
+    const show = pin => {
+      if (popupPinned && !pin) return;
+      popupPoint = point;
+      popupPinned = pin;
+      popup.classList.toggle('is-pinned', pin);
+      popup.setAttribute('aria-hidden', String(!pin));
+      popupClose.tabIndex = pin ? 0 : -1;
+      popupTitle.textContent = countyName;
+      popupInfo.textContent = summary;
+      popup.hidden = false;
+      detail.textContent = description;
+      positionPopup();
+    };
+    dot.addEventListener('mouseenter', () => show(false));
+    dot.addEventListener('mouseleave', () => { if (!popupPinned) hidePopup(); });
     dot.addEventListener('focus', () => {
-      show();
       selectedPoint = point;
       if (zoomTransform(svg).k > 1) selection.call(behavior.translateTo, ...point);
+      show(true);
     });
-    dot.addEventListener('click', () => { selectedPoint = point; show(); });
-    dot.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); show(); } });
+    dot.addEventListener('click', () => { selectedPoint = point; show(true); });
+    dot.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); show(true); } });
     layer.append(dot);
     dots.push({ dot, radius });
   }
-  container.append(controls, element('p', 'Select a dot, then use + or − to zoom. After zooming, drag the map to move around.', 'map-zoom-help'), svg);
+  container.append(controls, element('p', 'Select a dot to see its county. Use + or − to zoom, then drag the map to move around.', 'map-zoom-help'), canvas);
 }
-function table(id, rows, heat) {
+function table(id, rows, heat, dataMonth) {
   const target = document.getElementById(`${id}-table`);
   const toolbar = element('div', null, 'table-toolbar');
   const label = element('label', 'Filter by state');
@@ -131,8 +192,30 @@ function table(id, rows, heat) {
   label.append(select);
   const toggle = element('button', 'Show all');
   toggle.type = 'button';
+  const download = element('button', 'Download all counties (CSV)');
+  download.type = 'button';
+  download.setAttribute('aria-label', `Download all ${heat ? 'hot list' : 'main screen'} counties as CSV`);
+  download.addEventListener('click', () => {
+    try {
+      const file = new Blob([countyCsv(rows)], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(file);
+      const link = element('a');
+      link.href = url;
+      link.download = `dispo-desk-${id}-counties-${dataMonth}.csv`;
+      link.hidden = true;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      console.error('Unable to download county list:', error);
+      const message = document.getElementById('report-error');
+      message.textContent = 'The county list could not be downloaded. Please try again.';
+      message.hidden = false;
+    }
+  });
   const count = element('span');
-  toolbar.append(label, toggle, count);
+  toolbar.append(label, toggle, download, count);
   const wrap = element('div', null, 'table-wrap');
   const tableNode = element('table');
   const head = element('thead');
@@ -201,7 +284,7 @@ async function load(file) {
   return response.json();
 }
 try {
-  const [top, hot, main, states] = await Promise.all(['top10.json', 'hot.json', 'main.json', 'us_states.json'].map(load));
+  const [top, hot, main, states] = await Promise.all(['top15.json', 'hot.json', 'main.json', 'us_states.json'].map(load));
   if (hot.dataMonth !== top.dataMonth || main.dataMonth !== top.dataMonth) throw new Error('Report data months do not match');
   const [year, month] = top.dataMonth.split('-').map(Number);
   const monthName = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(year, month - 1)));
@@ -217,8 +300,8 @@ try {
   ]);
   map('hot', hot.rows, states, true);
   map('main', main.rows, states, false);
-  table('hot', hot.rows, true);
-  table('main', main.rows, false);
+  table('hot', hot.rows, true, hot.dataMonth);
+  table('main', main.rows, false, main.dataMonth);
 } catch (error) {
   console.error('Unable to load market report:', error);
   const message = document.getElementById('report-error');

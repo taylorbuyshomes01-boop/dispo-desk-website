@@ -53,9 +53,23 @@ test('screens apply boundaries and top cities keep only the best eligible county
   assert.deepEqual(result.main.map(row => row.fips), ['01001', '01002', '01005']);
   assert.ok(result.hot.some(row => row.fips === '01004'));
   assert.ok(!result.hot.some(row => row.fips === '01005'));
-  assert.deepEqual(result.top10.map(row => row.fips), ['01001', '24510']);
-  assert.equal(result.top10[0].city, 'First, OH');
-  assert.match(result.top10[0].rules, /Ohio: written wholesaler disclosure required/);
+  assert.deepEqual(result.top15.map(row => row.fips), ['01001', '24510']);
+  assert.equal(result.top15[0].city, 'First, OH');
+  assert.match(result.top15[0].rules, /Ohio: written wholesaler disclosure required/);
+});
+
+test('city rankings include at most fifteen cities in score order', () => {
+  const states = ['OH', 'TX', 'MO', 'MD', 'NY', 'MI'];
+  const rows = Array.from({ length: 18 }, (_, i) => ({
+    fips: String(i).padStart(5, '0'), state: states[Math.floor(i / 3)], population: 600000,
+    median_dom: 30 + i, median_list_price: 200000 + i * 1000, new_listings: 500 - i,
+    pending_ratio: 1, pending_listings: 1
+  }));
+  const metros = new Map(rows.map(row => [row.fips, { code: row.fips, city: `City ${row.fips}` }]));
+  const cities = makeLists(rows, metros).top15;
+  assert.equal(cities.length, 15);
+  assert.deepEqual(cities.map(row => row.rank), Array.from({ length: 15 }, (_, i) => i + 1));
+  assert.ok(cities.every((row, i) => !i || cities[i - 1].wholesale_score >= row.wholesale_score));
 });
 
 test('city explanation uses supplied figures without private-market language', () => {

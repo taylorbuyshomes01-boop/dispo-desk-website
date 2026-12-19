@@ -118,9 +118,9 @@ export function makeLists(counties, cbsa) {
     states.set(row.state, (states.get(row.state) ?? 0) + 1);
     const { score: wholesale_score, scorePrecise, scoreParts, ...fields } = row;
     top.push({ ...fields, rank: top.length + 1, city: `${metro.city}, ${row.state}`, wholesale_score, why: why(row), rules: rules(row.state) });
-    if (top.length === 10) break;
+    if (top.length === 15) break;
   }
-  return { main, hot, top10: top };
+  return { main, hot, top15: top };
 }
 
 export function topTable(rows) {
@@ -134,14 +134,14 @@ export function topTable(rows) {
 
 export async function writeReport(lists, dataMonth, updatedAt) {
   let page = await readFile(pageUrl, 'utf8');
-  const start = '<!-- TOP10:START -->';
-  const end = '<!-- TOP10:END -->';
-  if (!page.includes(start) || !page.includes(end)) throw new Error('Top 10 HTML markers are missing');
-  let rendered = page.replace(/<!-- TOP10:START -->[\s\S]*?<!-- TOP10:END -->/, `${start}\n${topTable(lists.top10)}\n${end}`);
+  const start = '<!-- CITIES:START -->';
+  const end = '<!-- CITIES:END -->';
+  if (!page.includes(start) || !page.includes(end)) throw new Error('City table HTML markers are missing');
+  let rendered = page.replace(/<!-- CITIES:START -->[\s\S]*?<!-- CITIES:END -->/, `${start}\n${topTable(lists.top15)}\n${end}`);
   const reports = [];
   for (const [name, rows] of Object.entries(lists)) {
     if (!rows.length) throw new Error(`${name} list is empty`);
-    const url = new URL(`${name === 'top10' ? 'top10' : name}.json`, reportDir);
+    const url = new URL(`${name}.json`, reportDir);
     let previous;
     try { previous = JSON.parse(await readFile(url, 'utf8')); }
     catch (error) { if (error.code !== 'ENOENT') throw error; }
