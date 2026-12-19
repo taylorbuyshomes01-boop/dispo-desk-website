@@ -2593,7 +2593,8 @@ input[type="date"].form-input::-webkit-calendar-picker-indicator:hover {
   color: var(--white);
   box-shadow: 0 0 14px rgba(201,162,39,0.1);
 }
-.check-item input[type="checkbox"] {
+.check-item input[type="checkbox"],
+.check-item input[type="radio"] {
   accent-color: var(--gold);
   width: 15px; height: 15px;
   flex-shrink: 0;
@@ -3179,7 +3180,7 @@ input[type="date"].form-input::-webkit-calendar-picker-indicator:hover {
 }
 
 /* === RESPONSIVE — NAV (switches to hamburger before links wrap) === */
-@media (max-width: 1540px) {
+@media (max-width: 1600px) {
   .nav-links { display: none; }
   .nav-hamburger { display: flex; }
 }
