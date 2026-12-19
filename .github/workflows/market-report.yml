@@ -1,0 +1,40 @@
+name: Update market report
+
+on:
+  schedule:
+    - cron: '17 12 10 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: market-report-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run market:test
+      - run: npm run market:build
+      - name: Commit and push changed report data
+        run: |
+          git add data/market-report/top10.json data/market-report/hot.json data/market-report/main.json market-report.html
+          if git diff --cached --quiet; then
+            echo "Market report is unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update monthly market report"
+          git pull --rebase origin main
+          git push origin HEAD:main

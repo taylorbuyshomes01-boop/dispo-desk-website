@@ -1,0 +1,172 @@
+import { geoAlbersUsa, geoPath } from 'd3-geo';
+
+const root = '/data/market-report/';
+const int = value => value == null ? 'Not reported' : Math.round(value).toLocaleString('en-US');
+const money = value => value == null ? 'Not reported' : `$${int(value)}`;
+const pct = value => value == null ? 'Not reported' : `${value.toFixed(1)}%`;
+const ratio = value => value == null ? 'Not reported' : value.toFixed(2);
+const element = (tag, text, className) => {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+};
+const median = values => {
+  const sorted = values.filter(value => value != null).sort((a, b) => a - b);
+  if (!sorted.length) return null;
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+};
+function metrics(id, values) {
+  const container = document.getElementById(id);
+  for (const [label, value] of values) {
+    const tile = element('div', null, 'metric');
+    tile.append(element('strong', value), element('span', label));
+    container.append(tile);
+  }
+}
+function map(id, rows, states, heat) {
+  const container = document.getElementById(`${id}-map`);
+  const detail = document.getElementById(`${id}-map-detail`);
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 960 600');
+  svg.setAttribute('role', 'group');
+  svg.setAttribute('aria-label', `${heat ? 'Heat tiers' : 'Main screen'} county map. County dots can be selected for details.`);
+  const projection = geoAlbersUsa().fitExtent([[10, 10], [950, 590]], states);
+  const path = geoPath(projection);
+  for (const state of states.features) {
+    const shape = document.createElementNS(ns, 'path');
+    shape.setAttribute('d', path(state) || '');
+    shape.setAttribute('class', 'state');
+    svg.append(shape);
+  }
+  const maxPop = Math.max(...rows.map(row => row.population || 0), 1);
+  for (const row of rows) {
+    const point = row.lon != null && row.lat != null ? projection([row.lon, row.lat]) : null;
+    if (!point) continue;
+    const dot = document.createElementNS(ns, 'circle');
+    dot.setAttribute('cx', point[0]);
+    dot.setAttribute('cy', point[1]);
+    dot.setAttribute('r', String(2.5 + 7 * Math.sqrt((row.population || 0) / maxPop)));
+    dot.setAttribute('class', `dot-${heat ? row.tier.toLowerCase() : 'main'}`);
+    dot.setAttribute('tabindex', '0');
+    dot.setAttribute('role', 'button');
+    const description = `${row.label}: population ${int(row.population)}, ${int(row.median_dom)} days, ${money(row.median_list_price)} median list price${heat ? `, ${row.tier}, heat score ${row.heat_score}` : ''}.`;
+    dot.setAttribute('aria-label', description);
+    const title = document.createElementNS(ns, 'title');
+    title.textContent = description;
+    dot.append(title);
+    const show = () => { detail.textContent = description; };
+    dot.addEventListener('mouseenter', show);
+    dot.addEventListener('focus', show);
+    dot.addEventListener('click', show);
+    dot.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); show(); } });
+    svg.append(dot);
+  }
+  container.append(svg);
+}
+function table(id, rows, heat) {
+  const target = document.getElementById(`${id}-table`);
+  const toolbar = element('div', null, 'table-toolbar');
+  const label = element('label', 'Filter by state');
+  const select = element('select');
+  select.append(new Option('All states', ''));
+  for (const state of [...new Set(rows.map(row => row.state))].sort()) select.append(new Option(state, state));
+  label.append(select);
+  const toggle = element('button', 'Show all');
+  toggle.type = 'button';
+  const count = element('span');
+  toolbar.append(label, toggle, count);
+  const wrap = element('div', null, 'table-wrap');
+  const tableNode = element('table');
+  const head = element('thead');
+  const body = element('tbody');
+  const columns = [
+    ...(heat ? [['rank', 'Rank', int], ['label', 'County', String], ['heat_score', 'Heat score', int], ['tier', 'Tier', String]] : [['label', 'County', String]]),
+    ['state', 'State', String], ['population', 'Population', int], ['median_dom', 'Days on market', int],
+    ['median_list_price', 'Median list price', money], ['pending_ratio', 'Pending ratio', ratio],
+    ...(heat ? [['pending_reported', 'Pending reported', String]] : []),
+    ['price_yoy_pct', 'Price YoY', pct], ['dom_yoy_pct', 'DOM YoY', pct],
+    ['active_listings', 'Active listings', int], ['new_listings', 'New listings', int]
+  ];
+  let sortKey = heat ? 'rank' : 'median_dom';
+  let descending = false;
+  let showAll = false;
+  function render() {
+    head.replaceChildren();
+    const heading = element('tr');
+    for (const [key, title] of columns) {
+      const th = element('th');
+      th.scope = 'col';
+      if (key === sortKey) th.setAttribute('aria-sort', descending ? 'descending' : 'ascending');
+      const button = element('button', `${title}${key === sortKey ? (descending ? ' ↓' : ' ↑') : ''}`, 'sort-button');
+      button.type = 'button';
+      button.addEventListener('click', () => {
+        if (sortKey === key) descending = !descending;
+        else { sortKey = key; descending = false; }
+        render();
+      });
+      th.append(button);
+      heading.append(th);
+    }
+    head.append(heading);
+    const filtered = rows.filter(row => !select.value || row.state === select.value);
+    const sorted = [...filtered].sort((a, b) => {
+      const x = a[sortKey], y = b[sortKey];
+      if (x == null || y == null) return x == null ? (y == null ? 0 : 1) : -1;
+      const order = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y));
+      return (descending ? -order : order) || (sortKey === 'median_dom' ? (b.pending_ratio ?? -Infinity) - (a.pending_ratio ?? -Infinity) : 0);
+    });
+    const shown = showAll ? sorted : sorted.slice(0, 25);
+    body.replaceChildren();
+    for (const row of shown) {
+      const tr = element('tr');
+      for (const [key, , format] of columns) {
+        const cell = element(key === 'label' ? 'th' : 'td', row[key] == null ? 'Not reported' : format(row[key]));
+        if (key === 'label') cell.scope = 'row';
+        tr.append(cell);
+      }
+      body.append(tr);
+    }
+    count.textContent = `Showing ${shown.length} of ${filtered.length} counties`;
+    toggle.textContent = showAll ? 'Show top 25' : 'Show all';
+    toggle.hidden = filtered.length <= 25;
+  }
+  select.addEventListener('change', render);
+  toggle.addEventListener('click', () => { showAll = !showAll; render(); });
+  tableNode.append(head, body);
+  wrap.append(tableNode);
+  target.append(toolbar, wrap);
+  render();
+}
+async function load(file) {
+  const response = await fetch(root + file);
+  if (!response.ok) throw new Error(`${file}: HTTP ${response.status}`);
+  return response.json();
+}
+try {
+  const [top, hot, main, states] = await Promise.all(['top10.json', 'hot.json', 'main.json', 'us_states.json'].map(load));
+  if (hot.dataMonth !== top.dataMonth || main.dataMonth !== top.dataMonth) throw new Error('Report data months do not match');
+  const [year, month] = top.dataMonth.split('-').map(Number);
+  const monthName = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(year, month - 1)));
+  const updated = top.updatedAt ? new Date(top.updatedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }) : 'unavailable for supplied seed data';
+  document.getElementById('report-dates').textContent = `Data month: ${monthName} · Last updated: ${updated}`;
+  metrics('hot-metrics', [
+    ['Counties', int(hot.rows.length)], ['Median days on market', int(median(hot.rows.map(row => row.median_dom)))],
+    ...['Hot', 'Warm', 'Mild'].map(tier => [`${tier} counties`, int(hot.rows.filter(row => row.tier === tier).length)])
+  ]);
+  metrics('main-metrics', [
+    ['Counties', int(main.rows.length)], ['Median days on market', int(median(main.rows.map(row => row.median_dom)))],
+    ['Median list price', money(median(main.rows.map(row => row.median_list_price)))]
+  ]);
+  map('hot', hot.rows, states, true);
+  map('main', main.rows, states, false);
+  table('hot', hot.rows, true);
+  table('main', main.rows, false);
+} catch (error) {
+  console.error('Unable to load market report:', error);
+  const message = document.getElementById('report-error');
+  message.textContent = 'The interactive market data could not be loaded. Please try again later.';
+  message.hidden = false;
+}

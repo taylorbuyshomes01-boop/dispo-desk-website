@@ -1,0 +1,21 @@
+{
+  "name": "dispo-desk-market-report",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "market:seed": "node scripts/market-report/seed.mjs",
+    "market:build": "node scripts/market-report/build.mjs",
+    "market:bundle": "esbuild scripts/market-report/client.js --bundle --minify --format=esm --outfile=js/market-report.js",
+    "market:test": "node --test scripts/market-report/*.test.mjs"
+  },
+  "dependencies": {
+    "csv-parse": "^7.0.3",
+    "d3-geo": "^3.1.1",
+    "read-excel-file": "^5.8.8",
+    "topojson-client": "^3.1.0",
+    "us-atlas": "^3.0.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

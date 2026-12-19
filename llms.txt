@@ -21,6 +21,7 @@ Dispo Desk helps:
 ## Tools
 
 - [Wholesaler & Investor Deal Calculator](https://www.godispodesk.com/calculators): Free calculator for wholesale MAO and seller price ceiling, assignment fee, fix-and-flip profit, rental/BRRRR (NOI, cap rate, cash-on-cash, cash buyer maximum offer), wholetail, novation seller net, subject-to/seller-finance/wrap analysis, and multifamily review. Includes a fillable flipper's math guide.
+- [Wholesale Market Report](https://www.godispodesk.com/market-report): Monthly rankings of top wholesaling cities and counties, with listing prices, market activity, population data, and interactive maps.
 
 ## Blog
 

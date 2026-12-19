@@ -1,0 +1,53 @@
+.market-report { --city-accent: #39ff14; --hot-accent: #1e9e5a; --main-accent: #2f6fde; }
+.report-container { width: min(1200px, 100% - 2rem); margin: 0 auto; padding: 8rem 0 4rem; }
+.report-intro { max-width: 860px; }
+.report-intro p { margin-top: .75rem; }
+.report-intro a { text-decoration: underline; }
+.report-eyebrow { color: var(--gold-light); font-weight: 700; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; }
+.report-card { background: var(--card); border: 1px solid var(--border-light); border-radius: .75rem; padding: 1.25rem; }
+.color-key { margin-top: 2rem; }
+.color-key h2, .methodology h2 { font-size: 1.5rem; }
+.color-key ul { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; margin-top: 1rem; }
+.color-key li { display: flex; align-items: center; gap: .5rem; font-size: .9rem; }
+.swatch { display: inline-block; flex: none; width: 1rem; height: 1rem; border-radius: .2rem; }
+.cities { background: #39ff14; } .hot-list { background: #1e9e5a; } .main-list { background: #2f6fde; }
+.hot { background: #d93f3f; } .warm { background: #f08c1a; } .mild { background: #d9b21f; }
+.report-section { margin: 4rem 0; }
+.report-section > p:not(.report-eyebrow) { margin: .75rem 0 1.25rem; }
+.city-section { --accent: var(--city-accent); } .hot-section { --accent: var(--hot-accent); } .main-section { --accent: var(--main-accent); }
+.report-section h2 { border-left: .3rem solid var(--accent); padding-left: .8rem; font-size: clamp(1.7rem, 4vw, 2.8rem); }
+.table-wrap { overflow-x: auto; border: 1px solid var(--border-light); border-top: 3px solid var(--accent); border-radius: .5rem; }
+.market-report table { width: 100%; border-collapse: collapse; font-size: .875rem; text-align: left; }
+.market-report th, .market-report td { padding: .8rem; border-bottom: 1px solid var(--border-light); vertical-align: top; }
+.market-report thead th { color: var(--white); background: #202020; font-size: .75rem; white-space: nowrap; }
+.market-report tbody tr:last-child > * { border-bottom: 0; }
+.market-report tbody th { min-width: 9rem; color: var(--white); }
+.rank { display: inline-grid; place-items: center; min-width: 2rem; height: 2rem; border: 2px solid var(--city-accent); border-radius: 50%; font-weight: 700; }
+.city-section progress { display: block; width: 5rem; height: .35rem; margin-top: .4rem; accent-color: var(--city-accent); }
+.city-section td:nth-child(6), .city-section td:nth-child(7) { min-width: 13rem; }
+.disclaimer { color: var(--muted-light); font-size: .85rem; }
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .75rem; margin: 1rem 0; }
+.metric { background: var(--card); border: 1px solid var(--border-light); border-top: 3px solid var(--accent); border-radius: .5rem; padding: 1rem; }
+.metric strong { display: block; font-size: 1.4rem; } .metric span { color: var(--muted-light); font-size: .8rem; }
+.report-map svg { display: block; width: 100%; height: auto; }
+.report-map .state { fill: #343b3c; stroke: #8c9996; stroke-width: .8; }
+.report-map circle { stroke: #fff; stroke-width: .7; opacity: .9; cursor: pointer; }
+.report-map circle:focus { outline: none; stroke: #fff; stroke-width: 3; }
+.report-map .dot-hot { fill: #d93f3f; } .report-map .dot-warm { fill: #f08c1a; } .report-map .dot-mild { fill: #d9b21f; }
+.report-map .dot-main { fill: #2f6fde; }
+.map-detail { min-height: 1.75rem; color: var(--muted-light); font-size: .9rem; }
+.table-controls { margin-top: 1.5rem; }
+.table-toolbar { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-bottom: 1rem; }
+.table-toolbar label { display: flex; align-items: center; gap: .5rem; }
+.table-toolbar select { color: var(--white); background: var(--card); border: 1px solid var(--border-light); border-radius: .3rem; padding: .6rem; }
+.table-toolbar button { color: var(--white); background: var(--card); border: 1px solid var(--accent); border-radius: .3rem; padding: .6rem .9rem; }
+.sort-button { color: inherit; background: none; border: 0; font: inherit; text-align: left; }
+.sort-button:hover, .sort-button:focus-visible { text-decoration: underline; }
+.methodology p { margin-top: 1rem; } .report-cta { text-align: center; padding: 4rem 0 1rem; }
+.report-cta .cta-btns { margin-top: 1.5rem; }
+.report-error { padding: 1rem; border: 1px solid #d93f3f; }
+@media (max-width: 600px) {
+  .report-container { padding-top: 7rem; }
+  .report-section { margin: 3rem 0; }
+  .report-card { padding: 1rem; }
+}

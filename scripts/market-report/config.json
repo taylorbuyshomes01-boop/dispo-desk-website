@@ -1,0 +1,9 @@
+{
+  "excludedStates": ["PA", "IL", "VA", "IA", "OR", "CT", "SC", "NE", "KY"],
+  "disclosureStates": {
+    "OH": "Ohio",
+    "MO": "Missouri",
+    "MD": "Maryland",
+    "TX": "Texas"
+  }
+}

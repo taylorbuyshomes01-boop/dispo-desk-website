@@ -2,3 +2,5 @@
 Thumbs.db
 server/node_modules/
 server/.env
+node_modules/
+market-report-seed/
