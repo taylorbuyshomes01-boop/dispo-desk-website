@@ -1,6 +1,8 @@
 (function () {
   'use strict';
 
+  const wholetailDefaultProfit = 45000;
+  const novationDefaultDiscount = 3;
   const strategies = {
     flip: {
       title: 'Flip calculator',
@@ -39,7 +41,7 @@
       description: 'Model a light clean-up and resale using current market value as-is, without a full renovation budget.',
       fields: [
         ['resaleDiscount', 'Quick-sale discount', 3, '%', 'Days on market are critical: cash buyers generally want to be in and out within 60 days. Check local DOM; longer DOM calls for a deeper quick-sale discount. Rule of thumb: about 3% at 30–60 days, 5% at 60–90 days, and 7–10% at 120+ days. Use local comps to guide other timeframes.'],
-        ['targetProfit', 'Minimum project profit', 35000, '$', 'Your minimum profit after project costs and your fee. Starts at $35,000 and can be adjusted. The deal decision and the Suggested Max Seller Offer both use this number.'],
+        ['targetProfit', 'Minimum project profit', wholetailDefaultProfit, '$', 'Your minimum profit after project costs and your fee. Starts at $45,000 and can be adjusted. The deal decision and the Suggested Max Seller Offer both use this number.'],
         ['resaleCosts', 'Resale costs', 9, '%', 'Suggested starting minimum: 9% (6% agent fees + 2% closing costs + 1% concessions), applied to resale. Auto-populates at 9%; editable as needed.'],
         ['loanPoints', 'Loan points (lender fee)', 0, '%', 'Optional. Points you pay the lender up front, as a percent of the amount borrowed. Leave at 0 if none. You can change it.', 0, 10],
         ['loanInterestRate', 'Loan interest rate (yearly)', 0, '%', 'Optional. Yearly interest rate on the money you borrow. Leave at 0 if you pay cash. You can change it.', 0, 30],
@@ -51,7 +53,7 @@
       title: 'Novation calculator',
       description: 'Typical transaction costs average about 10%: 2% seller closing costs, 6% realtor fees, and 2% buyer concessions. Keep the suggested figures for the taught 0.90 Novation estimate, and adjust for deal-specific costs.',
       fields: [
-        ['resaleDiscount', 'Quick-sale discount', 1, '%', 'Suggested discount: 1% below CMV to price under market for a faster sale. Auto-fills at 1%; editable as needed.', 0],
+        ['resaleDiscount', 'Quick-sale discount', novationDefaultDiscount, '%', 'Suggested discount: 3% below CMV to price under market for a faster sale. Auto-fills at 3%; enter any number. Values below 0% or above 100% can produce unrealistic estimates.'],
         ['agentCommission', 'Agent commissions', 6, '%', 'Suggested starting rate: 6% of the resale price.'],
         ['concessions', 'Concessions (retail buyer rebates)', 2, '%', 'Retail buyer rebates paid at resale. Suggested rate: 2%; auto-populates at 2%.'],
         ['sellerPayoff', 'Seller payoff (mortgage and liens)', 0, '$', 'What the seller still owes: mortgage balance plus any liens. Used to show what the seller walks away with and to warn if your contract price does not cover the payoff. Leave at $0 if unknown.']
@@ -483,6 +485,7 @@
 
   function readNumber(element) {
     const parsed = Number(element.value);
+    if (element.hasAttribute('data-allow-any-number')) return Number.isFinite(parsed) ? parsed : 0;
     const minAttribute = element.getAttribute('min');
     const maxAttribute = element.getAttribute('max');
     const minimum = minAttribute === null || minAttribute === '' ? 0 : Number(minAttribute);
@@ -1050,7 +1053,7 @@
         [
           'Suggested seller Novation price (contract price to seller)',
           amount(suggestedSellerNet),
-          `Quick-sale resale after a ${percent(options.resaleDiscount)} discount, less ${percent(suggestedSellerCostsRate)} combined seller closing costs, agent commissions, and concessions (applied to the resale price), the Novation fee, and Misc Budget (${amount(deal.repairs)}).`,
+          `Quick-sale resale after a ${options.resaleDiscount}% discount, less ${percent(suggestedSellerCostsRate)} combined seller closing costs, agent commissions, and concessions (applied to the resale price), the Novation fee, and Misc Budget (${amount(deal.repairs)}).`,
           'is-suggested-seller-price'
         ],
         [`Holding costs (${percent(deal.holding)} of contract)`, amount(holdingCosts)],
@@ -1652,7 +1655,8 @@
       wrapper.dataset.costGroup = group || '';
       if (strategy === 'rental' && key === 'monthlyRent') wrapper.classList.add('is-required-field');
       const id = `strategy-${key}`;
-      const step = unit === '$' || unit === 'units' || unit === 'months' ? '1' : '0.1';
+      const allowAnyNumber = strategy === 'novation' && key === 'resaleDiscount';
+      const step = allowAnyNumber ? 'any' : unit === '$' || unit === 'units' || unit === 'months' ? '1' : '0.1';
       const marker = unit === '$' ? '$' : unit;
       const minimum = minValue === undefined ? (unit === 'years' || unit === 'units' ? '1' : '0') : String(minValue);
       const maximum = maxValue === undefined ? (unit === '%' ? '100' : '') : String(maxValue);
@@ -1702,7 +1706,7 @@
       wrapper.innerHTML = `<label for="${id}">${label}</label>
         <div class="strategy-input-wrap">
           <span aria-hidden="true">${marker}</span>
-          <input id="${id}" data-strategy-value="${key}" type="number" min="${minimum}" max="${maximum}" step="${step}" inputmode="decimal" value="${initial}">
+          <input id="${id}" data-strategy-value="${key}" type="number" ${allowAnyNumber ? 'data-allow-any-number' : `min="${minimum}" max="${maximum}"`} step="${step}" inputmode="decimal" value="${initial}">
         </div>
         ${hint ? `<small>${hint}</small>` : ''}`;
       strategyFields.appendChild(wrapper);
@@ -2522,8 +2526,8 @@
       buyerAgentFee: 0, refinanceCostRate: 0,
       ...(rentalSnapshot || {})
     };
-    const wholetailOptions = { resaleDiscount: 3, targetProfit: 35000, resaleCosts: 9, ...(strategySnapshots.wholetail || {}) };
-    const novationOptions = { resaleDiscount: 1, agentCommission: 6, concessions: 2, sellerPayoff: 0, ...(strategySnapshots.novation || {}) };
+    const wholetailOptions = { resaleDiscount: 3, targetProfit: wholetailDefaultProfit, resaleCosts: 9, ...(strategySnapshots.wholetail || {}) };
+    const novationOptions = { resaleDiscount: novationDefaultDiscount, agentCommission: 6, concessions: 2, sellerPayoff: 0, ...(strategySnapshots.novation || {}) };
     compareResults.replaceChildren(
       renderCompareCard('Flip', flipResult(deal, flipOptions), 'flip'),
       renderCompareCard('Rental', rentalResult({
@@ -2912,9 +2916,14 @@
     rehabLevelSelect.value = '25';
     document.querySelector('[data-common="repairs"]').value = '0';
     selectStrategy('compare');
+    delete strategySnapshots.wholetail;
+    delete strategySnapshots.novation;
+    wholetailFee = 5000;
+    novationFee = 35000;
     novationClosingRate = 2;
     rentalClosingRate = 2;
     rentalHoldingRate = 3;
+    update();
     status.textContent = 'Deal inputs reset to the starting values.';
   });
 
