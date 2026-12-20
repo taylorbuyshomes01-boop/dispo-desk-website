@@ -19,7 +19,8 @@ const REP_USER_IDS = {
   'Taylor Ford':    'hTCOpKGZPV0oVBWg7BNK',
   'Moe S':          'sEoUluGW3fwH9dDt0VbE',
   'Kevin Stevens':  'KiomMhzcQsmIM0vtEIBN',
-  'Marc K':         'zsJf1WN16W6vgkh9Nn3r'
+  'Marc K':         'zsJf1WN16W6vgkh9Nn3r',
+  'Dispo Joe':      '5kOcz2SL3cATtEz5ohxZ'
   /* "Other" intentionally has no mapping — leaves the contact unassigned for manual routing */
 };
 
