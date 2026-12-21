@@ -343,6 +343,8 @@
   let novationRepairBudget = 0;
   let novationFee = 35000;
   let wholetailFee = 5000;
+  let rentalFee = 15000;
+  let sharedAssignmentFee = 15000;
   let rentalSnapshot = null;
   const strategySnapshots = {};
   let nonNovationClosingRate = Number(closingCostInput.value);
@@ -383,7 +385,6 @@
     maximumFractionDigits: 2
   });
   const assignmentFeeDefaults = { flip: 25000, rental: 15000, wholetail: 5000, novation: 35000 };
-  const assignmentFeeMinimums = { rental: 5000 };
   const novationRehabOptions = [
     { value: '5000', label: 'Light - $5,000' },
     { value: '10000', label: 'Medium - $10,000' },
@@ -513,32 +514,34 @@
     return deal.contract * (deal.closing + deal.holding) / 100;
   }
 
-  function applyAssignmentFeeMinimum(strategy) {
+  function applyAssignmentFeeSettings(strategy) {
     const suggestedFee = assignmentFeeDefaults[strategy];
+    assignmentFeeInput.min = '0';
+    assignmentFeeInput.step = independentTabs.includes(strategy) ? 'any' : '500';
     if (suggestedFee === undefined) {
-      assignmentFeeInput.min = '0';
       assignmentFeeGuidance.textContent = strategy === 'compare'
-        ? `Auto-fill: Flip ${amount(assignmentFeeDefaults.flip)}, Rental ${amount(assignmentFeeDefaults.rental)}, Wholetail ${amount(assignmentFeeDefaults.wholetail)}. Flip and Wholetail accept any amount; Rental minimum: ${amount(assignmentFeeMinimums.rental)}.`
+        ? `Auto-fill: Flip ${amount(assignmentFeeDefaults.flip)}, Rental ${amount(assignmentFeeDefaults.rental)}, Wholetail ${amount(assignmentFeeDefaults.wholetail)}, Novation ${amount(assignmentFeeDefaults.novation)}. Customize each independent fee on its tab.`
         : `No preset assignment fee applies to ${strategy} deals; enter a custom amount.`;
       return;
     }
 
-    const minimumFee = assignmentFeeMinimums[strategy];
-    assignmentFeeInput.min = String(minimumFee === undefined ? 0 : minimumFee);
-    if (!assignmentFeeWasManuallyEdited) {
+    if (strategy === 'rental') {
+      assignmentFeeInput.value = String(rentalFee);
+    } else if (strategy === 'wholetail') {
+      assignmentFeeInput.value = String(wholetailFee);
+    } else if (strategy === 'novation') {
+      assignmentFeeInput.value = String(novationFee);
+    } else if (!assignmentFeeWasManuallyEdited) {
       assignmentFeeInput.value = String(suggestedFee);
-    } else if (minimumFee !== undefined && Number(assignmentFeeInput.value) < minimumFee) {
-      assignmentFeeInput.value = String(minimumFee);
-      assignmentFeeWasManuallyEdited = false;
     }
     assignmentFeeGuidance.textContent = strategy === 'wholetail'
       ? `Wholetail fee auto-fills to ${amount(suggestedFee)}. Type any amount to override it; there is no minimum.`
       : strategy === 'flip'
         ? `Flip fee auto-fills to ${amount(suggestedFee)}. Type any amount to override it; there is no minimum.`
       : strategy === 'rental'
-        ? `Rental fee auto-fills to ${amount(suggestedFee)}; the minimum is ${amount(minimumFee)}. Type any amount at or above the minimum.`
+        ? `Rental fee auto-fills to ${amount(suggestedFee)}. Type any non-negative amount to override it.`
       : strategy === 'novation'
-        ? `Suggested minimum Novation fee: ${amount(suggestedFee)}. The field starts at this amount; lower or higher custom fees are allowed.`
+        ? `Novation fee auto-fills to ${amount(suggestedFee)}. Type any non-negative amount to override it.`
         : '';
   }
 
@@ -2534,6 +2537,7 @@
         ...deal,
         arv: tabDealValue('rental', 'arv'),
         cmv: tabDealValue('rental', 'cmv'),
+        fee: rentalFee,
         repairs: rentalRepairOverride === null ? deal.repairs : rentalRepairOverride,
         closing: rentalClosingRate,
         holding: rentalHoldingRate
@@ -2572,8 +2576,13 @@
     if (['flip', 'wholetail', 'novation'].includes(previousStrategy)) {
       strategySnapshots[previousStrategy] = strategyValues();
     }
+    if (independentTabs.includes(previousStrategy) && strategy !== previousStrategy) {
+      if (previousStrategy === 'rental') rentalFee = readNumber(assignmentFeeInput);
+      else if (previousStrategy === 'wholetail') wholetailFee = readNumber(assignmentFeeInput);
+      else novationFee = readNumber(assignmentFeeInput);
+      assignmentFeeInput.value = String(sharedAssignmentFee);
+    }
     if (previousStrategy === 'wholetail' && strategy !== 'wholetail') {
-      wholetailFee = readNumber(assignmentFeeInput);
       repairBudgetInput.value = String(nonWholetailRepairBudget);
     }
     if (previousStrategy === 'rental' && strategy !== 'rental') {
@@ -2586,11 +2595,13 @@
     }
     if (previousStrategy === 'novation' && strategy !== 'novation') {
       repairBudgetInput.value = String(nonWholetailRepairBudget);
-      novationFee = readNumber(assignmentFeeInput);
       novationClosingRate = readNumber(closingCostInput);
       closingCostInput.value = String(nonNovationClosingRate);
       novationHoldingRate = readNumber(holdingCostInput);
       holdingCostInput.value = String(nonNovationHoldingRate);
+    }
+    if (independentTabs.includes(strategy) && strategy !== previousStrategy) {
+      sharedAssignmentFee = readNumber(assignmentFeeInput);
     }
     if (strategy === 'wholetail' && previousStrategy !== 'wholetail') {
       nonWholetailRepairBudget = readNumber(repairBudgetInput);
@@ -2668,7 +2679,7 @@
           ? 'Auto-populates at $0. Suggested budget: $5,000 for POD, relocation costs, or minor repairs such as pressure washing and house cleaning. Add this amount to cash needed up front.'
           : 'Enter the repair budget for this deal, or use the Quick rehab estimate below.';
     updateQuickRehabOptions(strategy);
-    applyAssignmentFeeMinimum(strategy);
+    applyAssignmentFeeSettings(strategy);
     tabs.forEach((tab) => {
       tab.id = `tab-${tab.dataset.strategy}`;
       const controlledPanel = tab.dataset.strategy === 'compare'
@@ -2726,13 +2737,16 @@
     input.addEventListener('input', () => {
       const enteredValue = input.value;
       if (input.type === 'number' && input.value !== '') {
-        // Only correct values that are out of range or have a leading zero; leave everything else
-        // alone so the field does not rewrite what is being typed or move the cursor.
+        // Avoid rewriting manually edited prices and moving their cursor for leading zeros.
         const clamped = readNumber(input);
-        if (Number(input.value) !== clamped || /^0\d/.test(input.value)) input.value = String(clamped);
+        const isPrice = input.dataset.common === 'ask' || input.dataset.common === 'contract';
+        if (Number(input.value) !== clamped || (!isPrice && /^0\d/.test(input.value))) input.value = String(clamped);
       }
       if (input === assignmentFeeInput && enteredValue !== '') {
-        assignmentFeeWasManuallyEdited = Number(enteredValue) === Number(input.value);
+        if (activeStrategy === 'rental') rentalFee = readNumber(input);
+        else if (activeStrategy === 'wholetail') wholetailFee = readNumber(input);
+        else if (activeStrategy === 'novation') novationFee = readNumber(input);
+        else assignmentFeeWasManuallyEdited = Number(enteredValue) === Number(input.value);
       }
       if (input.dataset.common === 'arv' || input.dataset.common === 'cmv') {
         const entered = readNumber(input);
@@ -2755,14 +2769,6 @@
       }
       update();
     });
-  });
-  assignmentFeeInput.addEventListener('change', () => {
-    const minimumFee = assignmentFeeMinimums[activeStrategy];
-    if (minimumFee === undefined) return;
-    if (assignmentFeeInput.value !== '' && readNumber(assignmentFeeInput) >= minimumFee) return;
-    assignmentFeeInput.value = String(minimumFee);
-    assignmentFeeWasManuallyEdited = false;
-    update();
   });
   strategyFields.addEventListener('input', (event) => {
     const input = event.target;
@@ -2868,6 +2874,8 @@
     rentalRepairOverride = null;
     wholetailBaseRepairBudget = 5000;
     wholetailFee = 5000;
+    rentalFee = 15000;
+    sharedAssignmentFee = 15000;
     rentalSnapshot = null;
     Object.keys(strategySnapshots).forEach((key) => { delete strategySnapshots[key]; });
     nonWholetailRepairBudget = 0;

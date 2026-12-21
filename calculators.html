@@ -177,7 +177,7 @@
           <label for="deal-ask">Seller's Asking Price</label>
           <div class="calc-input-with-prefix">
             <span>$</span>
-            <input id="deal-ask" data-common="ask" type="number" min="0" step="1000" inputmode="decimal" value="0">
+            <input id="deal-ask" data-common="ask" type="number" min="0" step="any" inputmode="decimal" value="0">
           </div>
           <small>Reference price checked against Flip, Rental, and Wholetail Close It thresholds; it does not fill the contract price.</small>
           <div class="seller-ask-decision" id="seller-ask-decision" role="status" aria-live="polite" hidden></div>
@@ -186,7 +186,7 @@
           <label for="deal-contract">Actual Contract Price to Seller</label>
           <div class="calc-input-with-prefix">
             <span>$</span>
-            <input id="deal-contract" data-common="contract" type="number" min="0" step="1000" inputmode="decimal" value="0">
+            <input id="deal-contract" data-common="contract" type="number" min="0" step="any" inputmode="decimal" value="0">
           </div>
           <small>This is your actual negotiated price to the seller for your final numbers.</small>
         </div>
@@ -563,6 +563,7 @@
                 <h4>Inputs</h4>
                 <dl>
                   <dt>Expected monthly rent</dt><dd>Rent before any vacancy.</dd>
+                  <dt>Assignment fee</dt><dd>Starts at $15,000; enter any non-negative amount.</dd>
                   <dt>Vacancy allowance</dt><dd>Income held back for empty months and non-payment.</dd>
                   <dt>Operating expenses</dt><dd>Taxes, insurance, repairs, management and reserves as a % of rent (35% by default).</dd>
                   <dt>Minimum cap rate</dt><dd>Used to work out the highest price the rent can support.</dd>
@@ -620,7 +621,7 @@
                 <dl>
                   <dt>CMV and quick-sale discount</dt><dd>Value of the house and how far under it you list for a faster sale (3% by default, editable).</dd>
                   <dt>Agent commissions, concessions and seller closing costs</dt><dd>6% commission, 2% buyer rebates and 2% seller closing costs (10% together by default). All three come off the resale price.</dd>
-                  <dt>Novation fee</dt><dd>Your fee for running the sale.</dd>
+                  <dt>Novation fee</dt><dd>Your fee for running the sale. Starts at $35,000; type any non-negative amount.</dd>
                   <dt>Seller payoff (mortgage and liens)</dt><dd>What the seller still owes. Leave $0 if unknown.</dd>
                 </dl>
                 <h4>Results</h4>
@@ -955,7 +956,7 @@
     </section>
   </main>
 
-  <script src="/js/calculators.js?v=134"></script>
+  <script src="/js/calculators.js?v=135"></script>
   <script src="/js/arv-calculator.js?v=4"></script>
   <script src="/js/promo-popup.js?v=5" defer></script>
 </body>
