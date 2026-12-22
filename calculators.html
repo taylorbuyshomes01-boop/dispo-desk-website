@@ -135,7 +135,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/styles.css?v=91">
-  <link rel="stylesheet" href="/css/calculators.css?v=44">
+  <link rel="stylesheet" href="/css/calculators.css?v=45">
 </head>
 <body class="calculators-page">
   <header class="calc-appbar">
@@ -217,7 +217,7 @@
             <label for="deal-arv">After-repair value</label>
             <div class="calc-input-with-prefix calc-input-compact">
               <span>$</span>
-              <input id="deal-arv" data-common="arv" type="number" min="0" step="1000" inputmode="decimal" value="0">
+              <input id="deal-arv" data-common="arv" type="number" min="0" step="any" inputmode="decimal" value="0">
             </div>
             <small>Starts from the Flip tab. Changing it on Rental, Wholetail or Novation only changes that tab.</small>
           </div>
@@ -225,7 +225,7 @@
             <label for="deal-cmv">CMV (current market value, as-is)</label>
             <div class="calc-input-with-prefix calc-input-compact">
               <span>$</span>
-              <input id="deal-cmv" data-common="cmv" type="number" min="0" step="1000" inputmode="decimal" value="0">
+              <input id="deal-cmv" data-common="cmv" type="number" min="0" step="any" inputmode="decimal" value="0">
             </div>
             <small>Starts from the Flip tab. Changing it on Wholetail or Novation only changes that tab. Kept separate from ARV.</small>
           </div>
@@ -233,7 +233,7 @@
             <label for="deal-fee">Assignment / deal fee</label>
             <div class="calc-input-with-prefix">
               <span>$</span>
-              <input id="deal-fee" data-common="fee" type="number" min="0" step="500" inputmode="decimal" value="15000">
+              <input id="deal-fee" data-common="fee" type="number" min="0" step="any" inputmode="decimal" value="15000">
             </div>
             <small id="deal-fee-guidance">Fee suggestions and minimums update by calculator strategy.</small>
           </div>
@@ -241,7 +241,7 @@
             <label for="deal-repairs">Repair budget</label>
             <div class="calc-input-with-prefix">
               <span>$</span>
-              <input id="deal-repairs" data-common="repairs" type="number" min="0" step="500" inputmode="decimal" value="0" aria-describedby="repair-budget-guidance">
+              <input id="deal-repairs" data-common="repairs" type="number" min="0" step="any" inputmode="decimal" value="0" aria-describedby="repair-budget-guidance">
             </div>
             <small id="repair-budget-guidance">This field auto-populates with your Fix &amp; Flip rehab estimate. For a different rehab budget, use the Quick rehab estimate below.</small>
           </div>
@@ -260,7 +260,7 @@
           <div class="calc-field" id="deal-closing-field">
             <label for="deal-closing">Buyer-side closing costs</label>
             <div class="calc-input-with-unit calc-input-compact">
-              <input id="deal-closing" data-common="closing" type="number" min="1" max="3" step="0.25" inputmode="decimal" value="2" aria-describedby="buyer-closing-guidance">
+              <input id="deal-closing" data-common="closing" type="number" min="1" max="3" step="any" inputmode="decimal" value="2" aria-describedby="buyer-closing-guidance">
               <span>%</span>
             </div>
             <small id="buyer-closing-guidance">Auto-fills at 2%; enter 1–3%. On a wholesale deal, the buyer pays both buyer- and seller-side closing costs, plus the transaction coordinator (TC) fee. For subject-to transactions, expect $2,500–$4,000 in closing costs, depending on the city and state.</small>
@@ -268,7 +268,7 @@
           <div class="calc-field" id="deal-holding-field">
             <label for="deal-holding">Holding costs</label>
             <div class="calc-input-with-unit">
-              <input id="deal-holding" data-common="holding" type="number" min="0" max="100" step="0.25" inputmode="decimal" value="3" aria-describedby="holding-cost-guidance">
+              <input id="deal-holding" data-common="holding" type="number" min="0" max="100" step="any" inputmode="decimal" value="3" aria-describedby="holding-cost-guidance">
               <span>%</span>
             </div>
             <small id="holding-cost-guidance">Adjust this editable percentage to the rehab scope. Basic paint/touch-up or move-in-ready deals: at least 3% and allow a 45–60 day hold. Full or heavier rehabs: 5% or more and longer holds before rent or resale. Holding costs include property taxes, insurance, power, water, gas, lawn maintenance, and other upkeep until rented or sold.</small>
@@ -443,7 +443,7 @@
                 <option value="extreme">Extreme heat / cold</option>
               </select><small>Phoenix, Minneapolis, Detroit: up to $25K.</small></div>
             <div class="calc-field"><label for="arv-highest">Highest sale in the area (optional)</label>
-              <div class="calc-input-with-prefix"><span>$</span><input id="arv-highest" data-arv-setting type="number" min="0" step="1000" inputmode="decimal" value=""></div>
+              <div class="calc-input-with-prefix"><span>$</span><input id="arv-highest" data-arv-setting type="number" min="0" step="any" inputmode="decimal" value=""></div>
               <small>Caps ARV at highest sale + 10% (largest-house rule).</small></div>
             <div class="calc-field arv-industrial" id="arv-industrial-field">
               <div class="arv-industrial-row">
@@ -472,7 +472,7 @@
                     </optgroup>
                   </select></div>
                 <div class="calc-field"><label for="arv-industrial-pct">Deduction %</label>
-                  <div class="calc-input-with-unit"><input id="arv-industrial-pct" type="number" min="0" max="100" step="0.5" inputmode="decimal" value="0" disabled><span>%</span></div></div>
+                  <div class="calc-input-with-unit"><input id="arv-industrial-pct" type="number" min="0" max="100" step="any" inputmode="decimal" value="0" disabled><span>%</span></div></div>
               </div>
               <small id="arv-industrial-help">Pick a location to see the suggested range.</small>
               <div class="arv-warning" id="arv-contam-warning" role="alert" hidden>Known contamination is a disclosure issue that can kill the deal. Confirm it with the seller, the title company, and an environmental check before you contract.</div>
@@ -539,6 +539,7 @@
                 <h4>Inputs</h4>
                 <dl>
                   <dt>ARV</dt><dd>What the house sells for after repairs. Everything starts from this number.</dd>
+                  <dt>Repair budget</dt><dd>Starts with the rehab estimate; enter a different amount or change the rehab scope to use the estimate again.</dd>
                   <dt>Buyer target net profit</dt><dd>The profit % of ARV your end buyer wants to keep.</dd>
                   <dt>Agent fee on resale / Second closing costs</dt><dd>What the buyer pays to sell it (6% agent plus 3% closing and concessions = 9% by default).</dd>
                   <dt>1st closing and holding %</dt><dd>Costs of buying and carrying the house. 2% closing and 3% holding by default.</dd>
@@ -956,8 +957,8 @@
     </section>
   </main>
 
-  <script src="/js/calculators.js?v=135"></script>
-  <script src="/js/arv-calculator.js?v=4"></script>
+  <script src="/js/calculators.js?v=137"></script>
+  <script src="/js/arv-calculator.js?v=6"></script>
   <script src="/js/promo-popup.js?v=5" defer></script>
 </body>
 </html>

@@ -55,9 +55,9 @@
     } else if (type === 'text') {
       control = `<input id="${id}" data-f="${key}" type="text" autocomplete="off">`;
     } else if (type === 'money') {
-      control = `<div class="calc-input-with-prefix"><span>$</span><input id="${id}" data-f="${key}" type="number" min="0" step="1000" inputmode="decimal" placeholder="0"></div>`;
+      control = `<div class="calc-input-with-prefix"><span>$</span><input id="${id}" data-f="${key}" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></div>`;
     } else {
-      control = `<input id="${id}" data-f="${key}" type="number" min="0" step="${type === 'decimal' ? '0.1' : '1'}" inputmode="decimal" placeholder="0">`;
+      control = `<input id="${id}" data-f="${key}" type="number" min="0" step="${type === 'decimal' ? 'any' : '1'}" inputmode="decimal" placeholder="0">`;
     }
     return `<div class="calc-field${key === 'label' ? ' arv-wide' : ''}"><label for="${id}">${label}</label>${control}</div>`;
   }
@@ -380,6 +380,18 @@
   panel.querySelectorAll('[data-arv-setting]').forEach((el) => {
     el.addEventListener('input', render);
     el.addEventListener('change', render);
+  });
+  panel.addEventListener('change', (event) => {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement) || input.type !== 'number' || input.value === '') return;
+    const value = Number(input.value);
+    const min = input.min === '' ? -Infinity : Number(input.min);
+    const max = input.max === '' ? Infinity : Number(input.max);
+    const clamped = Math.min(max, Math.max(min, value));
+    if (value !== clamped) {
+      input.value = String(clamped);
+      render();
+    }
   });
 
   document.getElementById('arv-add-comp').addEventListener('click', () => {

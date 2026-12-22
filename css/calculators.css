@@ -1219,7 +1219,6 @@
   border-color: rgba(76, 195, 112, 0.45);
 }
 
-.calculator-layout.is-flip .shared-repairs,
 .calculator-layout.is-flip .calc-estimator {
   display: none;
 }

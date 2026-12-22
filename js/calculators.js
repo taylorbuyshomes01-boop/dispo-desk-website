@@ -340,6 +340,7 @@
   }
   let wholetailBaseRepairBudget = 5000;
   let nonWholetailRepairBudget = 0;
+  let flipRepairWasManuallyEdited = false;
   let novationRepairBudget = 0;
   let novationFee = 35000;
   let wholetailFee = 5000;
@@ -517,7 +518,7 @@
   function applyAssignmentFeeSettings(strategy) {
     const suggestedFee = assignmentFeeDefaults[strategy];
     assignmentFeeInput.min = '0';
-    assignmentFeeInput.step = independentTabs.includes(strategy) ? 'any' : '500';
+    assignmentFeeInput.step = 'any';
     if (suggestedFee === undefined) {
       assignmentFeeGuidance.textContent = strategy === 'compare'
         ? `Auto-fill: Flip ${amount(assignmentFeeDefaults.flip)}, Rental ${amount(assignmentFeeDefaults.rental)}, Wholetail ${amount(assignmentFeeDefaults.wholetail)}, Novation ${amount(assignmentFeeDefaults.novation)}. Customize each independent fee on its tab.`
@@ -1659,7 +1660,7 @@
       if (strategy === 'rental' && key === 'monthlyRent') wrapper.classList.add('is-required-field');
       const id = `strategy-${key}`;
       const allowAnyNumber = strategy === 'novation' && key === 'resaleDiscount';
-      const step = allowAnyNumber ? 'any' : unit === '$' || unit === 'units' || unit === 'months' ? '1' : '0.1';
+      const step = unit === 'years' || unit === 'units' || unit === 'months' ? '1' : 'any';
       const marker = unit === '$' ? '$' : unit;
       const minimum = minValue === undefined ? (unit === 'years' || unit === 'units' ? '1' : '0') : String(minValue);
       const maximum = maxValue === undefined ? (unit === '%' ? '100' : '') : String(maxValue);
@@ -1941,7 +1942,7 @@
     input.id = id;
     input.type = 'number';
     input.min = '0';
-    input.step = field.unit === '%' ? '0.1' : field.unit === 'years' ? '1' : '100';
+    input.step = field.unit === 'years' ? '1' : 'any';
     input.inputMode = 'decimal';
     input.dataset.creativeValue = field.key;
     input.value = String(creativeValues[activeCreativeMode][field.key] ?? '');
@@ -2221,8 +2222,10 @@
     const total = baseCost + addonTotal;
     document.getElementById('flip-rehab-total').textContent = amount(total);
     document.getElementById('rehab-addons-total').textContent = `+${amount(addonTotal)}`;
-    document.querySelector('[data-common="repairs"]').value = String(total);
-    nonWholetailRepairBudget = total;
+    if (!flipRepairWasManuallyEdited) {
+      repairBudgetInput.value = String(total);
+      nonWholetailRepairBudget = total;
+    }
     return { baseCost, scopeCost, safetyCushionCost, addonTotal, total, sqft, rate };
   }
 
@@ -2277,7 +2280,9 @@
     renderFlipRow(buyerBreakdown, 'Contract price to seller', amount(deal.contract));
     renderFlipRow(buyerBreakdown, 'Assignment fee', amount(deal.fee));
     renderFlipRow(buyerBreakdown, 'Repairs', amount(deal.repairs),
-      '', `${rehab.sqft.toLocaleString('en-US')} sq ft · ${amount(rehab.scopeCost)} rehab + ${amount(rehab.safetyCushionCost)} safety cushion + ${amount(rehab.addonTotal)} major items`);
+      '', flipRepairWasManuallyEdited
+        ? 'Manually entered repair budget.'
+        : `${rehab.sqft.toLocaleString('en-US')} sq ft · ${amount(rehab.scopeCost)} rehab + ${amount(rehab.safetyCushionCost)} safety cushion + ${amount(rehab.addonTotal)} major items`);
     if (options.standardCosts !== false) {
       renderFlipRow(buyerBreakdown, `Resale agent commission (${percent(options.agentCommission)})`, amount(result.agentCosts));
       renderFlipRow(buyerBreakdown, `Second Closing Costs (${percent(options.additionalSaleCosts)})`, amount(result.additionalSaleCosts));
@@ -2674,10 +2679,12 @@
     repairBudgetGuidance.textContent = strategy === 'wholetail'
       ? 'Wholetail repairs are typically $5,000–$10,000; keep total repairs around $10,000–$15,000 max. Starts at $5,000.'
       : strategy === 'rental'
-        ? 'This field auto-populates with your Fix & Flip rehab estimate. For a different rehab budget, use the Quick rehab estimate below.'
+        ? 'Starts with your Flip repair budget. Enter a different amount or use the Quick rehab estimate below.'
         : strategy === 'novation'
           ? 'Auto-populates at $0. Suggested budget: $5,000 for POD, relocation costs, or minor repairs such as pressure washing and house cleaning. Add this amount to cash needed up front.'
-          : 'Enter the repair budget for this deal, or use the Quick rehab estimate below.';
+          : strategy === 'flip'
+            ? 'Auto-fills from the rehab estimate. Enter a different amount, or change the rehab scope to use the estimate again.'
+            : 'Enter the repair budget for this deal, or use the Quick rehab estimate below.';
     updateQuickRehabOptions(strategy);
     applyAssignmentFeeSettings(strategy);
     tabs.forEach((tab) => {
@@ -2736,17 +2743,11 @@
     });
     input.addEventListener('input', () => {
       const enteredValue = input.value;
-      if (input.type === 'number' && input.value !== '') {
-        // Avoid rewriting manually edited prices and moving their cursor for leading zeros.
-        const clamped = readNumber(input);
-        const isPrice = input.dataset.common === 'ask' || input.dataset.common === 'contract';
-        if (Number(input.value) !== clamped || (!isPrice && /^0\d/.test(input.value))) input.value = String(clamped);
-      }
       if (input === assignmentFeeInput && enteredValue !== '') {
         if (activeStrategy === 'rental') rentalFee = readNumber(input);
         else if (activeStrategy === 'wholetail') wholetailFee = readNumber(input);
         else if (activeStrategy === 'novation') novationFee = readNumber(input);
-        else assignmentFeeWasManuallyEdited = Number(enteredValue) === Number(input.value);
+        else assignmentFeeWasManuallyEdited = true;
       }
       if (input.dataset.common === 'arv' || input.dataset.common === 'cmv') {
         const entered = readNumber(input);
@@ -2754,20 +2755,30 @@
         else baseDealValues[input.dataset.common] = entered;
       }
       if (input === repairBudgetInput && activeStrategy === 'wholetail') {
-        wholetailBaseRepairBudget = Math.max(0, readNumber(input) - wholetailRepairAddonTotal());
-        updateWholetailRepairBudget();
+        wholetailBaseRepairBudget = readNumber(input) - wholetailRepairAddonTotal();
+        const warning = document.getElementById('wholetail-repair-warning');
+        if (warning) warning.hidden = readNumber(input) <= 15000;
       } else if (input === repairBudgetInput && activeStrategy === 'novation') {
         novationRepairBudget = readNumber(input);
       } else if (input === repairBudgetInput && activeStrategy === 'rental') {
         rentalRepairOverride = readNumber(input);
       } else if (input === repairBudgetInput) {
         nonWholetailRepairBudget = readNumber(input);
+        if (activeStrategy === 'flip') flipRepairWasManuallyEdited = true;
       }
       if (input === holdingCostInput) {
         if (activeStrategy === 'novation') novationHoldingRate = readNumber(input);
         else nonNovationHoldingRate = readNumber(input);
       }
       update();
+    });
+    input.addEventListener('change', () => {
+      if (input.type !== 'number' || input.value === '') return;
+      const clamped = readNumber(input);
+      if (Number(input.value) !== clamped) {
+        input.value = String(clamped);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }
     });
   });
   strategyFields.addEventListener('input', (event) => {
@@ -2794,6 +2805,7 @@
     if (!input.matches('[data-wholetail-addon]')) return;
     if (input.checked) selectedWholetailRepairs.add(input.dataset.wholetailAddon);
     else selectedWholetailRepairs.delete(input.dataset.wholetailAddon);
+    wholetailBaseRepairBudget = Math.max(-wholetailRepairAddonTotal(), wholetailBaseRepairBudget);
     updateWholetailRepairBudget();
     update();
   });
@@ -2822,6 +2834,15 @@
     }
     update();
   });
+  creativeCalculatorView.addEventListener('change', (event) => {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement) || !input.matches('[data-creative-value]') || input.value === '') return;
+    const clamped = readNumber(input);
+    if (Number(input.value) !== clamped) {
+      input.value = String(clamped);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  });
 
   rehabLevelSelect.addEventListener('change', () => {
     if (activeStrategy === 'novation') novationRehabSelection = rehabLevelSelect.value;
@@ -2845,6 +2866,7 @@
     } else {
       return;
     }
+    flipRepairWasManuallyEdited = false;
     update();
   });
 
@@ -2861,7 +2883,10 @@
       const rate = readNumber(rehabLevelSelect);
       repairBudget.value = String(Math.round(sqft * rate / 500) * 500);
       if (activeStrategy === 'rental') rentalRepairOverride = readNumber(repairBudget);
-      else nonWholetailRepairBudget = readNumber(repairBudget);
+      else {
+        nonWholetailRepairBudget = readNumber(repairBudget);
+        if (activeStrategy === 'flip') flipRepairWasManuallyEdited = true;
+      }
     }
     update();
   });
@@ -2873,6 +2898,7 @@
     independentTabs.forEach((tab) => { tabDealOverrides[tab] = {}; });
     rentalRepairOverride = null;
     wholetailBaseRepairBudget = 5000;
+    flipRepairWasManuallyEdited = false;
     wholetailFee = 5000;
     rentalFee = 15000;
     sharedAssignmentFee = 15000;
