@@ -442,17 +442,25 @@
     });
   });
 
-  // On the ARV tab, swap the general calculator copy for the ARV how-to guide.
   const guide = document.getElementById('arv-guide');
   const rentalGuide = document.getElementById('rental-guide');
-  const generalCopy = document.querySelector('.calc-seo:not(.arv-guide)');
+  const flipGuide = document.getElementById('flip-guide');
+  const wholetailGuide = document.getElementById('wholetail-guide');
+  const novationGuide = document.getElementById('novation-guide');
+  const generalCopy = document.getElementById('calc-general-guide');
   function syncGuide() {
     const active = document.querySelector('.calc-tab.is-active');
     const isArv = !panel.hidden;
     const isRental = !!active && active.dataset.strategy === 'rental';
+    const isFlip = !!active && active.dataset.strategy === 'flip';
+    const isWholetail = !!active && active.dataset.strategy === 'wholetail';
+    const isNovation = !!active && active.dataset.strategy === 'novation';
     if (guide) guide.hidden = !isArv;
     if (rentalGuide) rentalGuide.hidden = !isRental;
-    if (generalCopy) generalCopy.hidden = isArv || isRental;
+    if (flipGuide) flipGuide.hidden = !isFlip;
+    if (wholetailGuide) wholetailGuide.hidden = !isWholetail;
+    if (novationGuide) novationGuide.hidden = !isNovation;
+    if (generalCopy) generalCopy.hidden = isArv || isRental || isFlip || isWholetail || isNovation;
   }
   new MutationObserver(syncGuide).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
   document.querySelectorAll('.calc-tab').forEach((tab) => {
