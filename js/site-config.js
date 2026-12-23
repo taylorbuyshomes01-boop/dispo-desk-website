@@ -3,7 +3,7 @@
 window.DD_CONFIG = {
   /* Google Analytics 4 measurement ID (looks like G-AB12CD34EF). While it is the
      placeholder below, analytics.js does NOT load gtag, so no junk hits are sent. */
-  ga4Id: 'G-XXXXXXXXXX',
+  ga4Id: 'G-S1L57QSTX2',
 
   /* GoHighLevel inbound-webhook URLs for the three forms that were not connected.
      Format: https://services.leadconnectorhq.com/hooks/<locationId>/webhook-trigger/<triggerId>
