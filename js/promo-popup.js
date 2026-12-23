@@ -108,12 +108,63 @@
     cta.focus();
   }
 
-  window.setTimeout(function () {
-    if (!document.hidden) { show(); return; }
-    document.addEventListener('visibilitychange', function onVisible() {
-      if (document.hidden) return;
-      document.removeEventListener('visibilitychange', onVisible);
-      show();
-    });
-  }, promo.delay);
+  /* Trigger rules (never during the initial load / LCP, never a blind 5-second timer):
+       - desktop: exit intent (mouse leaves through the top of the viewport) after 10s on page
+       - all devices: the visitor has scrolled past 60% of the page and been on it 10s+
+       - fallback: 60s of dwell time on desktop only (mobile relies on scroll depth)
+     The popup is injected only after the window `load` event plus an idle callback. */
+  var armedAt = 0;
+  var fired = false;
+  var isMobile = window.matchMedia && window.matchMedia('(max-width: 768px), (pointer: coarse)').matches;
+  var MIN_DWELL = 10000;
+
+  function canShow() {
+    return !fired && !document.hidden && (Date.now() - armedAt) >= MIN_DWELL;
+  }
+
+  function trigger() {
+    if (fired) return;
+    fired = true;
+    cleanup();
+    show();
+  }
+
+  function onScroll() {
+    var doc = document.documentElement;
+    var scrollable = doc.scrollHeight - window.innerHeight;
+    if (scrollable <= 0) return;
+    if (window.scrollY / scrollable >= 0.6 && canShow()) trigger();
+  }
+
+  function onMouseOut(event) {
+    if (event.relatedTarget === null && event.clientY <= 0 && canShow()) trigger();
+  }
+
+  var scrollPoll = null;
+  var fallbackTimer = null;
+  function cleanup() {
+    window.removeEventListener('scroll', onScroll);
+    document.removeEventListener('mouseout', onMouseOut);
+    if (scrollPoll) window.clearTimeout(scrollPoll);
+    if (fallbackTimer) window.clearTimeout(fallbackTimer);
+  }
+
+  function arm() {
+    armedAt = Date.now();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    /* A visitor who scrolled fast then paused still qualifies once the dwell minimum passes. */
+    scrollPoll = window.setTimeout(onScroll, MIN_DWELL + 250);
+    if (!isMobile) {
+      document.addEventListener('mouseout', onMouseOut);
+      fallbackTimer = window.setTimeout(function () { if (canShow()) trigger(); }, Math.max(promo.delay, 60000));
+    }
+  }
+
+  function armWhenIdle() {
+    if ('requestIdleCallback' in window) window.requestIdleCallback(arm, { timeout: 4000 });
+    else window.setTimeout(arm, 1500);
+  }
+
+  if (document.readyState === 'complete') armWhenIdle();
+  else window.addEventListener('load', armWhenIdle, { once: true });
 }());

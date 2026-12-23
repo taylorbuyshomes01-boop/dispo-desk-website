@@ -439,15 +439,22 @@ document.addEventListener('DOMContentLoaded', function () {
         pof_template_used: result.usedTemplate ? 'yes' : 'no',
         notification_email: mojoCapitalEmail,
         notification_subject: 'POF Generated - ' + data.pof_submission_id + ' - ' + data.pof_property_address,
-        notification_body: buildMojoEmailBody(data)
+        notification_body: buildMojoEmailBody(data),
+        source: 'godispodesk.com/deals#proof-of-funds',
+        submitted_at: data.pof_generated_at
       });
 
-      /* Configure this GHL webhook/workflow to send notification_email the notification_subject/body. */
-      return fetch('https://services.leadconnectorhq.com/hooks/JWrxhCfzKypakgaWZVom/webhook-trigger/POF_WEBHOOK_ID', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(notificationPayload)
-      }).catch(function () {});
+      /* Webhook URL lives in /js/site-config.js (webhooks.proofOfFunds).
+         Resolves only on a 2xx response; rejects if the hook is unset or delivery fails. */
+      var url = (window.DD_CONFIG && window.DD_CONFIG.webhooks && window.DD_CONFIG.webhooks.proofOfFunds) || '';
+      return window.DDForms.postJson(url, notificationPayload);
+    }
+
+    function setPofNotifyWarning(message) {
+      var warn = document.getElementById('pof-notify-warning');
+      if (!warn) return;
+      warn.textContent = message || '';
+      warn.hidden = !message;
     }
 
     if (pofStartOver) {
@@ -484,8 +491,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
       try {
         var result = await window.DispoDeskPofLetter.generate(data);
-        sendPofNotification(data, result);
+        setPofNotifyWarning('');
         showPofResult(result);
+        /* The letter is generated in the browser, so it is always shown. The team notification
+           is reported honestly: if it does not deliver, the requester is told to contact us. */
+        sendPofNotification(data, result).catch(function (notifyErr) {
+          console.error('POF notification not delivered:', notifyErr);
+          var c = (window.DD_CONFIG && window.DD_CONFIG.contact) || {};
+          setPofNotifyWarning('Your letter is ready, but we could not automatically notify the funding team. Please email ' +
+            (c.email || 'dispo@lschomeinvestments.org') + ' or call/text ' + (c.phone || '470-942-2958') +
+            ' and include verification ID ' + data.pof_submission_id + ' so we can confirm your letter.');
+        });
       } catch (err) {
         alert('We could not generate the PDF in this browser. Please try again or contact the team.');
       } finally {
@@ -628,17 +644,48 @@ document.addEventListener('DOMContentLoaded', function () {
     setInterval(tick, 1000);
   })();
 
-  /* === PARTNER INQUIRY FORM SUBMIT (shows success; swap action="#" for GHL webhook later) === */
+  /* === PARTNER INQUIRY FORM — posts to the Partner Inquiry GHL webhook (url in /js/site-config.js) === */
   var partnerForm        = document.getElementById('partner-form');
   var partnerFormSuccess = document.getElementById('partner-form-success');
 
   if (partnerForm && partnerFormSuccess) {
+    var partnerError  = document.getElementById('partner-form-error');
+    var partnerSubmit = partnerForm.querySelector('button[type="submit"]');
+    var partnerLabel  = partnerSubmit ? partnerSubmit.textContent : 'Submit Inquiry';
+
     partnerForm.addEventListener('submit', function (e) {
       e.preventDefault();
-      /* TODO: add fetch() to GHL webhook here, then show success on response */
-      partnerForm.classList.add('hidden');
-      partnerFormSuccess.classList.add('visible');
-      partnerFormSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (partnerError) partnerError.hidden = true;
+      if (!partnerForm.checkValidity()) {
+        partnerForm.reportValidity();
+        return;
+      }
+
+      var data = {};
+      new FormData(partnerForm).forEach(function (val, key) { data[key] = val; });
+      data.source = 'godispodesk.com/partner-inquiry';
+      data.submitted_at = new Date().toISOString();
+      data.notification_subject = 'New Partner Inquiry - ' + data.first_name + ' ' + data.last_name +
+        (data.company_name ? ' - ' + data.company_name : '');
+
+      if (partnerSubmit) { partnerSubmit.disabled = true; partnerSubmit.textContent = 'Submitting...'; }
+      var url = (window.DD_CONFIG && window.DD_CONFIG.webhooks && window.DD_CONFIG.webhooks.partnerInquiry) || '';
+
+      window.DDForms.postJson(url, data).then(function () {
+        partnerForm.classList.add('hidden');
+        partnerFormSuccess.classList.add('visible');
+        partnerFormSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (typeof window.gtag === 'function') window.gtag('event', 'generate_lead', { form: 'partner_inquiry' });
+      }).catch(function (err) {
+        console.error('Partner inquiry not delivered:', err);
+        if (partnerError) {
+          partnerError.textContent = window.DDForms.errorMessage(err);
+          partnerError.hidden = false;
+          partnerError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }).then(function () {
+        if (partnerSubmit) { partnerSubmit.disabled = false; partnerSubmit.textContent = partnerLabel; }
+      });
     });
   }
 

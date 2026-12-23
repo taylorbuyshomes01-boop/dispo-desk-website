@@ -2604,3 +2604,6 @@
 .rental-deal-checks-grid > .rental-check-card:last-child:nth-child(odd) {
   grid-column: 1 / -1;
 }
+
+.calc-cta-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.9rem 0 0; }
+.calc-cta-row .calc-button { min-height: 40px; padding: 0.55rem 1rem; }

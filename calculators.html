@@ -6,21 +6,21 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; script-src 'self'; connect-src 'none';">
+        content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com https://*.googletagmanager.com; script-src 'self' https://www.googletagmanager.com; connect-src https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com;">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta name="description" content="Free wholesaler and real estate investor calculator. Run MAO, assignment fee, flip, rental (BRRRR), wholetail, novation, subject-to and multifamily numbers, then submit your deal for a nationwide JV or novation.">
+  <meta name="description" content="Free deal calculators for wholesalers: MAO, assignment fee, flip, rental, wholetail and novation. Run your numbers, then submit your deal for JV.">
   <meta name="keywords" content="wholesaler calculator, MAO calculator, assignment fee calculator, flip calculator, rental calculator, BRRRR calculator, wholetail calculator, novation calculator, subject-to calculator, creative finance calculator, seller finance calculator, ARV calculator, cash on cash return calculator">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta property="og:title" content="Wholesaler Calculator: MAO, Flip, Rental &amp; Novation | Dispo Desk">
-  <meta property="og:description" content="Free wholesaler and investor calculator for MAO, flips, rentals, BRRRR and novations. Submit your deal for a nationwide JV.">
+  <meta property="og:title" content="Free Wholesaler Calculators: MAO, Flip, Rental &amp; Novation | Dispo Desk">
+  <meta property="og:description" content="Free deal calculators for wholesalers: MAO, assignment fee, flip, rental, wholetail and novation. Run your numbers, then submit your deal for JV.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Wholesaler Calculator: MAO, Flip, Rental &amp; Novation | Dispo Desk">
-  <meta name="twitter:description" content="Free wholesaler and investor calculator for MAO, flips, rentals, BRRRR and novations.">
+  <meta name="twitter:title" content="Free Wholesaler Calculators: MAO, Flip, Rental &amp; Novation | Dispo Desk">
+  <meta name="twitter:description" content="Free deal calculators for wholesalers: MAO, assignment fee, flip, rental, wholetail and novation. Run your numbers, then submit your deal for JV.">
   <meta name="twitter:image" content="https://www.godispodesk.com/images/og-image.png">
   <meta property="og:image" content="https://www.godispodesk.com/images/og-image.png">
   <meta property="og:url" content="https://www.godispodesk.com/calculators">
   <meta property="og:type" content="website">
-  <title>Wholesaler Calculator: MAO, Flip, Rental &amp; Novation | Dispo Desk</title>
+  <title>Free Wholesaler Calculators: MAO, Flip, Rental &amp; Novation | Dispo Desk</title>
   <link rel="canonical" href="https://www.godispodesk.com/calculators">
   <script type="application/ld+json">
 {
@@ -131,11 +131,48 @@
   ]
 }
   </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.godispodesk.com/#organization",
+      "name": "Dispo Desk",
+      "alternateName": "LSC Home Investments",
+      "url": "https://www.godispodesk.com/",
+      "logo": "https://www.godispodesk.com/images/logo.png",
+      "founder": {
+        "@type": "Person",
+        "name": "Joey Dertay",
+        "alternateName": "Dispo Joe"
+      },
+      "areaServed": "United States",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Macon",
+        "addressRegion": "GA",
+        "addressCountry": "US"
+      },
+      "sameAs": [
+        "https://www.youtube.com/@GoDispoDesk"
+      ],
+      "knowsAbout": [
+        "Wholesale JV dispositions",
+        "Real estate novations",
+        "Creative finance"
+      ]
+    }
+  ]
+}
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css?v=91">
-  <link rel="stylesheet" href="/css/calculators.css?v=45">
+  <link rel="stylesheet" href="/css/styles.css?v=92">
+  <link rel="stylesheet" href="/css/calculators.css?v=46">
+  <script src="/js/site-config.js?v=1"></script>
+  <script src="/js/analytics.js?v=1" defer></script>
 </head>
 <body class="calculators-page">
   <header class="calc-appbar">
@@ -148,6 +185,7 @@
         </span>
       </a>
       <div class="calc-app-actions">
+        <a class="calc-button calc-button-jv" href="/jv">Submit a deal</a>
         <button class="calc-button calc-button-quiet" id="reset-deal" type="button">Reset deal</button>
         <button class="calc-button calc-button-primary" id="copy-summary" type="button">Copy summary</button>
       </div>
@@ -158,7 +196,7 @@
     <section class="calc-card calc-property-card" aria-labelledby="property-heading">
       <div class="calc-section-heading">
         <p class="calc-eyebrow">Property details</p>
-        <h1 id="property-heading">Wholesaler &amp; Investor Deal Calculator</h1>
+        <h1 id="property-heading">Free Wholesaler Deal Calculators</h1>
       </div>
       <div class="property-grid">
         <div class="calc-field property-address">
@@ -191,6 +229,19 @@
           <small>This is your actual negotiated price to the seller for your final numbers.</small>
         </div>
       </div>
+    </section>
+
+    <section class="calc-card calc-jv-callout" aria-labelledby="calc-cta-heading">
+      <div class="calc-section-heading">
+        <p class="calc-eyebrow">Next step</p>
+        <h2 id="calc-cta-heading">Got a deal that pencils? Submit it for JV dispo</h2>
+      </div>
+      <p class="calc-seo-note">Run your numbers below, then send the deal to our nationwide dispo team. We review every submission within 24 hours.</p>
+      <p class="calc-cta-row">
+        <a class="calc-button calc-button-primary" href="/jv">Submit your deal for JV</a>
+        <a class="calc-button calc-button-quiet" href="/resources">Free guides, checklists &amp; templates</a>
+        <a class="calc-button calc-button-quiet" href="/novations">Novation guide</a>
+      </p>
     </section>
 
     <nav class="calc-tabs" aria-label="Choose a calculator" role="tablist">
@@ -980,7 +1031,7 @@
     <section class="calc-card calc-seo" id="wholetail-guide" aria-labelledby="wholetail-guide-heading" hidden>
       <h2 id="wholetail-guide-heading">How to use the Wholetail calculator</h2>
       <p><strong>Wholetailing</strong> means buying a property, doing light work such as cleaning, paint, flooring or landscaping, and reselling it on the market without a full renovation. It can fit a solid house in a strong market, but the buyer still carries buying, repair, holding and resale costs while it sells.</p>
-      <p>Unlike assigning a wholesale contract for a fee, the wholetail buyer purchases the property and takes on the resale risk. Compare the exits in <a href="/wholesale-vs-novation-vs-wholetail">Wholesale, Novation or Wholetail</a>.</p>
+      <p>Unlike assigning a wholesale contract for a fee, the wholetail buyer purchases the property and takes on the resale risk. Compare the exits in <a href="/novations/vs-wholesale">Wholesale, Novation or Wholetail</a>.</p>
 
       <h3>Step by step</h3>
       <ol class="arv-steps">
@@ -1056,7 +1107,7 @@
       </ul>
 
       <h3>Novation and JV deals nationwide</h3>
-      <p>Use the novation tab to see whether a listing or off-market house works as a novation before you pitch it. When the numbers fit, <a href="/jv">submit the deal to Dispo Desk for a nationwide JV disposition</a>. We work with wholesalers, realtors and investors across the country. Read <a href="/novations-realtors-investors">how novations work for realtors and investors</a> or compare <a href="/wholesale-vs-novation-vs-wholetail">wholesale vs. novation vs. wholetail</a>. Wholesaling and novation rules differ by state, so check the <a href="/state-wholesale-regulations-2026">state-by-state wholesale regulations guide</a> and talk to a local attorney.</p>
+      <p>Use the novation tab to see whether a listing or off-market house works as a novation before you pitch it. When the numbers fit, <a href="/jv">submit the deal to Dispo Desk for a nationwide JV disposition</a>, and grab the free <a href="/resources">guides, checklists and templates</a> while you are at it. We work with wholesalers, realtors and investors across the country. Read <a href="/novations-realtors-investors">how novations work for realtors and investors</a> or compare <a href="/novations/vs-wholesale">wholesale vs. novation vs. wholetail</a>. Wholesaling and novation rules differ by state, so check the <a href="/state-wholesale-regulations-2026">state-by-state wholesale regulations guide</a> and talk to a local attorney.</p>
 
       <h3>Frequently asked questions</h3>
 <details class="calc-faq-item"><summary>What is a wholesaler calculator?</summary><p>A wholesaler calculator works backward from the after-repair value (ARV) to the most a seller can be paid. It subtracts repairs, resale and closing costs, holding costs, the buyer's required profit, and your assignment fee. The result is the seller price ceiling, so you know whether a contract can be assigned before you sign it.</p></details>
@@ -1071,6 +1122,6 @@
 
   <script src="/js/calculators.js?v=137"></script>
   <script src="/js/arv-calculator.js?v=9"></script>
-  <script src="/js/promo-popup.js?v=5" defer></script>
+  <script src="/js/promo-popup.js?v=6" defer></script>
 </body>
 </html>

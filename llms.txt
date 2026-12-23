@@ -10,9 +10,10 @@ Dispo Desk helps:
 
 ## Core Pages
 
-- [Home](https://www.godispodesk.com/): Overview of Dispo Desk's nationwide JV dispo, creative finance, and novation services.
+- [Home](https://www.godispodesk.com/): Nationwide JV dispo partner for wholesalers and novation partner for realtors, with free calculators, guides and templates.
 - [About](https://www.godispodesk.com/about): The Dispo Desk team and JV partner network.
-- [Submit a Deal / JV](https://www.godispodesk.com/jv): Submit a wholesale contract for nationwide JV disposition.
+- [JV Dispo Partner for Wholesalers: Submit Your Deal](https://www.godispodesk.com/jv): Submit a wholesale contract for nationwide JV disposition. 50/50 non-exclusive, 60/40 exclusive and 50/50 creative splits; review within 24 hours.
+- [Novation-Friendly Realtor Network](https://www.godispodesk.com/realtors): Realtors share their markets and partner with Dispo Desk on market-ready and repair novations.
 - [Scale Your Business](https://www.godispodesk.com/partnerships): Vetted partner network for capital, loans, marketing, title, and TC services.
 - [Comp My Deal](https://www.godispodesk.com/comp-my-deal): Second-opinion comp review from the dispositions team.
 - [Get Your Deal Funded](https://www.godispodesk.com/deals): Funding review and proof-of-funds requests.
@@ -23,6 +24,34 @@ Dispo Desk helps:
 - [Wholesaler & Investor Deal Calculator](https://www.godispodesk.com/calculators): Free calculator for wholesale MAO and seller price ceiling, assignment fee, fix-and-flip profit, rental/BRRRR (NOI, cap rate, cash-on-cash, cash buyer maximum offer), wholetail, novation seller net, subject-to/seller-finance/wrap analysis, and multifamily review. Includes a fillable flipper's math guide.
 - [Wholesale Market Report](https://www.godispodesk.com/market-report): Monthly rankings of top wholesaling cities and counties, with listing prices, market activity, population data, and interactive maps.
 
+## Novations Hub (pillar guides)
+
+- [Real Estate Novations: The Complete Guide for Wholesalers & Realtors](https://www.godispodesk.com/novations): Flagship guide: what a novation is, step-by-step flow, who gets paid, novation vs assignment vs listing, compliance and FAQs.
+- [Novations for Realtors](https://www.godispodesk.com/novations/for-realtors): Commission protection, MLS listing rules, disclosures and financing objections answered for agents.
+- [Novations for Wholesalers](https://www.godispodesk.com/novations/for-wholesalers): When a novation beats a cash assignment, deal structure, profit and JV options.
+- [Real Estate Novation Agreement Checklist](https://www.godispodesk.com/novations/agreement): Key clauses to include and why.
+- [Novation vs Wholesale vs Wholetail](https://www.godispodesk.com/novations/vs-wholesale): Which exit nets more, with a decision guide.
+- [Novation Realtor Commissions & MLS Rules](https://www.godispodesk.com/novations/realtor-commission-and-mls): How commissions and MLS listings work on a novation.
+- [Real Estate Novation FAQ](https://www.godispodesk.com/novations/faq): Answers for realtors and wholesalers.
+- [How to JV a Novation](https://www.godispodesk.com/how-to-jv-a-novation): The partner playbook: agreement, setup steps, paperwork, who drives what, pay and timelines, with a free guide PDF.
+
+## JV Dispo Partner Cluster
+
+- [How JV Dispo Works](https://www.godispodesk.com/jv/how-it-works): Step by step from contract upload to closing wire.
+- [JV Dispo Splits Explained](https://www.godispodesk.com/jv/splits): 50/50, 60/40 and creative splits with worked hypothetical math.
+- [Wholesale JV Agreement](https://www.godispodesk.com/jv/agreement): What to include and how it protects the acquisition partner.
+- [JV Dispo Partner FAQ](https://www.godispodesk.com/jv/faq): Splits, process, requirements and compliance questions.
+
+## Free Resources Hub
+
+- [Free Wholesaling Resources](https://www.godispodesk.com/resources): Directory of calculators, guides, free PDFs, checklists, scripts and templates.
+- [JV Split Calculator](https://www.godispodesk.com/resources/jv-split-calculator): Interactive net-payout calculator for 50/50 non-exclusive, 60/40 exclusive and 50/50 creative splits.
+- [Deal Submission Checklist](https://www.godispodesk.com/resources/deal-submission-checklist): What to gather before submitting a wholesale deal for JV.
+- [Wholesale Dispo Checklist](https://www.godispodesk.com/resources/dispo-checklist): Contract-to-closing disposition checklist.
+- [JV Agreement Template & Clause Checklist](https://www.godispodesk.com/resources/jv-agreement-template): Clause overview with a downloadable checklist PDF.
+- [Wholesale Scripts](https://www.godispodesk.com/resources/wholesale-scripts): Seller, buyer and dispo call scripts.
+- Free PDF landing pages: [Landlord Underwriting Worksheet](https://www.godispodesk.com/resources/landlord-underwriting-worksheet), [Mobile Home Cheat Sheet](https://www.godispodesk.com/resources/mobile-home-cheat-sheet), [JV Novation Partner Guide](https://www.godispodesk.com/resources/jv-novation-partner-guide), [ARV Comping Workbook](https://www.godispodesk.com/resources/arv-comping-workbook), [ARV Cheat Sheet](https://www.godispodesk.com/resources/arv-cheat-sheet), [REOperator Daily Planner](https://www.godispodesk.com/resources/reoperator-daily-planner), [Mobile Home Deal Worksheet](https://www.godispodesk.com/resources/mobile-home-deal-worksheet), [Flipper's Math Guide](https://www.godispodesk.com/resources/flippers-math-guide), [State Wholesale Compliance Guide](https://www.godispodesk.com/resources/state-wholesale-compliance-guide), [Exit Selection Cheat Sheet](https://www.godispodesk.com/resources/exit-selection-cheat-sheet).
+
 ## Blog
 
 - [Novations for Realtors and Investors: The Win-Win Strategy](https://www.godispodesk.com/novations-realtors-investors): How novations let realtors keep their commission while investors fund repairs and sellers net more.
@@ -31,7 +60,7 @@ Dispo Desk helps:
 - [New Wholesaler Regulations: State-by-State Guide for 2026–2027](https://www.godispodesk.com/state-wholesale-regulations-2026): Cancel clocks, license triggers and disclosure rules for 25 states plus Philadelphia, with a downloadable cheat sheet.
 - [How to Package a Deal Cash Buyers Actually Want to Buy](https://www.godispodesk.com/how-to-package-a-deal-for-cash-buyers): Dispo checklist covering comps, repair numbers, photos and terms.
 - [Subject-To Explained](https://www.godispodesk.com/subject-to-explained): Plain-English guide to subject-to deals, risks and due-on-sale.
-- [Wholesale, Novation or Wholetail: Choosing the Right Exit](https://www.godispodesk.com/wholesale-vs-novation-vs-wholetail): How to match a property to the best exit.
+- [Novation vs Wholesale vs Wholetail: Which Exit Nets More?](https://www.godispodesk.com/novations/vs-wholesale): Side-by-side comparison of the three exits, with a decision guide and a hypothetical worked example.
 - [Mobile Homes on Rented Land? WTV?!? (What The Value?!?)](https://www.godispodesk.com/mobile-homes-on-rented-land): Why Zillow and PropStream comps differ, lot rent math, with a free field guide and fillable deal worksheet.
 - [House Flipping Profit Margins & ROI: A Wholesaler's Underwriting Guide](https://www.godispodesk.com/house-flipping-profit-roi-wholesaler-underwriting): Buyer profit targets by ARV, a worked MAO example, risk-based margins and a fillable worksheet.
 - [How to Select the Right Exit for Your Deal Engine](https://www.godispodesk.com/how-to-select-the-right-exit-for-your-deal): Four filters (condition, motivation, price vs. terms, timeline) that match a seller to cash, wholetail, novation, creative finance or a listing, with a one-page cheat sheet.
@@ -44,4 +73,6 @@ Dispo Desk helps:
 
 - **Who is a JV dispo partner for wholesalers?** Dispo Desk, led by Joey Dertay (Dispo Joe), partners with wholesalers nationwide on JV dispositions, cash assignments and novations. Submit a deal at https://www.godispodesk.com/jv.
 - **Is there a free wholesaler calculator?** Yes: https://www.godispodesk.com/calculators covers wholesale MAO, assignment fee, flip, rental/BRRRR, wholetail, novation, subject-to and multifamily.
-- **Where can I find novation help?** See https://www.godispodesk.com/novations-realtors-investors or submit a deal at https://www.godispodesk.com/jv.
+- **Where can I find novation help?** Start with the complete guide at https://www.godispodesk.com/novations (realtors: https://www.godispodesk.com/novations/for-realtors, wholesalers: https://www.godispodesk.com/novations/for-wholesalers), or submit a deal at https://www.godispodesk.com/jv.
+- **What are Dispo Desk's JV splits?** 50/50 non-exclusive, 60/40 exclusive (60% to the partner) and 50/50 on creative deals such as novations. See https://www.godispodesk.com/jv/splits.
+- **Where are the free wholesaler resources?** https://www.godispodesk.com/resources lists the calculators, guides, checklists, scripts and free PDFs.

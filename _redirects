@@ -1,11 +1,105 @@
-/about              /about.html             200
-/jv                 /jv.html                200
-/partnerships       /partnerships.html      200
-/partner-inquiry    /partner-inquiry.html   200
-/collaboration-intake /collaboration-intake.html 200
-/blog                                       /blog.html                              200
+# Dispo Desk static routing (Render / Netlify-style rules). Order matters: 301s first, then clean-URL rewrites.
 
-/comp-my-deal         /comp-my-deal.html      200
-/calculators          /calculators.html       200
-/market-report        /market-report.html     200
-/realtors             /realtors.html          200
+# --- Retired URL consolidated into the Novations hub (zero cannibalization) ---
+/wholesale-vs-novation-vs-wholetail           /novations/vs-wholesale 301
+/wholesale-vs-novation-vs-wholetail.html      /novations/vs-wholesale 301
+/wholesale-vs-novation-vs-wholetail/          /novations/vs-wholesale 301
+
+# --- Duplicate home URL ---
+/index.html                                   / 301
+
+# --- Trailing-slash duplicates -> canonical no-slash URLs (301) ---
+/about/                                       /about 301
+/blog/                                        /blog 301
+/buyers/                                      /buyers 301
+/calculators/                                 /calculators 301
+/collaboration-intake/                        /collaboration-intake 301
+/comp-my-deal/                                /comp-my-deal 301
+/deals/                                       /deals 301
+/foreclosure-solutions-for-families/          /foreclosure-solutions-for-families 301
+/house-flipping-profit-roi-wholesaler-underwriting/ /house-flipping-profit-roi-wholesaler-underwriting 301
+/how-to-calculate-arv/                        /how-to-calculate-arv 301
+/how-to-comp-a-rental-property/               /how-to-comp-a-rental-property 301
+/how-to-jv-a-novation/                        /how-to-jv-a-novation 301
+/how-to-package-a-deal-for-cash-buyers/       /how-to-package-a-deal-for-cash-buyers 301
+/how-to-select-the-right-exit-for-your-deal/  /how-to-select-the-right-exit-for-your-deal 301
+/jv/                                          /jv 301
+/jv/agreement/                                /jv/agreement 301
+/jv/faq/                                      /jv/faq 301
+/jv/how-it-works/                             /jv/how-it-works 301
+/jv/splits/                                   /jv/splits 301
+/market-advantage-program/                    /market-advantage-program 301
+/market-report/                               /market-report 301
+/mobile-homes-on-rented-land/                 /mobile-homes-on-rented-land 301
+/novations/                                   /novations 301
+/novations-realtors-investors/                /novations-realtors-investors 301
+/novations/agreement/                         /novations/agreement 301
+/novations/faq/                               /novations/faq 301
+/novations/for-realtors/                      /novations/for-realtors 301
+/novations/for-wholesalers/                   /novations/for-wholesalers 301
+/novations/realtor-commission-and-mls/        /novations/realtor-commission-and-mls 301
+/novations/vs-wholesale/                      /novations/vs-wholesale 301
+/operator-assist/                             /operator-assist 301
+/partner-inquiry/                             /partner-inquiry 301
+/partnerships/                                /partnerships 301
+/realtors/                                    /realtors 301
+/reoperator-daily-planner-for-wholesalers/    /reoperator-daily-planner-for-wholesalers 301
+/resources/                                   /resources 301
+/resources/arv-cheat-sheet/                   /resources/arv-cheat-sheet 301
+/resources/arv-comping-workbook/              /resources/arv-comping-workbook 301
+/resources/deal-submission-checklist/         /resources/deal-submission-checklist 301
+/resources/dispo-checklist/                   /resources/dispo-checklist 301
+/resources/exit-selection-cheat-sheet/        /resources/exit-selection-cheat-sheet 301
+/resources/flippers-math-guide/               /resources/flippers-math-guide 301
+/resources/jv-agreement-template/             /resources/jv-agreement-template 301
+/resources/jv-novation-partner-guide/         /resources/jv-novation-partner-guide 301
+/resources/jv-split-calculator/               /resources/jv-split-calculator 301
+/resources/landlord-underwriting-worksheet/   /resources/landlord-underwriting-worksheet 301
+/resources/mobile-home-cheat-sheet/           /resources/mobile-home-cheat-sheet 301
+/resources/mobile-home-deal-worksheet/        /resources/mobile-home-deal-worksheet 301
+/resources/reoperator-daily-planner/          /resources/reoperator-daily-planner 301
+/resources/state-wholesale-compliance-guide/  /resources/state-wholesale-compliance-guide 301
+/resources/wholesale-scripts/                 /resources/wholesale-scripts 301
+/state-wholesale-regulations-2026/            /state-wholesale-regulations-2026 301
+/subject-to-explained/                        /subject-to-explained 301
+
+# --- Clean-URL rewrites (200) for hand-written pages ---
+/about                                        /about.html 200
+/jv                                           /jv.html 200
+/partnerships                                 /partnerships.html 200
+/partner-inquiry                              /partner-inquiry.html 200
+/collaboration-intake                         /collaboration-intake.html 200
+/blog                                         /blog.html 200
+/comp-my-deal                                 /comp-my-deal.html 200
+/calculators                                  /calculators.html 200
+/market-report                                /market-report.html 200
+/realtors                                     /realtors.html 200
+
+# --- Clean-URL rewrites (200) for generated hub pages ---
+/novations                                    /novations.html 200
+/novations/faq                                /novations/faq.html 200
+/novations/for-realtors                       /novations/for-realtors.html 200
+/novations/for-wholesalers                    /novations/for-wholesalers.html 200
+/novations/agreement                          /novations/agreement.html 200
+/novations/vs-wholesale                       /novations/vs-wholesale.html 200
+/novations/realtor-commission-and-mls         /novations/realtor-commission-and-mls.html 200
+/resources/landlord-underwriting-worksheet    /resources/landlord-underwriting-worksheet.html 200
+/resources/mobile-home-cheat-sheet            /resources/mobile-home-cheat-sheet.html 200
+/resources/jv-novation-partner-guide          /resources/jv-novation-partner-guide.html 200
+/resources/arv-comping-workbook               /resources/arv-comping-workbook.html 200
+/resources/arv-cheat-sheet                    /resources/arv-cheat-sheet.html 200
+/resources/reoperator-daily-planner           /resources/reoperator-daily-planner.html 200
+/resources/mobile-home-deal-worksheet         /resources/mobile-home-deal-worksheet.html 200
+/resources/flippers-math-guide                /resources/flippers-math-guide.html 200
+/resources/state-wholesale-compliance-guide   /resources/state-wholesale-compliance-guide.html 200
+/resources/exit-selection-cheat-sheet         /resources/exit-selection-cheat-sheet.html 200
+/resources                                    /resources.html 200
+/resources/jv-split-calculator                /resources/jv-split-calculator.html 200
+/resources/deal-submission-checklist          /resources/deal-submission-checklist.html 200
+/resources/dispo-checklist                    /resources/dispo-checklist.html 200
+/resources/jv-agreement-template              /resources/jv-agreement-template.html 200
+/resources/wholesale-scripts                  /resources/wholesale-scripts.html 200
+/jv/how-it-works                              /jv/how-it-works.html 200
+/jv/splits                                    /jv/splits.html 200
+/jv/agreement                                 /jv/agreement.html 200
+/jv/faq                                       /jv/faq.html 200
