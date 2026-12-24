@@ -50,7 +50,7 @@ ORG_NODE = {
     "alternateName": "LSC Home Investments",
     "url": SITE + "/",
     "logo": SITE + "/images/logo.png",
-    "founder": {"@type": "Person", "name": "Joey Dertay", "alternateName": "Dispo Joe"},
+    "founder": {"@type": "Person", "name": "Joey Zawacki", "alternateName": "Dispo Joe"},
     "areaServed": "United States",
     "address": {"@type": "PostalAddress", "addressLocality": "Macon", "addressRegion": "GA", "addressCountry": "US"},
     "sameAs": ["https://www.youtube.com/@GoDispoDesk", "https://www.skool.com/dispo-desk-marketplace", "https://www.facebook.com/profile.php?id=61593679534890"],
@@ -178,7 +178,7 @@ def schema_graph(p):
         graph.append({
             "@type": "Article", "@id": url + "#article", "headline": strip_tags(p["h1"]),
             "description": desc, "url": url, "mainEntityOfPage": url,
-            "author": {"@type": "Person", "name": "Joey Dertay", "alternateName": "Dispo Joe"},
+            "author": {"@type": "Person", "name": "Joey Zawacki", "alternateName": "Dispo Joe"},
             "publisher": {"@id": ORG_ID},
             "image": SITE + "/images/og-image.png",
             "datePublished": p.get("published", BUILD_DATE), "dateModified": p.get("modified", BUILD_DATE),
