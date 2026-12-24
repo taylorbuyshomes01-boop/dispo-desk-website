@@ -67,7 +67,7 @@ def patch_jv():
     if 'id="jv-process"' in s:
         print("jv: already patched")
         return
-    title = "JV Dispo Partner for Wholesalers: Submit Your Deal | Dispo Desk"
+    title = "JV Partner for Wholesalers: Nationwide JV Dispo | Dispo Desk"
     meta = "Need a JV dispo partner? Submit your wholesale deal to Dispo Desk. Transparent 50/50 and 60/40 splits, nationwide buyers, review within 24 hours."
     s = set_meta(s, title, meta)
     s = s.replace('<h1>SUBMIT YOUR <span class="text-gold">DEAL</span></h1>',
@@ -113,7 +113,7 @@ def patch_realtors():
     if 'id="realtor-faq-heading"' in s:
         print("realtors: already patched")
         return
-    title = "Novation-Friendly Realtor Network: Partner on Listings | Dispo Desk"
+    title = "Novation Realtor Network: Partner on Listings | Dispo Desk"
     meta = "Join the Dispo Desk network of novation-friendly agents. Share your markets and partner on market-ready and repair novations."
     s = set_meta(s, title, meta)
     s = s.replace("<h1>LET&rsquo;S WORK <span class=\"text-gold\">TOGETHER</span></h1>",
@@ -159,7 +159,7 @@ def patch_calculators():
     if 'calc-jv-callout' in s:
         print("calculators: already patched")
         return
-    title = "Free Wholesaler Calculators: MAO, Flip, Rental & Novation | Dispo Desk"
+    title = "Free Wholesaler Calculators: MAO, Flip & Novation | Dispo Desk"
     meta = "Free deal calculators for wholesalers: MAO, assignment fee, flip, rental, wholetail and novation. Run your numbers, then submit your deal for JV."
     s = set_meta(s, title, meta)
     s = s.replace('<h1 id="property-heading">Wholesaler &amp; Investor Deal Calculator</h1>',

@@ -250,7 +250,7 @@ faq_body += (
 
 PAGES = [
  dict(file="novations.html", path="/novations",
-  title="Real Estate Novations Guide for Wholesalers & Realtors | Dispo Desk",
+  title="Real Estate Novations for Wholesalers & Realtors | Dispo Desk",
   meta="How real estate novations work: the step-by-step flow, who gets paid, a worked example, compliance basics and when to use one. A guide for wholesalers and realtors.",
   h1='Real Estate Novations: How They Work for <span class="text-gold">Wholesalers and Realtors</span>',
   label="Novations",
@@ -259,7 +259,7 @@ PAGES = [
   crumbs=[("Home", "/"), ("Novations", "/novations")],
   schema="Article", faqs=HUB_FAQS, active="novations", body=HUB_BODY),
  dict(file="novations/faq.html", path="/novations/faq",
-  title="Real Estate Novation FAQ for Realtors & Wholesalers | Dispo Desk",
+  title="Real Estate Novation FAQ: Realtors & Wholesalers | Dispo Desk",
   meta="Straight answers to real estate novation questions from realtors, wholesalers and JV partners: process, commissions, splits, paperwork, disclosures and timelines.",
   h1="Real Estate Novation <span class=\"text-gold\">Frequently Asked Questions</span>",
   label="Novations",

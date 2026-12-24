@@ -225,7 +225,7 @@ pdf(
     slug="flippers-math-guide",
     file="Dispo_Desk_Flippers_Math_Guide_Fillable.pdf",
     name="Flipper&rsquo;s Math Guide (Fillable)",
-    title="Flipper's Math Guide: Free Fillable PDF Download | Dispo Desk",
+    title="Flipper's Math Guide: Free Fillable PDF | Dispo Desk",
     meta="Free fillable flipper's math guide PDF: net profit targets by ARV, a worked MAO example, a stress test and a worksheet that calculates buyer price and ROI.",
     h1='Flipper&rsquo;s Math Guide: <span class="text-gold">Underwrite the Buyer</span>',
     label="Free PDF",

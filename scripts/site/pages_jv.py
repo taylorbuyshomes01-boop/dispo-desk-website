@@ -533,7 +533,7 @@ PAGES = [
     },
     {
         "file": "jv/splits.html", "path": "/jv/splits",
-        "title": "JV Dispo Splits Explained: 50/50, 60/40 & Creative | Dispo Desk",
+        "title": "JV Dispo Splits Explained: 50/50, 60/40 & More | Dispo Desk",
         "meta": "JV dispo splits explained: 50/50 non-exclusive, 60/40 exclusive and 50/50 creative, with worked hypothetical math, a breakeven example and a comparison table.",
         "h1": "JV Dispo Splits: <span class=\"text-gold\">50/50, 60/40 and Creative Deals Explained</span>",
         "label": "JV Dispo Partner",
@@ -545,7 +545,7 @@ PAGES = [
     },
     {
         "file": "jv/agreement.html", "path": "/jv/agreement",
-        "title": "Wholesale JV Agreement: What to Include & Protections | Dispo Desk",
+        "title": "Wholesale JV Agreement: What to Include | Dispo Desk",
         "meta": "What goes in a wholesale JV agreement: non-circumvention, profit pool, payout, authority limits, default terms and questions to ask any dispo partner before signing.",
         "h1": "What Goes in a <span class=\"text-gold\">Wholesale JV Agreement</span>",
         "label": "JV Dispo Partner",
@@ -557,7 +557,7 @@ PAGES = [
     },
     {
         "file": "jv/faq.html", "path": "/jv/faq",
-        "title": "JV Dispo Partner FAQ: Splits, Process & Requirements | Dispo Desk",
+        "title": "JV Dispo Partner FAQ: Splits, Process, Requirements | Dispo Desk",
         "meta": "Answers to common JV dispo partner questions: who can submit, splits and pay, timing, exits like novations and creative finance, paperwork and compliance.",
         "h1": "JV Dispo Partner <span class=\"text-gold\">Frequently Asked Questions</span>",
         "label": "JV Dispo Partner",

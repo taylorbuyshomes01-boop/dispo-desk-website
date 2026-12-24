@@ -97,7 +97,7 @@ body = '''
 
 PAGES.append(dict(
     file="novations/for-realtors.html", path="/novations/for-realtors",
-    title="Novations for Realtors: Commission, MLS & Compliance | Dispo Desk",
+    title="Novations for Realtors: Commission, MLS & Rules | Dispo Desk",
     meta="Novations for realtors: how commission, MLS listing rules, disclosures, financing and license risk work, and what you do versus what Dispo Desk does.",
     h1='Novations for Realtors: <span class="text-gold">Keep the Listing and the Commission</span>',
     label="Novations",
@@ -226,7 +226,7 @@ body = '''
 
 PAGES.append(dict(
     file="novations/for-wholesalers.html", path="/novations/for-wholesalers",
-    title="Novations for Wholesalers: Structure, Profit & JV Options | Dispo Desk",
+    title="Novations for Wholesalers: Profit & JV Options | Dispo Desk",
     meta="Learn when a novation beats a cash assignment, what condition and spread to look for, how the seller talk works, and how the 50/50 JV split pays out.",
     h1='Novations for Wholesalers: <span class="text-gold">Structure the Deal and Get Paid</span>',
     label="Novations",
@@ -422,7 +422,7 @@ body = '''
 
 PAGES.append(dict(
     file="novations/vs-wholesale.html", path="/novations/vs-wholesale",
-    title="Novation vs Wholesale vs Wholetail: Which Exit Nets More? | Dispo Desk",
+    title="Novation vs Wholesale vs Wholetail: Which Nets More? | Dispo Desk",
     meta="Compare novation, wholesale and wholetail side by side with a hypothetical example run three ways, plus how to pick the right exit for each deal.",
     h1='Novation vs Wholesale <span class="text-gold">vs Wholetail</span>',
     label="Exit Strategy",
@@ -542,7 +542,7 @@ body = '''
 
 PAGES.append(dict(
     file="novations/realtor-commission-and-mls.html", path="/novations/realtor-commission-and-mls",
-    title="Novation Realtor Commissions & MLS Listing Rules Explained | Dispo Desk",
+    title="Novation Realtor Commissions & MLS Listing Rules | Dispo Desk",
     meta="How realtor commission, listing agreements, MLS disclosure and buyer-side compensation work on a novation, with a hypothetical settlement example.",
     h1='How Realtor Commissions and MLS Listings <span class="text-gold">Work on a Novation</span>',
     label="Novations",
