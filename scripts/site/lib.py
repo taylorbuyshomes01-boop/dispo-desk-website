@@ -53,7 +53,7 @@ ORG_NODE = {
     "founder": {"@type": "Person", "name": "Joey Dertay", "alternateName": "Dispo Joe"},
     "areaServed": "United States",
     "address": {"@type": "PostalAddress", "addressLocality": "Macon", "addressRegion": "GA", "addressCountry": "US"},
-    "sameAs": ["https://www.youtube.com/@GoDispoDesk"],
+    "sameAs": ["https://www.youtube.com/@GoDispoDesk", "https://www.skool.com/dispo-desk-marketplace", "https://www.facebook.com/profile.php?id=61593679534890"],
     "knowsAbout": ["Wholesale JV dispositions", "Real estate novations", "Creative finance"],
 }
 

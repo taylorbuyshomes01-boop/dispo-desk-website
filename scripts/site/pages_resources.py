@@ -444,7 +444,7 @@ HUB_BODY = '''<p>Everything on this page is free. Dispo Desk built these resourc
 
 PAGES.append({
     "file": "resources.html", "path": "/resources",
-    "title": "Free Wholesaling Resources: Calculators, Guides & Templates | Dispo Desk",
+    "title": "Free Wholesale Resources: Calculators & Templates | Dispo Desk",
     "meta": "Free wholesaling resources from Dispo Desk: calculators, 10 downloadable PDFs, guides, JV and novation resources, checklists, templates and scripts.",
     "h1": 'Free Resources for <span class="text-gold">Real Estate Wholesalers</span>',
     "label": "Resources",

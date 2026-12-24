@@ -3688,7 +3688,7 @@ input[type="date"].form-input::-webkit-calendar-picker-indicator:hover {
 
 /* === DISPO DESK SKOOL SECTION === */
 .skool-section {
-  background-image: url('../images/dispo-desk-skool-banner.png');
+  background-image: url('../images/dispo-desk-skool-banner.webp');
   background-size: 100% auto;
   background-position: center top;
   background-repeat: no-repeat;
@@ -4506,7 +4506,7 @@ input[type="date"].form-input::-webkit-calendar-picker-indicator:hover {
 .jv-calc-note { font-size: 0.8125rem; color: var(--muted-light); margin: 0.75rem 0 0; }
 .jv-calc-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; }
 .jv-calc-card { border: 1px solid var(--border-light); border-top: 3px solid var(--gold); padding: 1.1rem 1.1rem 1.25rem; background: var(--surface); }
-.jv-calc-card h3 { margin: 0 0 0.5rem; font-size: 1rem; }
+.jv-calc-card h2, .jv-calc-card h3 { margin: 0 0 0.5rem; font-size: 1rem; }
 .jv-calc-row { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.9375rem; padding: 0.3rem 0; border-bottom: 1px solid var(--border); }
 .jv-calc-row:last-child { border-bottom: none; }
 .jv-calc-you { color: var(--gold); font-weight: 600; }

@@ -97,7 +97,7 @@ body = '''
 
 PAGES.append(dict(
     file="novations/for-realtors.html", path="/novations/for-realtors",
-    title="Novations for Realtors: Commissions, MLS Listings & Compliance | Dispo Desk",
+    title="Novations for Realtors: Commission, MLS & Compliance | Dispo Desk",
     meta="Novations for realtors: how commission, MLS listing rules, disclosures, financing and license risk work, and what you do versus what Dispo Desk does.",
     h1='Novations for Realtors: <span class="text-gold">Keep the Listing and the Commission</span>',
     label="Novations",
@@ -306,7 +306,7 @@ body = '''
 
 PAGES.append(dict(
     file="novations/agreement.html", path="/novations/agreement",
-    title="Real Estate Novation Agreement: What to Include (Checklist) | Dispo Desk",
+    title="Novation Agreement: What to Include (Checklist) | Dispo Desk",
     meta="A plain-English checklist of the clauses a real estate novation agreement should cover, from seller net and repairs to commissions, authority and unwind.",
     h1='What Goes in a <span class="text-gold">Real Estate Novation Agreement</span>',
     label="Novations",

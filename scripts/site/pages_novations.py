@@ -250,7 +250,7 @@ faq_body += (
 
 PAGES = [
  dict(file="novations.html", path="/novations",
-  title="Real Estate Novations: The Complete Guide for Wholesalers & Realtors | Dispo Desk",
+  title="Real Estate Novations Guide for Wholesalers & Realtors | Dispo Desk",
   meta="How real estate novations work: the step-by-step flow, who gets paid, a worked example, compliance basics and when to use one. A guide for wholesalers and realtors.",
   h1='Real Estate Novations: How They Work for <span class="text-gold">Wholesalers and Realtors</span>',
   label="Novations",
