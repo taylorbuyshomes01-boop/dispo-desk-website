@@ -2607,3 +2607,151 @@
 
 .calc-cta-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.9rem 0 0; }
 .calc-cta-row .calc-button { min-height: 40px; padding: 0.55rem 1rem; }
+
+#strategy-results .result-card.is-mls-price {
+  background: linear-gradient(145deg, rgba(201, 168, 76, 0.16), rgba(8, 10, 8, 0.78));
+  border-color: rgba(201, 168, 76, 0.6);
+}
+
+#strategy-results .result-card.is-mls-price > span {
+  color: var(--gold-light);
+}
+
+#strategy-results .result-card.is-fee-split > strong {
+  color: var(--gold-light);
+}
+
+.novation-equity-warning {
+  grid-column: 1 / -1;
+  padding: 0.8rem 0.9rem;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--white);
+}
+
+.novation-equity-warning strong {
+  font-weight: 700;
+}
+
+.novation-equity-warning.is-underwater {
+  border: 1px solid rgba(235, 87, 87, 0.8);
+  background: rgba(235, 87, 87, 0.16);
+}
+
+.novation-equity-warning.is-underwater strong {
+  color: #ff8d8d;
+}
+
+.novation-equity-warning.is-thin {
+  border: 1px solid rgba(232, 170, 60, 0.8);
+  background: rgba(232, 170, 60, 0.14);
+}
+
+.novation-equity-warning.is-thin strong {
+  color: #f3c26b;
+}
+
+.novation-compare-card {
+  grid-column: 1 / -1;
+}
+
+.novation-compare-card h3 {
+  margin: 0 0 0.55rem;
+  color: var(--white);
+  font: 600 0.82rem 'Oswald', sans-serif;
+}
+
+.novation-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.novation-compare-option {
+  padding: 0.7rem;
+  border: 1px solid #2d332d;
+  border-radius: 6px;
+  background: rgba(8, 10, 8, 0.5);
+}
+
+.novation-compare-option.is-novation {
+  border-color: rgba(76, 195, 112, 0.6);
+}
+
+.novation-compare-option h4 {
+  margin: 0 0 0.45rem;
+  color: var(--gold-light);
+  font-size: 0.72rem;
+}
+
+.novation-compare-row,
+.novation-compare-net {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid rgba(45, 51, 45, 0.78);
+  color: var(--muted-light);
+  font-size: 0.7rem;
+}
+
+#strategy-results .novation-compare-card .novation-compare-row strong {
+  color: var(--white);
+  font: 600 0.74rem 'Inter', sans-serif;
+}
+
+.novation-compare-net {
+  border-bottom: 0;
+  color: var(--gold-light);
+  font-weight: 600;
+}
+
+#strategy-results .novation-compare-card .novation-compare-net strong {
+  color: var(--white);
+  font: 700 0.95rem 'Oswald', sans-serif;
+}
+
+.novation-compare-pitch {
+  margin: 0.6rem 0 0.3rem;
+  padding: 0.55rem 0.7rem;
+  border-left: 3px solid var(--gold);
+  background: rgba(201, 168, 76, 0.08);
+  color: var(--white);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.novation-compare-card small {
+  color: var(--muted);
+  font-size: 0.63rem;
+  line-height: 1.4;
+}
+
+.novation-stress-card tbody tr td.is-loss {
+  color: #ff8d8d;
+}
+
+.novation-stress-card tbody tr td.is-below {
+  color: #f0a04b;
+}
+
+.novation-stress-card thead th {
+  font-size: 0.62rem;
+}
+
+@media (max-width: 720px) {
+  .novation-compare-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .novation-stress-card table {
+    table-layout: auto;
+  }
+
+  .novation-stress-card th,
+  .novation-stress-card td {
+    padding: 0.45rem 0.25rem;
+    font-size: 0.64rem;
+  }
+}

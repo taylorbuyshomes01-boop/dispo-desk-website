@@ -56,7 +56,8 @@
         ['resaleDiscount', 'Quick-sale discount', novationDefaultDiscount, '%', 'Suggested discount: 3% below CMV to price under market for a faster sale. Auto-fills at 3%; enter any number. Values below 0% or above 100% can produce unrealistic estimates.'],
         ['agentCommission', 'Agent commissions', 6, '%', 'Suggested starting rate: 6% of the resale price.'],
         ['concessions', 'Concessions (retail buyer rebates)', 2, '%', 'Retail buyer rebates paid at resale. Suggested rate: 2%; auto-populates at 2%.'],
-        ['sellerPayoff', 'Seller payoff (mortgage and liens)', 0, '$', 'What the seller still owes: mortgage balance plus any liens. Used to show what the seller walks away with and to warn if your contract price does not cover the payoff. Leave at $0 if unknown.']
+        ['sellerPayoff', 'Seller payoff (mortgage and liens)', 0, '$', 'What the seller still owes: mortgage balance plus any liens. Used to show what the seller walks away with and to warn if your contract price does not cover the payoff. Leave at $0 if unknown.'],
+        ['jvShare', 'Your share of the fee (%)', 100, '%', 'Your cut of the Novation fee after any JV partner or agent split. Auto-fills at 100% (no split); enter 1 to 100. Shows your net fee and the partner share.', 1, 100]
       ]
     },
     creative: {
@@ -1016,6 +1017,33 @@
     const resaleCushion = resale - breakEvenResale;
     const sellerNetProceeds = deal.contract - sellerClosingCosts - sellerPayoff;
     const maxPriceCoversPayoff = deal.closing < 100 ? sellerPayoff / (1 - deal.closing / 100) : 0;
+    const jvShare = options.jvShare === undefined ? 100 : Math.min(100, Math.max(0, options.jvShare));
+    const shareRate = jvShare / 100;
+    const netFee = deal.fee * shareRate;
+    const partnerFee = deal.fee - netFee;
+    const hasSplit = jvShare < 100;
+    const mlsListingPrice = resale >= 1000 ? Math.round((resale + 100) / 1000) * 1000 - 100 : Math.max(0, resale);
+    const hasCmv = deal.cmv > 0;
+    const equityLevel = hasCmv && sellerPayoff > 0
+      ? (sellerPayoff >= deal.cmv ? 'underwater' : sellerPayoff >= deal.cmv * 0.9 ? 'thin' : '')
+      : '';
+    const listCommission = deal.cmv * options.agentCommission / 100;
+    const listClosing = deal.cmv * deal.closing / 100;
+    const listNet = deal.cmv - listCommission - listClosing - sellerPayoff;
+    const novationOfferPrice = hasContract ? deal.contract : Math.max(0, suggestedSellerNet);
+    const novationNet = novationOfferPrice - sellerPayoff;
+    const comparisonDiff = novationNet - listNet;
+    const stressBasis = hasContract ? deal.contract : Math.max(0, suggestedSellerNet);
+    const stressScenarios = [
+      ['Target resale (base)', 0],
+      ['5% price drop', 5],
+      ['10% price drop', 10]
+    ].map(([label, drop]) => {
+      const scenarioResale = resale * (1 - drop / 100);
+      const sellingCosts = scenarioResale * suggestedSellerCostsRate / 100;
+      const feeLeft = scenarioResale - sellingCosts - stressBasis - deal.repairs;
+      return { label, drop, resale: scenarioResale, sellingCosts, feeLeft, yourNet: feeLeft * shareRate };
+    });
     const payoffGap = sellerPayoff > 0 ? maxPriceCoversPayoff - suggestedSellerNet : 0;
     const payoffTooHigh = payoffGap > NOVATION_RENEGOTIATE_MARGIN;
     const payoffTight = payoffGap > 0 && !payoffTooHigh;
@@ -1050,6 +1078,14 @@
       ],
       secondary: [
         ['Quick-sale resale estimate', amount(resale)],
+        ['Suggested MLS listing price', hasCmv ? amount(mlsListingPrice) : 'Enter CMV',
+          `Based on as-is CMV (${amount(deal.cmv)}) minus the ${percent(options.resaleDiscount)} quick-sale discount (${amount(resale)}), then rounded to the nearest $X,900 so the price reads just under the next thousand.`,
+          'is-mls-price'],
+        ['Total Novation Fee (100% gross)', amount(deal.fee), 'The full fee on the deal before any JV partner or agent split.'],
+        [`Your Net Fee (${percent(jvShare)} share)`, amount(netFee),
+          hasSplit ? `Total fee x ${percent(jvShare)}. This is what you keep after the split.` : 'You keep 100% of the fee. Lower "Your share of the fee" to split with a JV partner or agent.',
+          hasSplit ? 'is-fee-split' : ''],
+        ...(hasSplit ? [[`Partner / JV share (${percent(100 - jvShare)})`, amount(partnerFee), 'The part of the fee that goes to your JV partner or agent.']] : []),
         [`Agent commissions (${percent(options.agentCommission)} of resale)`, amount(agentCommission)],
         [`Concessions (${percent(options.concessions)} of resale)`, amount(concessions)],
         ['Net resale after selling costs', amount(netResale), 'Does not include the Novation fee.'],
@@ -1079,7 +1115,7 @@
           'Your projected net at your contract price',
           hasContract ? amount(projectedNet) : 'Enter contract price',
           hasContract
-            ? `Your Novation fee (${amount(deal.fee)}, ${percent(feePercentOfResale)} of resale) plus the Buffer zone (${amount(bufferZone)}). If the Buffer zone is negative, it comes out of your fee.`
+            ? `Your Novation fee (${amount(deal.fee)}, ${percent(feePercentOfResale)} of resale) plus the Buffer zone (${amount(bufferZone)}). If the Buffer zone is negative, it comes out of your fee.${hasSplit ? ` After your ${percent(jvShare)} share: ${amount(projectedNet * shareRate)}.` : ''}`
             : 'Enter the actual contract price to seller to see what you net.',
           hasContract && projectedNet < 0 ? 'is-buffer-zone is-buffer-negative' : ''
         ],
@@ -1104,6 +1140,32 @@
           hasContract && sellerPayoff > 0 && sellerNetProceeds < 0 ? 'is-buffer-zone is-buffer-negative' : ''
         ]
       ],
+      novationExtras: {
+        equityLevel,
+        sellerPayoff,
+        cmv: deal.cmv,
+        comparison: hasCmv ? {
+          cmv: deal.cmv,
+          commissionRate: options.agentCommission,
+          commission: listCommission,
+          closingRate: deal.closing,
+          closing: listClosing,
+          payoff: sellerPayoff,
+          listNet,
+          offerPrice: novationOfferPrice,
+          usesSuggestedPrice: !hasContract,
+          novationNet,
+          diff: comparisonDiff
+        } : null,
+        stress: resale > 0 ? {
+          scenarios: stressScenarios,
+          plannedFee: deal.fee,
+          shareRate,
+          jvShare,
+          costRate: suggestedSellerCostsRate,
+          usesSuggestedPrice: !hasContract
+        } : null
+      },
       compare: {
         label: 'Suggested Max Seller Offer',
         value: suggestedSellerNet,
@@ -2376,6 +2438,143 @@
       ...result.secondary.map(([label, value, note, modifier]) => renderMetric(label, value, note, modifier))
     );
     if (strategy === 'rental') renderRentalDealChecks(result);
+    if (strategy === 'novation' && result.novationExtras) renderNovationExtras(result.novationExtras);
+  }
+
+  function renderNovationExtras(extras) {
+    const nodes = [];
+    const warning = extras.equityLevel;
+    if (warning) {
+      const banner = document.createElement('div');
+      banner.className = `novation-equity-warning ${warning === 'underwater' ? 'is-underwater' : 'is-thin'}`;
+      banner.setAttribute('role', 'alert');
+      const title = document.createElement('strong');
+      title.textContent = warning === 'underwater'
+        ? 'Seller is underwater'
+        : 'Thin equity warning';
+      const body = document.createElement('span');
+      body.textContent = warning === 'underwater'
+        ? ' \u2014 payoff meets or exceeds current market value (CMV). A standard novation won\u2019t work without a short sale or cash from the seller.'
+        : ' \u2014 payoff is above 90% of CMV. Verify whether enough spread exists for commissions, closing costs, and your fee.';
+      banner.append(title, body);
+      nodes.push(banner);
+    }
+
+    const cmp = extras.comparison;
+    if (cmp) {
+      const card = document.createElement('section');
+      card.className = 'result-card novation-compare-card';
+      const heading = document.createElement('h3');
+      heading.textContent = 'List on the market vs. novation with us';
+      const grid = document.createElement('div');
+      grid.className = 'novation-compare-grid';
+      const buildOption = (title, rows, netLabel, netValue, modifier) => {
+        const box = document.createElement('div');
+        box.className = `novation-compare-option ${modifier}`;
+        const head = document.createElement('h4');
+        head.textContent = title;
+        box.appendChild(head);
+        rows.forEach(([label, value]) => {
+          const row = document.createElement('div');
+          row.className = 'novation-compare-row';
+          const name = document.createElement('span');
+          name.textContent = label;
+          const val = document.createElement('strong');
+          val.textContent = value;
+          row.append(name, val);
+          box.appendChild(row);
+        });
+        const net = document.createElement('div');
+        net.className = 'novation-compare-net';
+        const netName = document.createElement('span');
+        netName.textContent = netLabel;
+        const netVal = document.createElement('strong');
+        netVal.textContent = netValue;
+        net.append(netName, netVal);
+        box.appendChild(net);
+        return box;
+      };
+      grid.append(
+        buildOption('Option A: Seller lists traditionally', [
+          ['Market value (as-is CMV)', amount(cmp.cmv)],
+          [`Agent commission (${percent(cmp.commissionRate)})`, `-${amount(cmp.commission)}`],
+          [`Seller closing costs (${percent(cmp.closingRate)})`, `-${amount(cmp.closing)}`],
+          ['Mortgage payoff', cmp.payoff > 0 ? `-${amount(cmp.payoff)}` : '$0']
+        ], 'Estimated seller net (traditional)', amount(cmp.listNet), 'is-traditional'),
+        buildOption('Option B: Novation with us', [
+          [cmp.usesSuggestedPrice ? 'Price to seller (suggested)' : 'Contract price to seller', amount(cmp.offerPrice)],
+          ['Mortgage payoff', cmp.payoff > 0 ? `-${amount(cmp.payoff)}` : '$0'],
+          ['Repairs and prep by the seller', '$0']
+        ], 'Estimated seller net (novation)', amount(cmp.novationNet), 'is-novation')
+      );
+      const pitch = document.createElement('p');
+      pitch.className = 'novation-compare-pitch';
+      if (cmp.novationNet < 0) {
+        pitch.textContent = `Heads up: at ${amount(cmp.offerPrice)} the seller is ${amount(-cmp.novationNet)} short of paying off the loan. The price has to rise, or the seller has to bring cash or get a short sale, before this works.`;
+      } else if (cmp.diff >= 0) {
+        pitch.textContent = `Pitch: with a novation the seller nets ${amount(cmp.diff)} more than listing, with no repairs, no showings and no waiting.`;
+      } else {
+        pitch.textContent = `Pitch: listing could net the seller about ${amount(-cmp.diff)} more on paper, but only after repairs, showings, months of waiting and carrying costs. A novation is ${amount(cmp.novationNet)} with no prep and a faster close.`;
+      }
+      const note = document.createElement('small');
+      note.textContent = `Traditional net uses the full as-is CMV, the agent commission and seller closing % from this tab, and the payoff you entered. ${cmp.usesSuggestedPrice ? 'No contract price is entered yet, so Option B uses the suggested seller price.' : ''}`.trim();
+      card.append(heading, grid, pitch, note);
+      nodes.push(card);
+    }
+
+    const stress = extras.stress;
+    if (stress) {
+      const card = document.createElement('section');
+      card.className = 'result-card cashflow-analysis-table novation-stress-card';
+      const heading = document.createElement('h3');
+      heading.textContent = 'Price-drop stress test';
+      const table = document.createElement('table');
+      table.setAttribute('aria-label', 'Novation profit if the resale price drops');
+      const head = document.createElement('thead');
+      const headRow = document.createElement('tr');
+      ['Metric', ...stress.scenarios.map((item) => item.label)].forEach((label) => {
+        const cell = document.createElement('th');
+        cell.scope = 'col';
+        cell.textContent = label;
+        headRow.appendChild(cell);
+      });
+      head.appendChild(headRow);
+      const body = document.createElement('tbody');
+      const tone = (value, planned) => value < 0 ? 'is-loss' : value < planned - 0.5 ? 'is-below' : '';
+      const rows = [
+        ['Resale price', (item) => [amount(item.resale), '']],
+        [`Selling costs (${percent(stress.costRate)})`, (item) => [`-${amount(item.sellingCosts)}`, '']],
+        ['Total fee left', (item) => [amount(item.feeLeft), tone(item.feeLeft, stress.plannedFee)]],
+        [`Your net fee (${percent(stress.jvShare)})`, (item) => [amount(item.yourNet), tone(item.yourNet, stress.plannedFee * stress.shareRate)]]
+      ];
+      rows.forEach(([label, build], index) => {
+        const row = document.createElement('tr');
+        if (index === rows.length - 1) row.className = 'is-key-metric';
+        const name = document.createElement('th');
+        name.scope = 'row';
+        name.textContent = label;
+        row.appendChild(name);
+        stress.scenarios.forEach((item) => {
+          const [text, modifier] = build(item);
+          const cell = document.createElement('td');
+          cell.textContent = text;
+          if (modifier) cell.className = modifier;
+          row.appendChild(cell);
+        });
+        body.appendChild(row);
+      });
+      table.append(head, body);
+      const note = document.createElement('small');
+      note.className = 'cashflow-analysis-note';
+      note.textContent = `Fee left = resale minus selling costs, minus ${stress.usesSuggestedPrice ? 'the suggested seller price' : 'your contract price'} and repairs. Amber means below your planned fee; red means a loss.`;
+      card.append(heading, table, note);
+      nodes.push(card);
+    }
+
+    const banner = nodes.find((node) => node.classList.contains('novation-equity-warning'));
+    const rest = nodes.filter((node) => node !== banner);
+    if (banner) strategyResults.prepend(banner);
+    strategyResults.append(...rest);
   }
 
   function renderSellerAskDecision() {
