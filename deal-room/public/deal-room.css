@@ -207,3 +207,10 @@ textarea.dr-input { resize: vertical; min-height: 84px; }
   .dr-il-grid { grid-template-columns: repeat(4, 1fr); }
   .dr-feed { max-height: 380px; }
 }
+
+/* Team-only communication reminder (above Private Deal Chat) */
+.dr-team-reminder { margin: 0 0 1rem; padding: .7rem .9rem; border: 2px solid var(--gold); background: rgba(201,162,39,.08); font-size: .85rem; line-height: 1.4; color: var(--white); }
+.dr-team-reminder .dr-h3 { margin: 0 0 .4rem; color: var(--gold); font-size: .95rem; }
+.dr-team-reminder ul { margin: 0; padding-left: 1.1rem; }
+.dr-team-reminder li { margin: .25rem 0; }
+.dr-team-reminder code { color: var(--gold-light); }

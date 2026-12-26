@@ -322,6 +322,19 @@ function messageHtml(m, { team }) {
   </li>`;
 }
 
+/** Team-only reminder shown above Private Deal Chat. Never rendered for JV partners. */
+function teamReminder() {
+  return `<aside class="dr-team-reminder" id="team-reminder" aria-label="Team Communication Quick Reminder">
+    <h3 class="dr-h3">Team Communication Quick Reminder</h3>
+    <ul>
+      <li><strong>Internal team chat (fast ping):</strong> Post normally in <code>#deal-&lt;address&gt;</code> in Slack &mdash; JV partners never see Slack, and it auto-copies here as a hidden gold Internal Note.</li>
+      <li><strong>Reply to JV partner from Slack:</strong> Start with <code>!jv </code> (only <code>!jv</code> messages go to the JV partner).</li>
+      <li><strong>Internal note checked here:</strong> Stays inside the Deal Room only (does NOT go to Slack).</li>
+      <li><strong>Internal note unchecked here:</strong> Posts directly to the JV partner and emails them.</li>
+    </ul>
+  </aside>`;
+}
+
 function chatPanel({ deal, messages, team }) {
   return `<section class="dr-panel" id="chat" aria-labelledby="p3h" data-deal="${E(deal.slug)}">
     <h2 id="p3h" class="dr-h2">Private Deal Chat</h2>
@@ -360,7 +373,7 @@ function dealPage({ user, deal, partner, coe, status, stats, reports, milestones
     ${stageBar(deal, coe, status)}
     <div class="dr-grid">
       <div class="dr-col dr-col-a">${outreachPanel({ deal, stats, reports, team, admin, todayStr })}${tcPanel({ deal, milestones, config, admin, dsmName: deal.assigned_dispo_rep_name || (stats && stats.assigned_dispo_rep_name) || '' })}</div>
-      <div class="dr-col dr-col-b">${chatPanel({ deal, messages, team })}${linksPanel({ deal, config })}</div>
+      <div class="dr-col dr-col-b">${team ? teamReminder() : ''}${chatPanel({ deal, messages, team })}${linksPanel({ deal, config })}</div>
     </div></div>`,
   });
 }

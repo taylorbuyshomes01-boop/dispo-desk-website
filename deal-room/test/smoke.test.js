@@ -129,6 +129,8 @@ test('team sees all deals, can filter, and sees internal notes + drafts', async 
   const cash = await (await req('/deal-room?q=oak&stage=Marketing%20Live', as(cookie))).text();
   assert.match(cash, /123 Sample Oak/); assert.doesNotMatch(cash, /456 Example/);
   const room = await (await req('/deal-room/' + seeded.novation.slug, as(cookie))).text();
+  assert.match(room, /Team Communication Quick Reminder/); assert.match(room, /#deal-&lt;address&gt;/); assert.match(room, /!jv/); // admin sees reminder
+  assert.ok(room.indexOf('Team Communication Quick Reminder') < room.indexOf('Private Deal Chat'), 'reminder sits above chat');
   assert.match(room, /INTERNAL: payoff letter/); assert.match(room, /Draft &middot; Not visible to JV partner/); assert.match(room, /Publish to JV Partner/);
   const note = await req(`/deal-room/${seeded.cash.slug}/messages`, { method: 'POST', headers: { ...FORM, Accept: 'application/json', Cookie: cookie }, body: form({ body: 'team-only note', internal: '1' }) });
   assert.equal(note.status, 201);
@@ -479,6 +481,9 @@ test('Deal Board (admin): live counters, table + cards, filters, links', async (
 test('Deal Board isolation: reps see only their assigned deals across all 4 exits; JV partners only their own', async () => {
   const marcus = await login('marcus@example.com');
   const mh = await (await req('/deal-room', as(marcus))).text();
+  const mroom = await (await req('/deal-room/' + seeded.cash.slug, as(marcus))).text();
+  assert.match(mroom, /Team Communication Quick Reminder/); // DSM sees reminder
+  assert.match(mroom, /Internal note unchecked here:<\/strong> Posts directly to the JV partner and emails them\./);
   assert.match(mh, /123 Sample Oak/); assert.match(mh, /789 Sample Sub2/); assert.doesNotMatch(mh, /456 Example Maple|321 Example Wholetail/);
   const ms = await summaryOf(marcus);
   const expectFor = async (email, name) => {
@@ -531,6 +536,7 @@ test('Panel 2 shows DSM name + CRM phone only; Panel 4 title; no personal emails
   const cookie = await login('cash.partner@example.com');
   const html = await (await req('/deal-room/' + seeded.cash.slug, as(cookie))).text();
   assert.match(html, /Dispo Success Manager:<\/strong> Marcus/);
+  assert.doesNotMatch(html, /Team Communication Quick Reminder|team-reminder|#deal-&lt;address&gt;|!jv/); // never shown to JV partners
   assert.match(html, /\(470\) 942-2958/);
   assert.match(html, /dispo@lschomeinvestments\.org/);
   assert.match(html, /<h2 id="p4h" class="dr-h2">JV Partner Guide &amp; Resources<\/h2>/);
