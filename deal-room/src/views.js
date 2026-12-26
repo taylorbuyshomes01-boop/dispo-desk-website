@@ -61,7 +61,7 @@ function emptyDeals(user) {
     ${warningBanner()}
     <p>We could not find any live deals for <strong>${E(user.email)}</strong>.</p>
     <form method="post" action="/deal-room/logout" class="dr-form"><button class="btn btn-primary btn-block" type="submit">Sign in with a different email</button></form>
-    <p class="dr-small dr-muted">Need help? <a href="mailto:team@lschomeinvestments.org">team@lschomeinvestments.org</a> &middot; <a href="tel:+14709422958">470-942-2958</a></p>
+    <p class="dr-small dr-muted">Need help? <a href="mailto:dispo@lschomeinvestments.org">dispo@lschomeinvestments.org</a> &middot; <a href="tel:+14709422958">(470) 942-2958</a></p>
   </div>`;
 }
 
@@ -144,8 +144,8 @@ function partnerList({ user, rows, unread, coeFn }) {
 
 function summaryStrip(sum, base) {
   const t = (key, label, href, cls = '') => `<a class="dr-sum ${cls}" href="${href}"><span class="dr-sum-value" data-counter="${key}">${num(sum[key])}</span><span class="dr-sum-label">${label}</span></a>`;
-  return `<section class="dr-card dr-card-gold dr-master-strip" id="dr-summary" aria-label="My Live Master Sheet">
-    <div class="dr-strip-head"><h2 class="dr-h2 dr-h2-flush">My Live Master Sheet</h2><span class="dr-live"><span class="dr-live-dot" aria-hidden="true"></span>Live &middot; <span data-counter="total">${num(sum.total)}</span> deals</span></div>
+  return `<section class="dr-card dr-card-gold dr-master-strip" id="dr-summary" aria-label="My Live Deal Board">
+    <div class="dr-strip-head"><h2 class="dr-h2 dr-h2-flush">My Live Deal Board</h2><span class="dr-live"><span class="dr-live-dot" aria-hidden="true"></span>Live &middot; <span data-counter="total">${num(sum.total)}</span> deals</span></div>
     <div class="dr-sum-grid">
       ${t('cash', 'Cash', base + '?exit_type=cash')}${t('novation', 'Novations', base + '?exit_type=novation')}
       ${t('creative', 'Creative', base + '?exit_type=creative')}${t('wholetail', 'Wholetails', base + '?exit_type=wholetail')}
@@ -173,9 +173,9 @@ function teamDashboard({ user, rows, all, summary, stages, reps = [], filters, u
   const opt = (v, cur, label) => `<option value="${E(v)}"${v === cur ? ' selected' : ''}>${E(label || v)}</option>`;
   const chips = [filters.title === 'not_open' ? 'Title Not Open' : '', filters.alert === 'coe' ? '5-Day COE Alerts' : ''].filter(Boolean);
   return layout({
-    title: admin ? 'Master Sheet' : 'My Master Sheet', user, wide: true,
+    title: admin ? 'Deal Board' : 'My Deal Board', user, wide: true,
     body: `<section class="dr-wrap"><span class="section-label">${admin ? 'Admin Dashboard' : 'My Assigned Deals'}</span>
-    <h1 class="dr-h1">${admin ? 'Company' : 'My'} <span class="text-gold">Master Sheet</span> <span class="dr-count">${rows.length}${filtered ? ' of ' + all.length : ''}</span></h1>
+    <h1 class="dr-h1">${admin ? 'Company' : 'My'} <span class="text-gold">Deal Board</span> <span class="dr-count">${rows.length}${filtered ? ' of ' + all.length : ''}</span></h1>
     ${summaryStrip(summary, '/deal-room')}
     <form method="get" action="/deal-room" class="dr-filters dr-filters-master">
       <input class="dr-input" type="search" name="q" value="${E(filters.q || '')}" placeholder="Search address or partner" maxlength="100" aria-label="Search">
@@ -241,8 +241,9 @@ function reportCard(r, title, { team, admin }) {
 
 function outreachPanel({ deal, stats, reports, team, admin, todayStr }) {
   const total = stats.ping_ping_calls_total;
-  const rep = stats.assigned_dispo_rep_name ? `Assigned DSM: ${E(stats.assigned_dispo_rep_name)}` : 'Not assigned yet';
-  const byDay = {}; reports.filter((r) => r.day_number).forEach((r) => { byDay[r.day_number] = { ...r, deal_slug: deal.slug }; });
+  const dsm = stats.assigned_dispo_rep_name || deal.assigned_dispo_rep_name;
+  const rep = dsm ? `Assigned DSM: ${E(dsm)}` : 'Not assigned yet';
+  const byDay = {}; reports.filter((r) => r.day_number).forEach((r) => { byDay[r.day_number] = { ...r, deal_slug: deal.slug, assigned_dispo_rep_name: r.assigned_dispo_rep_name || dsm || null }; });
   const age = U.daysBetween((deal.created_at || '').slice(0, 10), todayStr);
   const maxDay = Math.max(0, ...Object.keys(byDay).map(Number));
   const cards = [1, 2, 3].map((n) => {
@@ -306,7 +307,7 @@ function tcPanel({ deal, milestones, config, admin, dsmName }) {
     <div class="dr-contacts"><h3 class="dr-h3">Contacts</h3>
       ${dsmContact(deal, dsmName, config)}
       <p><strong>Esther, Transaction Coordination:</strong> <a href="tel:+14722460400">472-246-0400</a></p>
-      <p><strong>Novations Marketing Team:</strong> <a href="tel:+14709422958">470-942-2958</a> &middot; <a href="mailto:team@lschomeinvestments.org">team@lschomeinvestments.org</a></p></div>
+</div>
   </section>`;
 }
 
@@ -338,8 +339,9 @@ function chatPanel({ deal, messages, team }) {
 }
 
 function linksPanel({ deal, config }) {
+  const p4Title = deal.exit_type === 'novation' ? 'How to JV a Novation' : 'JV Partner Guide & Resources';
   return `<section class="dr-panel" id="links" aria-labelledby="p4h">
-    <h2 id="p4h" class="dr-h2">How to JV a Novation</h2>
+    <h2 id="p4h" class="dr-h2">${E(p4Title)}</h2>
     <ul class="dr-links">
       <li><a class="btn btn-outline btn-block" href="/how-to-jv-a-novation">How to JV a Novation (Online Playbook)</a></li>
       <li><a class="btn btn-outline btn-block" href="${E(config.partnerGuidePdf)}" target="_blank" rel="noopener">JV Partner Guide (PDF)</a></li>

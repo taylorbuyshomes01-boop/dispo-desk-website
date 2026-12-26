@@ -67,7 +67,7 @@
   });
 })();
 
-/* Live Master Sheet counters: refresh every 20s while the tab is visible. */
+/* Live Deal Board counters: refresh every 20s while the tab is visible. */
 (function () {
   var strip = document.getElementById('dr-summary');
   if (!strip) return;

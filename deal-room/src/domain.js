@@ -162,7 +162,7 @@ function createDomain({ db, config, mailer, slack }) {
     }
     if (filters.jv_partner_email) { where.push('p.email = ?'); params.push(U.normEmail(filters.jv_partner_email)); }
     if (filters.updated_since) { where.push('d.updated_at >= ?'); params.push(filters.updated_since); }
-    // Internal users also get the Master Sheet columns (milestone statuses + live outreach totals). JV partners never do.
+    // Internal users also get the Deal Board columns (milestone statuses + live outreach totals). JV partners never do.
     const team = !!user && user.kind === 'team';
     const extra = `,
       (SELECT m.status FROM tc_milestones m WHERE m.deal_id = d.id AND m.key = 'buyer_contract') AS buyer_contract_status,
@@ -184,7 +184,7 @@ function createDomain({ db, config, mailer, slack }) {
     return { in_escrow_effective: inEscrow, title_open: titleOpen };
   }
 
-  // ---- Live Master Sheet helpers (operate on rows from listDealsForUser for a team user) ----
+  // ---- Live Deal Board helpers (operate on rows from listDealsForUser for a team user) ----
   const isAlert = (row, today) => coeInfo(row, today).warning;
   function masterSummary(rows, today = U.todayEastern()) {
     const c = { total: rows.length, cash: 0, novation: 0, creative: 0, wholetail: 0, in_escrow: 0, title_not_open: 0, coe_alerts: 0 };
@@ -261,16 +261,17 @@ function createDomain({ db, config, mailer, slack }) {
    * JV partners get totals summed from PUBLISHED daily reports only, so unpublished numbers never leak.
    * (If a deal has no reports at all there are no drafts to leak, so the live row is used, e.g. bot-maintained totals.)
    */
-  async function getStatsForRole(dealId, role) {
+  async function getStatsForRole(dealId, role, dealRec) {
     const live = (await db.query('SELECT * FROM deal_outreach_stats WHERE deal_id = ?', [dealId]))[0];
-    if (role === 'team' || !live) return withTotal(live);
+    const dsmFallback = (o) => (o && !o.assigned_dispo_rep_name && dealRec && dealRec.assigned_dispo_rep_name ? { ...o, assigned_dispo_rep_name: dealRec.assigned_dispo_rep_name } : o);
+    if (role === 'team' || !live) return withTotal(dsmFallback(live));
     const all = Number((await db.query('SELECT COUNT(*) AS n FROM deal_daily_reports WHERE deal_id = ?', [dealId]))[0].n);
-    if (all === 0) return withTotal(live);
+    if (all === 0) return withTotal(dsmFallback(live));
     const pub = await db.query('SELECT * FROM deal_daily_reports WHERE deal_id = ? AND published_to_jv = 1 ORDER BY report_date DESC, created_at DESC', [dealId]);
     const out = { ...live };
     REPORT_COUNTERS.forEach((c) => { out[c] = pub.reduce((a, r) => a + (r[c] || 0), 0); });
     const rep = pub.find((r) => r.assigned_dispo_rep_name);
-    out.assigned_dispo_rep_name = rep ? rep.assigned_dispo_rep_name : null;
+    out.assigned_dispo_rep_name = rep ? rep.assigned_dispo_rep_name : (dealRec && dealRec.assigned_dispo_rep_name) || live.assigned_dispo_rep_name || null;
     const fb = pub.find((r) => r.buyer_feedback_summary);
     out.latest_feedback_summary = fb ? fb.buyer_feedback_summary : null;
     out.updated_at = pub.reduce((m, r) => (r.updated_at > m ? r.updated_at : m), pub.length ? '' : live.updated_at) || live.updated_at;
@@ -443,7 +444,7 @@ function createDomain({ db, config, mailer, slack }) {
       jv_partner: partner,
       coe: coeInfo(deal),
       status: deriveStatus({ ...deal, buyer_contract_status: ms('buyer_contract'), title_milestone_status: ms('title_opened') }),
-      outreach: await getStatsForRole(deal.id, role),
+      outreach: await getStatsForRole(deal.id, role, deal),
       daily_reports: await listReports(deal, role),
       milestones,
       messages: await listMessages(deal, role),

@@ -8,7 +8,7 @@ JV_FAQS = [
      "and we split the profit according to a signed JV agreement."),
     ("What are Dispo Desk's JV splits?",
      "Cash assignments split 60/40 in your favor (60% to you, 40% to Dispo Desk) on deals of $10,000 or more. Cash deals under $10,000 split 50/50. "
-     "Novations and Sub2 (creative finance) deals split 50/50 because they take deeper structuring and hands-on execution. "
+     "Novations and Sub2 (creative finance) deals split 50/50 because they take deeper structuring and hands-on execution. Wholetails: Equity or assignment to be discussed per deal. "
      "See the <a href=\"/jv/splits\">full split breakdown with worked math</a>."),
     ("How fast will I hear back after I submit a deal?",
      "A team member reviews every submission and reaches out within 24 hours. You get real feedback on the numbers and the best exit, not a form rejection."),
@@ -50,6 +50,7 @@ def jv_extra_html():
                 <tr><th scope="row">Cash assignment, $10,000+</th><td>60%</td><td>40%</td><td>Cash deals and wholesale assignments with a deal size of $10,000 or more</td></tr>
                 <tr><th scope="row">Cash assignment, under $10,000</th><td>50%</td><td>50%</td><td>Cash deals and wholesale assignments under the $10,000 minimum</td></tr>
                 <tr><th scope="row">Novations &amp; Sub2</th><td>50%</td><td>50%</td><td>Novations, subject-to (Sub2) and other creative finance</td></tr>
+                <tr><th scope="row">Wholetails</th><td colspan="2">Equity or assignment to be discussed per deal.</td><td>Wholetail exits</td></tr>
               </tbody>
             </table></div>
 

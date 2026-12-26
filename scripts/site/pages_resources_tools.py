@@ -68,6 +68,10 @@ CALC_BODY = '''
         <div class="jv-calc-row jv-calc-you"><span>You get (50%)</span><span id="jv-calc-creative-you">$0</span></div>
         <div class="jv-calc-row"><span>Dispo Desk gets (50%)</span><span id="jv-calc-creative-desk">$0</span></div>
       </div>
+      <div class="jv-calc-card" id="jv-calc-wholetail-card">
+        <h2>Wholetails</h2>
+        <p class="jv-calc-badge">Equity or assignment to be discussed per deal.</p>
+      </div>
     </div>
   </div>
   <p class="jv-calc-note">Illustration only. Not a quote, an offer or a guarantee. Actual payouts follow the signed JV agreement and the real closing statement.</p>
@@ -79,6 +83,7 @@ CALC_BODY = '''
 <li><strong>60/40 on cash assignments, $10,000 minimum.</strong> You take 60% and Dispo Desk takes 40% of the profit pool on cash deals and wholesale assignments with a deal size of $10,000 or more.</li>
 <li><strong>50/50 on cash deals under $10,000.</strong> You and Dispo Desk each take half of the profit pool on smaller cash deals.</li>
 <li><strong>50/50 on novations and Sub2.</strong> Novations and Sub2 (creative finance) deals split 50/50 whatever their size. These deals take deeper structuring, a longer timeline and hands-on execution, so the work is shared more evenly.</li>
+<li><strong>Wholetails.</strong> Equity or assignment to be discussed per deal.</li>
 </ul>
 <p>The full explanation, including when each one fits, is on the <a href="/jv/splits">JV splits page</a>. If you are new to partnering on dispo, start with <a href="/jv/how-it-works">how the JV process works</a>.</p>
 

@@ -61,7 +61,7 @@ textarea.dr-input { resize: vertical; min-height: 84px; }
 .dr-badge-xs { font-size: .64rem; padding: .15rem .4rem; }
 .dr-badges-tight { margin: 0; }
 
-/* Live Master Sheet strip */
+/* Live Deal Board strip */
 .dr-master-strip { margin: 1rem 0; }
 .dr-strip-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap; margin-bottom: .75rem; }
 .dr-h2-flush { margin: 0; padding: 0; border: 0; }
@@ -80,7 +80,7 @@ textarea.dr-input { resize: vertical; min-height: 84px; }
 .dr-filters-master .dr-input { flex: 1 1 170px; width: auto; }
 .dr-filters-master .btn { flex: 0 0 auto; }
 
-/* Master Sheet: table on desktop, stacked cards on mobile */
+/* Deal Board: table on desktop, stacked cards on mobile */
 .dr-table-wrap { display: none; overflow-x: auto; border: 1px solid var(--border); border-top: 2px solid var(--gold); background: var(--card); }
 .dr-master-table { width: 100%; border-collapse: collapse; font-size: .88rem; min-width: 980px; }
 .dr-master-table th { text-align: left; font-family: 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: .08em; font-size: .7rem; color: var(--gold); padding: .7rem .75rem; border-bottom: 1px solid var(--border-light); background: var(--surface); position: sticky; top: 0; white-space: nowrap; }

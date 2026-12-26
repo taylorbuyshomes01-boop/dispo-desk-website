@@ -274,6 +274,58 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  /* === SHARED FORM HELPERS — honest success/failure + required/email/phone validation === */
+  var DD_FALLBACK = ' Please email dispo@lschomeinvestments.org or call/text 470-942-2958 and we will take it from there.';
+  function ddPost(url, data) {
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res;
+    });
+  }
+  function ddFormError(form, msg) {
+    var el = form.querySelector('.dd-submit-error');
+    if (!el) {
+      el = document.createElement('p');
+      el.className = 'form-disclaimer form-error dd-submit-error';
+      el.setAttribute('role', 'alert');
+      form.appendChild(el);
+    }
+    el.textContent = msg || '';
+    el.hidden = !msg;
+    if (msg) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function ddSendFailedMsg() {
+    return 'We could not send your information, so it was NOT submitted. Please check your connection and try again.' + DD_FALLBACK;
+  }
+  /* Validates every control inside `container`: required, valid email, valid phone (10+ digits).
+     Focuses and reports the first problem; returns true only when everything is fine. */
+  function ddCheck(container) {
+    var controls = container.querySelectorAll('input, select, textarea');
+    for (var i = 0; i < controls.length; i++) {
+      var c = controls[i];
+      if (c.type === 'hidden' || c.type === 'submit' || c.type === 'button' || c.disabled) continue;
+      c.setCustomValidity('');
+      var v = (c.value || '').trim();
+      var msg = '';
+      if (c.required) {
+        if ((c.type === 'checkbox' || c.type === 'radio') ? !c.checked : !v) msg = 'Please fill out this required field.';
+      }
+      if (!msg && c.type === 'email' && v && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) msg = 'Please enter a valid email address.';
+      if (!msg && c.type === 'tel' && v && (v.replace(/\D/g, '').length < 10 || v.replace(/\D/g, '').length > 15 || /[^\d\s()+.\-x]/i.test(v))) msg = 'Please enter a valid phone number.';
+      if (msg) {
+        c.setCustomValidity(msg);
+        c.addEventListener('input', function clr() { this.setCustomValidity(''); this.removeEventListener('input', clr); });
+        c.reportValidity();
+        return false;
+      }
+    }
+    return true;
+  }
+
   /* === JV FORM SUBMIT — posts to GHL webhook, files go to the upload service === */
   var formSuccess = document.getElementById('form-success');
   var JV_UPLOAD_SERVICE_URL = 'https://dispo-desk-uploads.onrender.com/api/jv-upload';
@@ -300,29 +352,36 @@ document.addEventListener('DOMContentLoaded', function () {
       var parts = [data.property_address, data.city, data.state].filter(Boolean);
       data.full_address = parts.join(', ');
 
-      fetch('https://services.leadconnectorhq.com/hooks/JWrxhCfzKypakgaWZVom/webhook-trigger/f730990a-142e-409c-b03a-74fdf3cf6633', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      }).finally(function () {
-        jvForm.classList.add('hidden');
-        formSuccess.classList.add('visible');
-        formSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      });
+      var jvSubmitBtn = document.getElementById('form-submit');
+      var jvSubmitLabel = jvSubmitBtn ? jvSubmitBtn.innerHTML : '';
+      if (jvSubmitBtn) { jvSubmitBtn.disabled = true; jvSubmitBtn.textContent = 'Submitting...'; }
+      ddFormError(jvForm, '');
 
-      /* Deliver the documents (if any) and assign the contact to the selected rep via the
-         upload service. Best effort — the deal is already captured by the webhook above either way. */
-      var uploadData = new FormData();
-      uploadData.append('email', data.email || '');
-      uploadData.append('first_name', data.first_name || '');
-      uploadData.append('last_name', data.last_name || '');
-      uploadData.append('phone', data.phone || '');
-      uploadData.append('rep', data.rep || '');
-      if (paFile && paFile.files[0])  uploadData.append('purchase_agreement', paFile.files[0]);
-      if (aifFile && aifFile.files[0]) uploadData.append('attorney_in_fact', aifFile.files[0]);
+      ddPost('https://services.leadconnectorhq.com/hooks/JWrxhCfzKypakgaWZVom/webhook-trigger/f730990a-142e-409c-b03a-74fdf3cf6633', data)
+        .then(function () {
+          jvForm.classList.add('hidden');
+          formSuccess.classList.add('visible');
+          formSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
-      fetch(JV_UPLOAD_SERVICE_URL, { method: 'POST', body: uploadData })
-        .catch(function (err) { console.error('JV document upload / rep assignment failed:', err); });
+          /* Deliver the documents (if any) and assign the contact to the selected rep via the
+             upload service. Best effort and only after the deal itself was accepted. */
+          var uploadData = new FormData();
+          uploadData.append('email', data.email || '');
+          uploadData.append('first_name', data.first_name || '');
+          uploadData.append('last_name', data.last_name || '');
+          uploadData.append('phone', data.phone || '');
+          uploadData.append('rep', data.rep || '');
+          if (paFile && paFile.files[0])  uploadData.append('purchase_agreement', paFile.files[0]);
+          if (aifFile && aifFile.files[0]) uploadData.append('attorney_in_fact', aifFile.files[0]);
+
+          fetch(JV_UPLOAD_SERVICE_URL, { method: 'POST', body: uploadData })
+            .catch(function (err) { console.error('JV document upload / rep assignment failed:', err); });
+        })
+        .catch(function (err) {
+          console.error('JV deal submission failed:', err);
+          ddFormError(jvForm, ddSendFailedMsg());
+          if (jvSubmitBtn) { jvSubmitBtn.disabled = false; jvSubmitBtn.innerHTML = jvSubmitLabel; }
+        });
     });
   }
 
@@ -333,21 +392,29 @@ document.addEventListener('DOMContentLoaded', function () {
   if (dealForm && dealFormSuccess) {
     dealForm.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (!ddCheck(dealForm)) return;
       var data = {};
       new FormData(dealForm).forEach(function (val, key) { data[key] = val; });
       data.full_address = [data.property_address, data.city, data.state, data.zip].filter(Boolean).join(', ');
       data.notification_email = 'mojocapitalfunding@gmail.com';
       data.notification_subject = 'New Deal Submission — ' + data.first_name + ' ' + data.last_name + ' — ' + (data.property_address || '');
 
-      fetch('https://services.leadconnectorhq.com/hooks/JWrxhCfzKypakgaWZVom/webhook-trigger/a9b79ff7-7a24-4ff5-909d-0da18354a071', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      }).finally(function () {
-        dealForm.classList.add('hidden');
-        dealFormSuccess.classList.add('visible');
-        dealFormSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      });
+      var dealBtn = dealForm.querySelector('button[type="submit"]');
+      var dealBtnLabel = dealBtn ? dealBtn.innerHTML : '';
+      if (dealBtn) { dealBtn.disabled = true; dealBtn.textContent = 'Submitting...'; }
+      ddFormError(dealForm, '');
+
+      ddPost('https://services.leadconnectorhq.com/hooks/JWrxhCfzKypakgaWZVom/webhook-trigger/a9b79ff7-7a24-4ff5-909d-0da18354a071', data)
+        .then(function () {
+          dealForm.classList.add('hidden');
+          dealFormSuccess.classList.add('visible');
+          dealFormSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        })
+        .catch(function (err) {
+          console.error('Deal submission failed:', err);
+          ddFormError(dealForm, ddSendFailedMsg());
+          if (dealBtn) { dealBtn.disabled = false; dealBtn.innerHTML = dealBtnLabel; }
+        });
     });
   }
 
@@ -700,6 +767,7 @@ document.addEventListener('DOMContentLoaded', function () {
         collaborationForm.reportValidity();
         return;
       }
+      if (!ddCheck(collaborationForm)) return;
 
       var data = {};
       new FormData(collaborationForm).forEach(function (val, key) {
@@ -715,15 +783,22 @@ document.addEventListener('DOMContentLoaded', function () {
       data.submitted_at = new Date().toISOString();
       data.source = 'godispodesk.com/collaboration-intake';
 
-      fetch('https://services.leadconnectorhq.com/hooks/JWrxhCfzKypakgaWZVom/webhook-trigger/0ac6210b-34c5-44b6-9b1f-d9302bb3f940', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      }).finally(function () {
-        collaborationForm.classList.add('hidden');
-        collaborationFormSuccess.classList.add('visible');
-        collaborationFormSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      });
+      var collabBtn = collaborationForm.querySelector('button[type="submit"]');
+      var collabBtnLabel = collabBtn ? collabBtn.innerHTML : '';
+      if (collabBtn) { collabBtn.disabled = true; collabBtn.textContent = 'Submitting...'; }
+      ddFormError(collaborationForm, '');
+
+      ddPost('https://services.leadconnectorhq.com/hooks/JWrxhCfzKypakgaWZVom/webhook-trigger/0ac6210b-34c5-44b6-9b1f-d9302bb3f940', data)
+        .then(function () {
+          collaborationForm.classList.add('hidden');
+          collaborationFormSuccess.classList.add('visible');
+          collaborationFormSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        })
+        .catch(function (err) {
+          console.error('Collaboration intake failed:', err);
+          ddFormError(collaborationForm, ddSendFailedMsg());
+          if (collabBtn) { collabBtn.disabled = false; collabBtn.innerHTML = collabBtnLabel; }
+        });
     });
   }
 
@@ -767,13 +842,23 @@ document.addEventListener('DOMContentLoaded', function () {
     var bNext2 = document.getElementById('b-next-2');
     var bPrev3 = document.getElementById('b-prev-3');
 
-    if (bNext1) bNext1.addEventListener('click', function () { showBStep(2); scrollToForm(); });
+    function bStepFieldset(n) { return buyersFormEl.querySelector('.form-fieldset[data-step="' + n + '"]'); }
+    if (bNext1) bNext1.addEventListener('click', function () { if (!ddCheck(bStepFieldset(1))) return; showBStep(2); scrollToForm(); });
     if (bPrev2) bPrev2.addEventListener('click', function () { showBStep(1); scrollToForm(); });
-    if (bNext2) bNext2.addEventListener('click', function () { showBStep(3); scrollToForm(); });
+    if (bNext2) bNext2.addEventListener('click', function () { if (!ddCheck(bStepFieldset(2))) return; showBStep(3); scrollToForm(); });
     if (bPrev3) bPrev3.addEventListener('click', function () { showBStep(2); scrollToForm(); });
 
     buyersFormEl.addEventListener('submit', function (e) {
       e.preventDefault();
+      /* Validate every step; jump back to the first step that has a problem */
+      for (var vs = 1; vs <= 3; vs++) {
+        var vfs = bStepFieldset(vs);
+        if (vfs && !ddCheck(vfs)) {
+          if (vs !== bStep) { showBStep(vs); }
+          ddCheck(vfs);
+          return;
+        }
+      }
       var data = {};
       new FormData(buyersFormEl).forEach(function (val, key) { data[key] = val; });
 
@@ -786,16 +871,23 @@ document.addEventListener('DOMContentLoaded', function () {
       data.exitStrategy       = getChecked('exitStrategy');
       data.acquisitionMethod  = getChecked('acquisitionMethod');
 
-      fetch('https://services.leadconnectorhq.com/hooks/JWrxhCfzKypakgaWZVom/webhook-trigger/e7230e36-d843-4970-b50f-57ec510d11c6', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      }).finally(function () {
-        buyersFormEl.classList.add('hidden');
-        buyersFormSuccess.classList.remove('hidden');
-        buyersFormSuccess.classList.add('visible');
-        buyersFormSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      });
+      var buyersBtn = buyersFormEl.querySelector('button[type="submit"]');
+      var buyersBtnLabel = buyersBtn ? buyersBtn.innerHTML : '';
+      if (buyersBtn) { buyersBtn.disabled = true; buyersBtn.textContent = 'Submitting...'; }
+      ddFormError(buyersFormEl, '');
+
+      ddPost('https://services.leadconnectorhq.com/hooks/JWrxhCfzKypakgaWZVom/webhook-trigger/e7230e36-d843-4970-b50f-57ec510d11c6', data)
+        .then(function () {
+          buyersFormEl.classList.add('hidden');
+          buyersFormSuccess.classList.remove('hidden');
+          buyersFormSuccess.classList.add('visible');
+          buyersFormSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        })
+        .catch(function (err) {
+          console.error('Buyers list submission failed:', err);
+          ddFormError(buyersFormEl, ddSendFailedMsg());
+          if (buyersBtn) { buyersBtn.disabled = false; buyersBtn.innerHTML = buyersBtnLabel; }
+        });
     });
   }
 

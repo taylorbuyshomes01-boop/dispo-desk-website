@@ -399,6 +399,23 @@ strong { font-weight: 600; color: var(--white); }
   border-color: var(--gold-light);
 }
 
+/* Deal Room Login: outlined gold button next to the solid Join Our Community CTA */
+.nav-login {
+  white-space: nowrap;
+  padding: 0.625rem 1.25rem;
+  font-family: 'Oswald', sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: transparent;
+  color: var(--gold);
+  border: 2px solid var(--gold);
+  transition: background var(--transition), color var(--transition);
+}
+.nav-login:hover { background: var(--gold); color: #0A0A0A; }
+.nav-mobile .nav-login-mobile { text-align: center; }
+
 /* Hamburger */
 .nav-hamburger {
   display: none;
@@ -2028,6 +2045,16 @@ strong { font-weight: 600; color: var(--white); }
   max-width: 1100px;
 }
 
+.splits-grid-4 {
+  grid-template-columns: repeat(4, 1fr);
+  max-width: 1280px;
+  gap: 1.5rem;
+}
+@media (max-width: 1100px) and (min-width: 769px) {
+  .splits-grid-4 { grid-template-columns: repeat(2, 1fr); max-width: 860px; }
+}
+.split-pct--text { font-size: clamp(2rem, 3.4vw, 2.6rem); padding-top: 0.6rem; }
+
 .split-card {
   background: var(--card);
   border: 2px solid var(--gold);
@@ -2749,6 +2776,7 @@ input[type="date"].form-input::-webkit-calendar-picker-indicator:hover {
   .jv-steps { grid-template-columns: 1fr; }
   .splits-grid { grid-template-columns: 1fr; }
   .splits-grid-3 { grid-template-columns: 1fr; }
+  .splits-grid-4 { grid-template-columns: 1fr; }
   .split-card--featured { transform: none; }
   .splits-cta-row { flex-direction: column; align-items: center; }
   .jv-step { border-right: 1px solid var(--border); border-bottom: none; }

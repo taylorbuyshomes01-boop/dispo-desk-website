@@ -197,6 +197,8 @@ SPLITS_BODY = (
 <p>Cash deals under $10,000 split 50/50. You get 50% and Dispo Desk gets 50%.</p>
 <h3>50/50 on novations and Sub2</h3>
 <p>Novations and Sub2 (creative finance) deals split 50/50 across the board. These deals take deeper structuring, more paperwork, more coordination with realtors and title, and more of our team&rsquo;s time on each file. The split is the same whatever the size of the deal. See <a href="/novations">our novations hub</a> and <a href="/how-to-jv-a-novation">how to JV a novation</a> for how those deals run.</p>
+<h3>Wholetails</h3>
+<p>Equity or assignment to be discussed per deal.</p>
 
 <h2 id="pool">What Is the Profit Pool?</h2>
 <p>The profit pool is the amount that gets divided between you and us. It is defined in the signed JV agreement, and we want that to be clear: the agreement controls, not a blog post and not a verbal conversation. On a simple cash assignment, the pool is usually the spread between your contract price and the buyer&rsquo;s price, the assignment fee. On a novation, the pool usually sits after the retail sale price is reduced by the seller&rsquo;s agreed net, commissions, closing costs and any agreed repair costs. Which costs come off first, and who approves them, should be spelled out in writing. See <a href="/jv/agreement">what goes in a JV agreement</a>.</p>
@@ -209,6 +211,7 @@ SPLITS_BODY = (
 <tr><th scope="row">Dispo Desk share</th><td>40%</td><td>50%</td><td>50%</td></tr>
 <tr><th scope="row">Applies to</th><td>Cash deals, assignments</td><td>Cash deals, assignments</td><td>Novations, Sub2, creative finance</td></tr>
 <tr><th scope="row">Minimum deal size</th><td>$10,000</td><td>Under $10,000</td><td>None</td></tr>
+<tr><th scope="row">Wholetails</th><td colspan="3">Equity or assignment to be discussed per deal.</td></tr>
 </tbody></table></div>
 
 <h2 id="examples">Worked Examples (Hypothetical Numbers)</h2>
@@ -428,6 +431,8 @@ G_SPLIT = [
      "60/40 in your favor applies to cash assignments with a $10,000 minimum deal size. Cash deals under $10,000 split 50/50, and novations and Sub2 deals split 50/50. The <a href=\"/jv/splits\">splits page</a> has worked examples, and the <a href=\"/resources/jv-split-calculator\">calculator</a> lets you test your own numbers."),
     ("Are creative deals ever 60/40?",
      "No. Novations and Sub2 (creative finance) are 50/50 across the board because they take deeper structuring and more execution time."),
+    ("What is the split on wholetails?",
+     "Equity or assignment to be discussed per deal."),
     ("Do I pay anything upfront?",
      "Our public JV structure is a profit split, and the terms are written in the JV agreement before work starts. Be careful with any dispo partner who asks for money before delivering a buyer; see the red flags in our <a href=\"/jv/agreement\">JV agreement guide</a>."),
     ("When do I actually get paid?",

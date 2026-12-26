@@ -26,7 +26,9 @@ function uiRouter(ctx) {
     next();
   });
 
-  r.use('/assets', express.static(path.join(__dirname, '..', '..', 'public'), { fallthrough: false, index: false, maxAge: '1h' }));
+  r.use('/assets', express.static(path.join(__dirname, '..', '..', 'public'), { fallthrough: true, index: false, maxAge: '1h', dotfiles: 'deny' }));
+  // Anything under /assets that static did not serve (missing file, dotfile, traversal attempt) is a plain 404, never a 500.
+  r.use('/assets', (req, res) => res.status(404).type('text/plain').send('Not found'));
   r.get('/healthz', (req, res) => res.json({ ok: true }));
 
   /* ---- CSRF: SameSite=Lax cookie + Origin/Referer check on every state-changing request ---- */
@@ -87,7 +89,7 @@ function uiRouter(ctx) {
     const today = U.todayEastern();
     const coeFn = (d) => domain.coeInfo(d, today);
     if (user.kind === 'team') {
-      // Master Sheet: one scoped query (admin = all deals, rep = assigned only), filters applied in memory.
+      // Deal Board: one scoped query (admin = all deals, rep = assigned only), filters applied in memory.
       const filters = {
         q: String(req.query.q || '').slice(0, 100), stage: String(req.query.stage || ''),
         exit_type: domain.EXIT_TYPES.includes(req.query.exit_type) ? req.query.exit_type : '',
@@ -109,7 +111,7 @@ function uiRouter(ctx) {
     res.send(V.partnerList({ user, rows, unread, coeFn }));
   }));
 
-  /* ---- live counters for the Master Sheet strip (team only; scoped to the user's visible deals) ---- */
+  /* ---- live counters for the Deal Board strip (team only; scoped to the user's visible deals) ---- */
   r.get('/master/summary.json', requireUser, wrap(async (req, res) => {
     if (req.user.kind !== 'team') return res.status(404).json({ error: 'Not found' });
     const all = await domain.listDealsForUser(req.user, {});

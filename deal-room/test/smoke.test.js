@@ -297,7 +297,7 @@ test('empty-deals state repeats the warning with switch-email button and contact
   const html = await (await req('/deal-room', as(cookie))).text();
   assert.match(html, /WARNING: Only use the exact email address/);
   assert.match(html, /Sign in with a different email/);
-  assert.match(html, /team@lschomeinvestments\.org/); assert.match(html, /470-942-2958/);
+  assert.match(html, /dispo@lschomeinvestments\.org/); assert.match(html, /\(470\) 942-2958/); assert.doesNotMatch(html, /team@lschomeinvestments\.org/);
 });
 
 test('dispo rep: sees ONLY assigned deals, 404 on others, no publish / milestone edits', async () => {
@@ -439,10 +439,10 @@ test('in_escrow: auto from stage / buyer_contract milestone, settable via GHL + 
   assert.match(await (await req('/deal-room/' + notOpen, as(admin))).text(), /dr-badge-title-not">Title Not Open</);
 });
 
-test('Master Sheet (admin): live counters, table + cards, filters, links', async () => {
+test('Deal Board (admin): live counters, table + cards, filters, links', async () => {
   const admin = await login('joey@example.com');
   const html = await (await req('/deal-room', as(admin))).text();
-  assert.match(html, /My Live Master Sheet/);
+  assert.match(html, /My Live Deal Board/);
   const sum = await summaryOf(admin);
   const dbCount = async (sql) => Number((await ctx.db.query(sql))[0].n);
   assert.equal(sum.total, await dbCount('SELECT COUNT(*) AS n FROM deals'));
@@ -476,7 +476,7 @@ test('Master Sheet (admin): live counters, table + cards, filters, links', async
   t = await f('rep=Dana'); assert.match(t, /456 Example/); assert.match(t, /321 Example/); assert.doesNotMatch(t, /123 Sample|789 Sample/);
 });
 
-test('Master Sheet isolation: reps see only their assigned deals across all 4 exits; JV partners only their own', async () => {
+test('Deal Board isolation: reps see only their assigned deals across all 4 exits; JV partners only their own', async () => {
   const marcus = await login('marcus@example.com');
   const mh = await (await req('/deal-room', as(marcus))).text();
   assert.match(mh, /123 Sample Oak/); assert.match(mh, /789 Sample Sub2/); assert.doesNotMatch(mh, /456 Example Maple|321 Example Wholetail/);
@@ -504,7 +504,7 @@ test('Master Sheet isolation: reps see only their assigned deals across all 4 ex
   assert.equal((await req('/deal-room', as(jv))).headers.get('location'), '/deal-room/' + seeded.creative.slug);
   assert.equal((await req('/deal-room/master/summary.json', as(jv))).status, 404);
   const room = await (await req('/deal-room/' + seeded.creative.slug, as(jv))).text();
-  assert.match(room, /dr-badge-creative">Creative</); assert.match(room, /Title Not Open/); assert.doesNotMatch(room, /Master Sheet|dr-master-table/);
+  assert.match(room, /dr-badge-creative">Creative</); assert.match(room, /Title Not Open/); assert.doesNotMatch(room, /Master Sheet|Deal Board|dr-master-table/);
   for (const slug of [seeded.cash.slug, seeded.novation.slug, seeded.wholetail.slug]) assert.equal((await req('/deal-room/' + slug, as(jv))).status, 404, slug);
   const wjv = await login('wholetail.partner@example.com');
   assert.equal((await req('/deal-room/' + seeded.creative.slug, as(wjv))).status, 404);
@@ -533,10 +533,41 @@ test('Panel 2 shows DSM name + CRM phone only; Panel 4 title; no personal emails
   assert.match(html, /Dispo Success Manager:<\/strong> Marcus/);
   assert.match(html, /\(470\) 942-2958/);
   assert.match(html, /dispo@lschomeinvestments\.org/);
-  assert.match(html, /<h2 id="p4h" class="dr-h2">How to JV a Novation<\/h2>/);
+  assert.match(html, /<h2 id="p4h" class="dr-h2">JV Partner Guide &amp; Resources<\/h2>/);
+  assert.doesNotMatch(html, /team@lschomeinvestments\.org/);
   assert.match(html, /streamyard\.com\/nfztd44z4f/);
   assert.doesNotMatch(html, /ping ping|dispo rep|disposition rep/i);
   for (const e of ['joey@example.com', 'esther@example.com', 'marcus@example.com', 'dana@example.com']) assert.ok(!html.toLowerCase().includes(e), 'leaked ' + e);
   const j = await (await req(`/deal-room/${seeded.cash.slug}/messages.json`, as(cookie))).text();
   assert.ok(!/marcus@example|dana@example|joey@example|esther@example/i.test(j));
 });
+
+test('Panel 4 title: "How to JV a Novation" only on Novations; others get "JV Partner Guide & Resources"', async () => {
+  const cases = [['novation.partner@example.com', 'novation', 'How to JV a Novation'], ['creative.partner@example.com', 'creative', 'JV Partner Guide &amp; Resources'],
+    ['wholetail.partner@example.com', 'wholetail', 'JV Partner Guide &amp; Resources']];
+  for (const [email, key, title] of cases) {
+    const cookie = await login(email);
+    const html = await (await req('/deal-room/' + seeded[key].slug, as(cookie))).text();
+    assert.ok(html.includes(`<h2 id="p4h" class="dr-h2">${title}</h2>`), key + ' panel 4 title');
+    assert.doesNotMatch(html, /team@lschomeinvestments\.org/);
+    assert.match(html, /dispo@lschomeinvestments\.org/);
+  }
+});
+
+test('Assigned DSM Calls tile falls back to the deal record DSM when no report names a rep', async () => {
+  const cookie = await login('wholetail.partner@example.com');
+  const html = await (await req('/deal-room/' + seeded.wholetail.slug, as(cookie))).text();
+  assert.match(html, /Assigned DSM: Dana/);
+  assert.doesNotMatch(html, /Assigned DSM Calls[\s\S]{0,200}Not assigned yet/);
+});
+
+test('missing /deal-room/assets/* is 404 (not 500); real assets 200; traversal is blocked', async () => {
+  assert.equal((await req('/deal-room/assets/does-not-exist.js')).status, 404);
+  assert.equal((await req('/deal-room/assets/nope/deeper/x.css')).status, 404);
+  assert.equal((await req('/deal-room/assets/deal-room.css')).status, 200);
+  for (const p of ['/deal-room/assets/../src/server.js', '/deal-room/assets/%2e%2e/src/server.js', '/deal-room/assets/..%2fsrc%2fserver.js', '/deal-room/assets/%00']) {
+    const r = await req(p); assert.ok([400, 403, 404].includes(r.status), p + ' -> ' + r.status);
+    assert.doesNotMatch(await r.text(), /createApp|require\(/);
+  }
+});
+
