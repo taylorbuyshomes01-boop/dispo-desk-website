@@ -18,7 +18,7 @@ function botRouter(ctx) {
   });
 
   r.get('/deals', async (req, res) => {
-    const rows = await domain.listDealsForUser({ kind: 'team' }, {
+    const rows = await domain.listDealsForUser({ kind: 'team', tier: 'admin' }, {
       stage: req.query.stage, exit_type: req.query.exit_type, jv_partner_email: req.query.jv_partner_email, updated_since: req.query.updated_since,
     });
     res.json({ deals: rows.map((d) => ({ ...d, is_foreclosure: !!d.is_foreclosure })) });

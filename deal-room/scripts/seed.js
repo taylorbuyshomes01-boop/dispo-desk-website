@@ -10,7 +10,8 @@ async function seedDealRoom({ domain, db }) {
   const cash = await domain.upsertDeal({
     ghl_opportunity_id: 'seed-cash-001', ghl_pipeline_id: 'seed-cash-pipeline', property_address: '123 Sample Oak St', city_state: 'Macon, GA',
     exit_type: 'cash', stage: 'Marketing Live', seller_coe_date: U.addDays(today, 21), jv_buyer_coe_date: U.addDays(today, 17),
-    is_foreclosure: false, title_opened_date: U.addDays(today, -1), assigned_realtor: null, _updated_by: 'seed',
+    is_foreclosure: false, title_opened_date: U.addDays(today, -1), assigned_realtor: null,
+    assigned_dispo_rep_email: 'marcus@example.com', assigned_dispo_rep_name: 'Marcus', _updated_by: 'seed',
   }, { partner: { email: 'cash.partner@example.com', name: 'Sample Cash Partner', phone: '555-010-0101' } });
   out.cash = cash.deal;
 
@@ -43,7 +44,7 @@ async function seedDealRoom({ domain, db }) {
   const nov = await domain.upsertDeal({
     ghl_opportunity_id: 'seed-novation-001', ghl_pipeline_id: 'FdrX2oRqM9wm5j3Mg6UL', property_address: '456 Example Maple Ave', city_state: 'Atlanta, GA',
     exit_type: 'novation', stage: 'Under Contract', seller_coe_date: U.addDays(today, 4), jv_buyer_coe_date: U.addDays(today, 1),
-    is_foreclosure: true, title_opened_date: U.addDays(today, -10), assigned_realtor: 'Sample Realtor', drive_folder_url: 'https://drive.google.com/drive/folders/example',
+    is_foreclosure: true, title_opened_date: U.addDays(today, -10), assigned_realtor: 'Sample Realtor', assigned_dispo_rep_email: 'dana@example.com', assigned_dispo_rep_name: 'Dana', drive_folder_url: 'https://drive.google.com/drive/folders/example',
     _updated_by: 'seed',
   }, { partner: { email: 'novation.partner@example.com', name: 'Sample Novation Partner', phone: '555-010-0202' } });
   out.novation = nov.deal;

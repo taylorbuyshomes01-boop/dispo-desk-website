@@ -6,7 +6,7 @@
 1. Render dashboard > **New > PostgreSQL** (name `dispo-desk-deal-room-db`). Copy its **Internal Database URL**.
 2. **New > Web Service**, same GitHub repo, branch `deal-room` (merge to `main` after review).
    - Runtime: Node. **Root Directory:** `deal-room`. Build: `npm install`. Start: `npm start`. Health check path: `/deal-room/healthz`.
-   - Environment: all variables in `.env.example`; also `NODE_ENV=production`, `DATABASE_URL=<internal URL>`. Generate `SESSION_SECRET`, `DEAL_ROOM_API_KEY`, `GHL_WEBHOOK_SECRET` with `openssl rand -hex 32`. Set `TEAM_EMAILS` / `TEAM_ROLES` (e.g. `joey@...:joey,esther@...:tc`) and `RESEND_API_KEY` (or `SMTP_*`).
+   - Environment: all variables in `.env.example`; also `NODE_ENV=production`, `DATABASE_URL=<internal URL>`. Generate `SESSION_SECRET`, `DEAL_ROOM_API_KEY`, `GHL_WEBHOOK_SECRET` with `openssl rand -hex 32`. Set `ADMIN_EMAILS` (e.g. `joey@lschomeinvestments.org,team@lschomeinvestments.org,orders@c2cclosings.com`) and `DISPO_REP_EMAILS` (e.g. `rep1@domain.com:Rep One,rep2@domain.com:Rep Two`; optional `TEAM_ROLES` maps admins to `joey`/`tc` chat labels) and `RESEND_API_KEY` (or `SMTP_*`).
 3. Migrations run automatically at boot (`npm run migrate` does the same by hand). Optional demo data: Render Shell `npm run seed:deal-room` (staging only; example.com data).
 4. Test on the `*.onrender.com` URL: `/`, `/jv`, `/market-advantage-program` (should 301), `/deal-room`.
 5. **Cutover:** remove `www.godispodesk.com` from the Static Site's Custom Domains and add it to the Web Service (Render shows the DNS target; Cloudflare normally needs no change if it already points at Render, otherwise update the CNAME). Keep the apex redirecting to www. Keep the old Static Site until verified, then suspend it.

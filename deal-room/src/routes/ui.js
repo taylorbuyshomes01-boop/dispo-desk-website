@@ -84,13 +84,13 @@ function uiRouter(ctx) {
   r.get('/', wrap(async (req, res) => {
     const user = req.user;
     if (!user) return res.send(V.loginPage());
-    const filters = { q: String(req.query.q || '').slice(0, 100), stage: String(req.query.stage || ''), exit_type: String(req.query.exit_type || '') };
+    const filters = { q: String(req.query.q || '').slice(0, 100), stage: String(req.query.stage || ''), exit_type: String(req.query.exit_type || ''), rep: user.tier === 'admin' ? String(req.query.rep || '').slice(0, 80) : '' };
     const today = U.todayEastern();
     const coeFn = (d) => domain.coeInfo(d, today);
     const rows = await domain.listDealsForUser(user, user.kind === 'team' ? filters : {});
     if (user.kind !== 'team' && rows.length === 1) return res.redirect(302, '/deal-room/' + rows[0].slug);
     const unread = await domain.unreadCounts(user, rows.map((d) => d.id));
-    if (user.kind === 'team') return res.send(V.teamDashboard({ user, rows, stages: await domain.distinctStages(user), filters, unread, coeFn }));
+    if (user.kind === 'team') return res.send(V.teamDashboard({ user, rows, stages: await domain.distinctStages(user), reps: user.tier === 'admin' ? await domain.distinctReps() : [], filters, unread, coeFn }));
     res.send(V.partnerList({ user, rows, unread, coeFn }));
   }));
 
@@ -114,7 +114,7 @@ function uiRouter(ctx) {
     }));
   }));
 
-  const teamSender = (user) => ({ sender_role: ['joey', 'tc', 'dispo'].includes(user.role) ? user.role : 'dispo', sender_name: user.name });
+  const teamSender = (user) => ({ sender_role: user.tier === 'admin' && ['joey', 'tc', 'dispo'].includes(user.role) ? user.role : 'dispo', sender_name: user.name });
 
   r.post('/:ref/messages', requireUser, wrap(async (req, res) => {
     const deal = await loadDeal(req, res); if (!deal) return;
@@ -170,7 +170,7 @@ function uiRouter(ctx) {
   }));
 
   async function publishHandler(published, req, res) {
-    if (!req.user || req.user.kind !== 'team') return res.status(404).send(V.notFoundPage(req.user));
+    if (!req.user || req.user.tier !== 'admin') return res.status(404).send(V.notFoundPage(req.user)); // admins only
     const deal = await loadDeal(req, res); if (!deal) return;
     const { becamePublished } = await domain.setReportPublished(deal, String(req.params.rid), published, req.user.email);
     if (becamePublished) domain.notifyJv(deal, 'A new end-of-day report was published');
@@ -178,6 +178,20 @@ function uiRouter(ctx) {
   }
   r.post('/:ref/reports/:rid/publish', wrap((req, res) => publishHandler(true, req, res)));
   r.post('/:ref/reports/:rid/unpublish', wrap((req, res) => publishHandler(false, req, res)));
+
+  // Admins update TC & Escrow milestones (status + notes) straight from the Deal Room.
+  r.post('/:ref/milestones/:key', requireUser, wrap(async (req, res) => {
+    if (req.user.tier !== 'admin') return res.status(404).send(V.notFoundPage(req.user));
+    const deal = await loadDeal(req, res); if (!deal) return;
+    const b = req.body || {};
+    try {
+      await domain.setMilestone(deal, String(req.params.key), { status: String(b.status || ''), notes: String(b.notes || '') }, req.user.email);
+    } catch (e) {
+      if (e instanceof domain.HttpError) return res.status(e.status).type('text').send(e.message);
+      throw e;
+    }
+    res.redirect(303, `/deal-room/${deal.slug}#tc`);
+  }));
 
   return r;
 }

@@ -7,17 +7,22 @@ const COOKIE = 'dr_session';
 function createAuth({ db, config, mailer }) {
   const sign = (v) => crypto.createHmac('sha256', config.sessionSecret).update(v).digest('base64url');
 
+  /** Admin (full access) or dispo rep (assigned deals only). Both are internal "team" users. */
   function teamUser(email) {
     const e = U.normEmail(email);
-    if (!config.teamEmails.includes(e)) return null;
     const local = e.split('@')[0];
-    return { kind: 'team', email: e, name: local.charAt(0).toUpperCase() + local.slice(1), role: config.teamRoles[e] || 'dispo' };
+    const nice = local.charAt(0).toUpperCase() + local.slice(1);
+    if (config.adminEmails.includes(e)) return { kind: 'team', tier: 'admin', email: e, name: nice, role: config.teamRoles[e] || 'dispo' };
+    if (Object.prototype.hasOwnProperty.call(config.repEmails, e)) {
+      return { kind: 'team', tier: 'rep', email: e, name: config.repEmails[e], repName: config.repEmails[e], role: 'dispo' };
+    }
+    return null;
   }
   async function jvUser(email) {
     const e = U.normEmail(email);
     const p = (await db.query(
       'SELECT p.* FROM jv_partners p WHERE p.email = ? AND EXISTS (SELECT 1 FROM deals d WHERE d.jv_partner_id = p.id)', [e]))[0];
-    return p ? { kind: 'jv', email: e, name: p.name || e, role: 'jv_partner', partnerId: p.id } : null;
+    return p ? { kind: 'jv', tier: 'jv', email: e, name: p.name || e, role: 'jv_partner', partnerId: p.id } : null;
   }
   const resolveUser = async (email) => teamUser(email) || jvUser(email);
 

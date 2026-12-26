@@ -23,6 +23,8 @@ const DEFAULT_MAP = {
   is_foreclosure: ['is_foreclosure', 'foreclosure', 'isForeclosure', 'customData.is_foreclosure'],
   title_opened_date: ['title_opened_date', 'titleOpenedDate'],
   assigned_realtor: ['assigned_realtor', 'assignedRealtor'],
+  assigned_dispo_rep_email: ['assigned_dispo_rep_email', 'dispo_rep_email', 'assigned_rep_email', 'assigned_to_email', 'assignedTo.email', 'opportunity.assignedTo.email'],
+  assigned_dispo_rep_name: ['assigned_dispo_rep_name', 'dispo_rep_name', 'dispo_rep', 'assigned_rep', 'assigned_to_name', 'assignedToName', 'assignedTo.name', 'opportunity.assignedTo.name'],
   drive_folder_url: ['drive_folder_url', 'driveFolderUrl', 'drive_link', 'google_drive_link'],
   exit_type: ['exit_type', 'exitType'],
   location_id: ['location_id', 'locationId', 'location.id'],
@@ -84,6 +86,8 @@ function normalize(payload, config) {
     is_foreclosure: f.is_foreclosure !== undefined ? truthy(f.is_foreclosure) : undefined,
     title_opened_date: toDate(f.title_opened_date),
     assigned_realtor: f.assigned_realtor,
+    assigned_dispo_rep_email: f.assigned_dispo_rep_email && U.isEmail(U.normEmail(f.assigned_dispo_rep_email)) ? U.normEmail(f.assigned_dispo_rep_email) : undefined,
+    assigned_dispo_rep_name: f.assigned_dispo_rep_name ? String(f.assigned_dispo_rep_name).slice(0, 80) : undefined,
     drive_folder_url: f.drive_folder_url && U.isHttpUrl(String(f.drive_folder_url)) ? String(f.drive_folder_url) : undefined,
     exit_type: f.exit_type ? (/novation|market/i.test(f.exit_type) ? 'novation' : /cash/i.test(f.exit_type) ? 'cash' : undefined) : undefined,
     location_id: f.location_id,
@@ -133,6 +137,7 @@ function ghlRouter(ctx) {
         ghl_opportunity_id: n.opportunity_id, ghl_pipeline_id: n.pipeline_id, property_address: String(n.property_address).slice(0, 300),
         city_state: n.city_state, exit_type: exit, stage: n.stage, seller_coe_date: n.seller_coe_date, jv_buyer_coe_date: n.jv_buyer_coe_date,
         is_foreclosure: n.is_foreclosure, title_opened_date: n.title_opened_date, assigned_realtor: n.assigned_realtor,
+        assigned_dispo_rep_email: n.assigned_dispo_rep_email, assigned_dispo_rep_name: n.assigned_dispo_rep_name,
         drive_folder_url: n.drive_folder_url, _updated_by: 'ghl',
       }, { partner: { email: n.email, name: n.name, phone: n.phone, ghl_contact_id: n.contact_id } });
       await domain.audit('ghl', payload, created ? 'created' : 'updated');

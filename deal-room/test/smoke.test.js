@@ -13,7 +13,8 @@ let app, ctx, close, server, base, seeded;
 before(async () => {
   ({ app, ctx, close } = await createApp({
     sqlitePath: ':memory:', databaseUrl: '', apiKey: KEY, ghlSecret: GHL_SECRET, slackSigningSecret: SLACK_SECRET, slackBotToken: '',
-    sessionSecret: 'test-session-secret', teamEmails: ['joey@example.com'], teamRoles: { 'joey@example.com': 'joey' },
+    sessionSecret: 'test-session-secret', adminEmails: ['joey@example.com', 'esther@example.com'], teamRoles: { 'joey@example.com': 'joey' },
+    repEmails: { 'marcus@example.com': 'Marcus', 'nodeals@example.com': 'No Deals Rep' },
     isProd: false, notifyThrottleMs: 0, sendWelcome: false,
   }));
   server = await new Promise((r) => { const s = app.listen(0, '127.0.0.1', () => r(s)); });
@@ -138,7 +139,7 @@ test('5-day warning badge + hidden draft for the novation JV partner', async () 
   const cookie = await login('novation.partner@example.com');
   const html = await (await req('/deal-room/' + seeded.novation.slug, as(cookie))).text();
   assert.match(html, /5-Day Pre-Seller-COE Warning/);
-  assert.match(html, /Market Advantage Partnership/); assert.doesNotMatch(html, /Market Advantage Program/);
+  assert.match(html, /dr-badge-gold">Novations</); assert.doesNotMatch(html, /Market Advantage/); // Deal Room labels: Cash / Novations
   assert.match(html, /Day 1/); assert.match(html, /Strong retail interest/);
   assert.doesNotMatch(html, /DRAFT: two retail offers/); assert.doesNotMatch(html, /Review with Joey/); assert.doesNotMatch(html, /Not visible to JV partner/);
   assert.match(html, /Day 2 report coming at end of day|>Pending</); // draft shows as pending, never its contents
@@ -276,4 +277,113 @@ test('mobile-first CSS present; no inline styles or scripts in Deal Room pages',
   assert.doesNotMatch(html, /\sstyle=/); assert.doesNotMatch(html, /<script(?![^>]*src=)/);
   const css = await (await req('/deal-room/assets/deal-room.css')).text();
   assert.match(css, /@media \(min-width: 960px\)/);
+});
+
+const tileVal = (html, label) => { const m = new RegExp('dr-tile-label">' + label + '</span><span class="dr-tile-value">([\\d,]+)<').exec(html); return m && m[1]; };
+
+test('login page: gold WARNING banner sits directly above the email input', async () => {
+  const html = await (await req('/deal-room')).text();
+  const warn = 'WARNING: Only use the exact email address you used when submitting your deal to the JV Portal to view your live deals and communicate with the team.';
+  assert.ok(html.includes(warn));
+  assert.ok(html.indexOf(warn) < html.indexOf('id="email"'), 'banner above input');
+  assert.match(html, /<p class="dr-warning"[^>]*><strong>WARNING/);
+  const css = await (await req('/deal-room/assets/deal-room.css')).text();
+  assert.match(css, /\.dr-warning \{[^}]*border: 2px solid var\(--gold\)/);
+  assert.match(css, /\.dr-warning strong \{ font-weight: 700/);
+});
+
+test('empty-deals state repeats the warning with switch-email button and contact line', async () => {
+  const cookie = await login('nodeals@example.com');
+  const html = await (await req('/deal-room', as(cookie))).text();
+  assert.match(html, /WARNING: Only use the exact email address/);
+  assert.match(html, /Sign in with a different email/);
+  assert.match(html, /team@lschomeinvestments\.org/); assert.match(html, /470-942-2958/);
+});
+
+test('dispo rep: sees ONLY assigned deals, 404 on others, no publish / milestone edits', async () => {
+  const cookie = await login('marcus@example.com');
+  const dash = await (await req('/deal-room', as(cookie))).text();
+  assert.match(dash, /123 Sample Oak St/); assert.doesNotMatch(dash, /456 Example Maple/); assert.match(dash, /My Assigned Deals/);
+  assert.equal((await req('/deal-room/' + seeded.cash.slug, as(cookie))).status, 200);
+  for (const p of [`/deal-room/${seeded.novation.slug}`, `/deal-room/${seeded.novation.id}`, `/deal-room/${seeded.novation.slug}/messages.json`, `/deal-room/${seeded.novation.slug}/stream`]) {
+    assert.equal((await req(p, as(cookie))).status, 404, p);
+  }
+  assert.equal((await req(`/deal-room/${seeded.novation.slug}/messages`, { method: 'POST', headers: { ...FORM, Accept: 'application/json', Cookie: cookie }, body: form({ body: 'nope' }) })).status, 404);
+  // rep can read internal notes and post internal notes on their deal
+  const room = await (await req('/deal-room/' + seeded.cash.slug, as(cookie))).text();
+  assert.match(room, /INTERNAL: seller is slow/); assert.doesNotMatch(room, /dr-ms-edit/); assert.doesNotMatch(room, /Publish to JV Partner|Unpublish/);
+  const note = await req(`/deal-room/${seeded.cash.slug}/messages`, { method: 'POST', headers: { ...FORM, Accept: 'application/json', Cookie: cookie }, body: form({ body: 'rep internal note', internal: '1' }) });
+  assert.equal(note.status, 201);
+  assert.equal((await ctx.db.query("SELECT visibility FROM deal_messages WHERE body = 'rep internal note'"))[0].visibility, 'internal_only');
+  // reps cannot publish reports or edit milestones
+  const rep = (await ctx.db.query('SELECT id FROM deal_daily_reports WHERE deal_id = ? LIMIT 1', [seeded.cash.id]))[0];
+  assert.equal((await req(`/deal-room/${seeded.cash.slug}/reports/${rep.id}/unpublish`, { method: 'POST', headers: { ...FORM, Cookie: cookie } })).status, 404);
+  assert.equal((await req(`/deal-room/${seeded.cash.slug}/milestones/title_opened`, { method: 'POST', headers: { ...FORM, Cookie: cookie }, body: form({ status: 'blocked', notes: 'x' }) })).status, 404);
+  // matching by rep NAME alone (case-insensitive) also grants access; reassigning removes it again
+  await bot(`/deals/${seeded.novation.slug}/update`, { deal: { assigned_dispo_rep_email: '', assigned_dispo_rep_name: 'MARCUS' } });
+  assert.equal((await req('/deal-room/' + seeded.novation.slug, as(cookie))).status, 200, 'name match');
+  await bot(`/deals/${seeded.novation.slug}/update`, { deal: { assigned_dispo_rep_email: 'Dana@Example.com', assigned_dispo_rep_name: 'Dana' } });
+  assert.equal((await req('/deal-room/' + seeded.novation.slug, as(cookie))).status, 404, 'reassigned away');
+  assert.equal((await ctx.db.query('SELECT assigned_dispo_rep_email AS e FROM deals WHERE id = ?', [seeded.novation.id]))[0].e, 'dana@example.com');
+});
+
+test('admin dashboard can filter by assigned dispo rep', async () => {
+  const cookie = await login('esther@example.com');
+  const html = await (await req('/deal-room?rep=Dana', as(cookie))).text();
+  assert.match(html, /456 Example Maple/); assert.doesNotMatch(html, /123 Sample Oak/);
+  assert.match(html, /name="rep"/); assert.match(html, /Admin Dashboard/);
+  const nov = await (await req('/deal-room?exit_type=novation', as(cookie))).text();
+  assert.match(nov, /<option value="novation" selected>Novations</);
+});
+
+test('JV totals come from PUBLISHED reports only; team totals include drafts', async () => {
+  const jv = await login('novation.partner@example.com');
+  const jvHtml = await (await req('/deal-room/' + seeded.novation.slug, as(jv))).text();
+  assert.equal(tileVal(jvHtml, 'Texts Sent'), '210', 'only published Day 1 (draft 95 excluded)');
+  assert.equal(tileVal(jvHtml, 'Ping Ping Calls'), '65');
+  assert.doesNotMatch(jvHtml, /dr-tile-value">305</); assert.doesNotMatch(jvHtml, /dr-tile-value">96</);
+  assert.doesNotMatch(jvHtml, /dr-tile-value">40</); // 28 + 14 rep calls would be 42; published only = 28
+  assert.equal(tileVal(jvHtml, 'Assigned Dispo Rep Calls'), '28');
+  assert.doesNotMatch(jvHtml, /DRAFT: two retail offers/);
+  const team = await login('joey@example.com');
+  const teamHtml = await (await req('/deal-room/' + seeded.novation.slug, as(team))).text();
+  assert.equal(tileVal(teamHtml, 'Texts Sent'), '305'); assert.equal(tileVal(teamHtml, 'Ping Ping Calls'), '96');
+  // publishing the draft updates the JV totals; unpublishing removes them again
+  const draft = (await ctx.db.query('SELECT id FROM deal_daily_reports WHERE deal_id = ? AND published_to_jv = 0', [seeded.novation.id]))[0];
+  await req(`/deal-room/${seeded.novation.slug}/reports/${draft.id}/publish`, { method: 'POST', headers: { ...FORM, Cookie: team } });
+  assert.equal(tileVal(await (await req('/deal-room/' + seeded.novation.slug, as(jv))).text(), 'Texts Sent'), '305');
+  await req(`/deal-room/${seeded.novation.slug}/reports/${draft.id}/unpublish`, { method: 'POST', headers: { ...FORM, Cookie: team } });
+  assert.equal(tileVal(await (await req('/deal-room/' + seeded.novation.slug, as(jv))).text(), 'Texts Sent'), '210');
+});
+
+test('admins update TC milestones (status + notes) from the Deal Room UI', async () => {
+  const admin = await login('esther@example.com');
+  const slug = seeded.novation.slug;
+  const room = await (await req('/deal-room/' + slug, as(admin))).text();
+  assert.match(room, new RegExp(`action="/deal-room/${slug}/milestones/alta_payoffs"`));
+  const r = await req(`/deal-room/${slug}/milestones/alta_payoffs`, { method: 'POST', headers: { ...FORM, Cookie: admin }, body: form({ status: 'complete', notes: 'Payoffs received <b>today</b>' }) });
+  assert.equal(r.status, 303); assert.match(r.headers.get('location'), /#tc$/);
+  const row = (await ctx.db.query("SELECT * FROM tc_milestones WHERE deal_id = ? AND key = 'alta_payoffs'", [seeded.novation.id]))[0];
+  assert.equal(row.status, 'complete'); assert.equal(row.notes, 'Payoffs received <b>today</b>'); assert.equal(row.updated_by, 'esther@example.com');
+  for (const st of ['pending', 'in_progress', 'blocked', 'complete']) {
+    assert.equal((await req(`/deal-room/${slug}/milestones/alta_payoffs`, { method: 'POST', headers: { ...FORM, Cookie: admin }, body: form({ status: st, notes: st }) })).status, 303, st);
+  }
+  assert.equal((await req(`/deal-room/${slug}/milestones/alta_payoffs`, { method: 'POST', headers: { ...FORM, Cookie: admin }, body: form({ status: 'done', notes: '' }) })).status, 400);
+  assert.equal((await req(`/deal-room/${slug}/milestones/not_a_key`, { method: 'POST', headers: { ...FORM, Cookie: admin }, body: form({ status: 'complete' }) })).status, 400);
+  // JV partners see the result (escaped) but get no editor and cannot post to the endpoint
+  const jv = await login('novation.partner@example.com');
+  const jvHtml = await (await req('/deal-room/' + slug, as(jv))).text();
+  assert.match(jvHtml, /complete<\/span>/i); assert.doesNotMatch(jvHtml, /dr-ms-edit/); assert.doesNotMatch(jvHtml, /<b>today<\/b>/);
+  assert.equal((await req(`/deal-room/${slug}/milestones/alta_payoffs`, { method: 'POST', headers: { ...FORM, Cookie: jv }, body: form({ status: 'blocked' }) })).status, 404);
+  assert.equal((await req(`/deal-room/${slug}/milestones/alta_payoffs`, { method: 'POST', headers: { ...FORM }, body: form({ status: 'blocked' }) })).status, 303, 'logged out redirects to login');
+});
+
+test('GHL sync stores the assigned dispo rep (email lowercased)', async () => {
+  const payload = { opportunity_id: 'opp-rep-1', pipeline_id: 'FdrX2oRqM9wm5j3Mg6UL', email: 'rep.test@example.com', property_address: '77 Rep Way', assigned_dispo_rep_email: 'Marcus@Example.com', assigned_dispo_rep_name: 'Marcus' };
+  const r = await req('/api/webhooks/ghl/deal-sync', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-deal-room-secret': GHL_SECRET }, body: JSON.stringify(payload) });
+  assert.equal(r.status, 201);
+  const d = (await ctx.db.query("SELECT * FROM deals WHERE ghl_opportunity_id = 'opp-rep-1'"))[0];
+  assert.equal(d.assigned_dispo_rep_email, 'marcus@example.com'); assert.equal(d.assigned_dispo_rep_name, 'Marcus');
+  const cookie = await login('marcus@example.com');
+  assert.equal((await req('/deal-room/' + d.slug, as(cookie))).status, 200);
 });

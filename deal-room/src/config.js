@@ -11,8 +11,20 @@ function loadConfig(env = process.env) {
     const i = pair.lastIndexOf(':');
     if (i > 0) teamRoles[pair.slice(0, i).toLowerCase()] = pair.slice(i + 1).trim().toLowerCase();
   });
-  const teamEmails = list(env.TEAM_EMAILS).map((e) => e.toLowerCase());
-  Object.keys(teamRoles).forEach((e) => { if (!teamEmails.includes(e)) teamEmails.push(e); });
+  // Admins: ADMIN_EMAILS (TEAM_EMAILS / TEAM_ROLES keys are accepted as legacy aliases).
+  const adminEmails = [];
+  [...list(env.ADMIN_EMAILS), ...list(env.TEAM_EMAILS), ...Object.keys(teamRoles)].forEach((e) => {
+    e = e.toLowerCase();
+    if (!adminEmails.includes(e)) adminEmails.push(e);
+  });
+  // Dispo reps: DISPO_REP_EMAILS="rep1@x.com:Rep One,rep2@x.com:Rep Two" -> { email: name }
+  const repEmails = {};
+  list(env.DISPO_REP_EMAILS).forEach((pair) => {
+    const i = pair.indexOf(':');
+    const email = (i > 0 ? pair.slice(0, i) : pair).trim().toLowerCase();
+    const name = i > 0 ? pair.slice(i + 1).trim() : email.split('@')[0];
+    if (email) repEmails[email] = name || email.split('@')[0];
+  });
   let fieldMap = {};
   try { fieldMap = env.GHL_FIELD_MAP ? JSON.parse(env.GHL_FIELD_MAP) : {}; } catch (e) { fieldMap = {}; }
   let stageMap = {};
@@ -38,7 +50,8 @@ function loadConfig(env = process.env) {
     resendKey: env.RESEND_API_KEY || '',
     smtp: { host: env.SMTP_HOST || '', port: parseInt(env.SMTP_PORT || '587', 10), user: env.SMTP_USER || '', pass: env.SMTP_PASS || '' },
     emailFrom: env.EMAIL_FROM || 'Dispo Desk Deal Room <team@lschomeinvestments.org>',
-    teamEmails,
+    adminEmails,
+    repEmails,
     teamRoles,
     teamNotifyEmail: env.TEAM_NOTIFY_EMAIL || 'team@lschomeinvestments.org',
     sendWelcome: env.DEAL_ROOM_SEND_WELCOME === 'true',

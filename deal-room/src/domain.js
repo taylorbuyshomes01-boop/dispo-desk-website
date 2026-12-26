@@ -70,7 +70,7 @@ function createDomain({ db, config, mailer, slack }) {
   }
 
   const DEAL_FIELDS = ['stage', 'ghl_pipeline_id', 'property_address', 'city_state', 'exit_type', 'seller_coe_date', 'jv_buyer_coe_date',
-    'is_foreclosure', 'title_opened_date', 'assigned_realtor', 'drive_folder_url', 'slack_channel_id'];
+    'is_foreclosure', 'title_opened_date', 'assigned_realtor', 'drive_folder_url', 'slack_channel_id', 'assigned_dispo_rep_email', 'assigned_dispo_rep_name'];
 
   /** Create (or idempotently update by ghl_opportunity_id) a deal. Milestones seed only on first creation. */
   async function upsertDeal(fields, { partner }) {
@@ -85,7 +85,7 @@ function createDomain({ db, config, mailer, slack }) {
         for (const k of DEAL_FIELDS) {
           if (fields[k] !== undefined && fields[k] !== null && fields[k] !== '') {
             sets.push(`${k} = ?`);
-            vals.push(k === 'is_foreclosure' ? (fields[k] ? 1 : 0) : fields[k]);
+            vals.push(k === 'is_foreclosure' ? (fields[k] ? 1 : 0) : (k === 'assigned_dispo_rep_email' ? U.normEmail(fields[k]) : fields[k]));
           }
         }
         await d.run(`UPDATE deals SET ${sets.join(', ')} WHERE id = ?`, [...vals, deal.id]);
@@ -95,12 +95,14 @@ function createDomain({ db, config, mailer, slack }) {
       const id = U.uuid();
       const slug = await uniqueSlug(d, fields.slug || `${fields.property_address} ${fields.city_state || ''}`);
       await d.run(`INSERT INTO deals (id, slug, ghl_opportunity_id, ghl_pipeline_id, property_address, city_state, exit_type, stage, jv_partner_id,
-        seller_coe_date, jv_buyer_coe_date, is_foreclosure, title_opened_date, assigned_realtor, drive_folder_url, slack_channel_id, created_at, updated_at)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+        seller_coe_date, jv_buyer_coe_date, is_foreclosure, title_opened_date, assigned_realtor, drive_folder_url, slack_channel_id,
+        assigned_dispo_rep_email, assigned_dispo_rep_name, created_at, updated_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
       [id, slug, fields.ghl_opportunity_id || null, fields.ghl_pipeline_id || null, fields.property_address, fields.city_state || null,
         fields.exit_type, fields.stage || null, p.id, fields.seller_coe_date || null, fields.jv_buyer_coe_date || null,
         fields.is_foreclosure ? 1 : 0, fields.title_opened_date || null, fields.assigned_realtor || null, fields.drive_folder_url || null,
-        fields.slack_channel_id || null, now, now]);
+        fields.slack_channel_id || null,
+        fields.assigned_dispo_rep_email ? U.normEmail(fields.assigned_dispo_rep_email) : null, fields.assigned_dispo_rep_name || null, now, now]);
       await seedDealChildren(d, id, fields._updated_by);
       deal = (await d.query('SELECT * FROM deals WHERE id = ?', [id]))[0];
       return { deal, partner: p, created: true };
@@ -112,21 +114,43 @@ function createDomain({ db, config, mailer, slack }) {
     return rows[0] || null;
   }
 
-  /** Row-level authorization: JV partners only get their own deals; everything else is "not found". */
+  /**
+   * Row-level scope for a user, as SQL over `deals d JOIN jv_partners p`.
+   *   admin: everything | dispo rep: only deals assigned to their email/name | JV partner: only their own deals.
+   */
+  function scopeFor(user) {
+    if (!user) return { sql: '1 = 0', params: [] };
+    if (user.tier === 'admin') return { sql: '', params: [] };
+    if (user.tier === 'rep') {
+      return {
+        sql: "(LOWER(COALESCE(d.assigned_dispo_rep_email, '')) = ? OR (d.assigned_dispo_rep_name IS NOT NULL AND LOWER(d.assigned_dispo_rep_name) = ?))",
+        params: [user.email, String(user.repName || '').toLowerCase() || '\u0000'],
+      };
+    }
+    if (user.tier === 'jv') return { sql: 'p.email = ?', params: [user.email] };
+    return { sql: '1 = 0', params: [] };
+  }
+
+  /** Anything out of scope returns null so callers answer 404 (never 403). */
   async function getDealForUser(user, ref) {
     if (!user || !ref) return null;
-    if (user.kind === 'team') return findDealByRef(ref);
+    const sc = scopeFor(user);
     const rows = await db.query(
       `SELECT d.* FROM deals d JOIN jv_partners p ON p.id = d.jv_partner_id
-       WHERE p.email = ? AND (d.id = ? OR d.slug = ?)`, [user.email, ref, ref]);
+       WHERE (d.id = ? OR d.slug = ?) ${sc.sql ? 'AND ' + sc.sql : ''}`, [ref, ref, ...sc.params]);
     return rows[0] || null;
   }
 
   async function listDealsForUser(user, filters = {}) {
     const where = []; const params = [];
-    if (user.kind !== 'team') { where.push('p.email = ?'); params.push(user.email); }
+    const sc = scopeFor(user);
+    if (sc.sql) { where.push(sc.sql); params.push(...sc.params); }
     if (filters.stage) { where.push('d.stage = ?'); params.push(filters.stage); }
     if (filters.exit_type === 'cash' || filters.exit_type === 'novation') { where.push('d.exit_type = ?'); params.push(filters.exit_type); }
+    if (filters.rep) {
+      where.push("(LOWER(COALESCE(d.assigned_dispo_rep_name, '')) = ? OR LOWER(COALESCE(d.assigned_dispo_rep_email, '')) = ?)");
+      params.push(String(filters.rep).toLowerCase(), String(filters.rep).toLowerCase());
+    }
     if (filters.q) {
       const like = '%' + String(filters.q).toLowerCase().replace(/[%_]/g, '') + '%';
       where.push('(LOWER(d.property_address) LIKE ? OR LOWER(COALESCE(d.city_state, \'\')) LIKE ? OR LOWER(COALESCE(p.name, \'\')) LIKE ? OR LOWER(p.email) LIKE ?)');
@@ -134,17 +158,20 @@ function createDomain({ db, config, mailer, slack }) {
     }
     if (filters.jv_partner_email) { where.push('p.email = ?'); params.push(U.normEmail(filters.jv_partner_email)); }
     if (filters.updated_since) { where.push('d.updated_at >= ?'); params.push(filters.updated_since); }
-    const rows = await db.query(
+    return db.query(
       `SELECT d.*, p.name AS partner_name, p.email AS partner_email FROM deals d JOIN jv_partners p ON p.id = d.jv_partner_id
        ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY d.updated_at DESC`, params);
-    return rows;
   }
 
   async function distinctStages(user) {
-    const rows = user.kind === 'team'
-      ? await db.query('SELECT DISTINCT stage FROM deals WHERE stage IS NOT NULL ORDER BY stage')
-      : await db.query('SELECT DISTINCT d.stage FROM deals d JOIN jv_partners p ON p.id = d.jv_partner_id WHERE p.email = ? AND d.stage IS NOT NULL ORDER BY d.stage', [user.email]);
+    const sc = scopeFor(user);
+    const rows = await db.query(
+      `SELECT DISTINCT d.stage FROM deals d JOIN jv_partners p ON p.id = d.jv_partner_id WHERE d.stage IS NOT NULL ${sc.sql ? 'AND ' + sc.sql : ''} ORDER BY d.stage`, sc.params);
     return rows.map((r) => r.stage);
+  }
+  async function distinctReps() {
+    const rows = await db.query("SELECT DISTINCT assigned_dispo_rep_name AS n FROM deals WHERE assigned_dispo_rep_name IS NOT NULL AND assigned_dispo_rep_name <> '' ORDER BY 1");
+    return rows.map((r) => r.n);
   }
 
   /* ---------------- COE ---------------- */
@@ -171,6 +198,26 @@ function createDomain({ db, config, mailer, slack }) {
   }
   async function getStats(dealId) {
     return withTotal((await db.query('SELECT * FROM deal_outreach_stats WHERE deal_id = ?', [dealId]))[0]);
+  }
+  /**
+   * Stats as a given audience may see them. The team sees the live totals (which include saved drafts).
+   * JV partners get totals summed from PUBLISHED daily reports only, so unpublished numbers never leak.
+   * (If a deal has no reports at all there are no drafts to leak, so the live row is used, e.g. bot-maintained totals.)
+   */
+  async function getStatsForRole(dealId, role) {
+    const live = (await db.query('SELECT * FROM deal_outreach_stats WHERE deal_id = ?', [dealId]))[0];
+    if (role === 'team' || !live) return withTotal(live);
+    const all = Number((await db.query('SELECT COUNT(*) AS n FROM deal_daily_reports WHERE deal_id = ?', [dealId]))[0].n);
+    if (all === 0) return withTotal(live);
+    const pub = await db.query('SELECT * FROM deal_daily_reports WHERE deal_id = ? AND published_to_jv = 1 ORDER BY report_date DESC, created_at DESC', [dealId]);
+    const out = { ...live };
+    REPORT_COUNTERS.forEach((c) => { out[c] = pub.reduce((a, r) => a + (r[c] || 0), 0); });
+    const rep = pub.find((r) => r.assigned_dispo_rep_name);
+    out.assigned_dispo_rep_name = rep ? rep.assigned_dispo_rep_name : null;
+    const fb = pub.find((r) => r.buyer_feedback_summary);
+    out.latest_feedback_summary = fb ? fb.buyer_feedback_summary : null;
+    out.updated_at = pub.reduce((m, r) => (r.updated_at > m ? r.updated_at : m), pub.length ? '' : live.updated_at) || live.updated_at;
+    return withTotal(out);
   }
 
   function intField(v, name) {
@@ -279,6 +326,13 @@ function createDomain({ db, config, mailer, slack }) {
       [status !== undefined ? status : m.status, notes !== undefined ? String(notes).slice(0, 1000) : m.notes, by, U.nowIso(), m.id]);
   }
 
+  /** Admin UI: set one milestone's status/notes (same validation as the bot API). */
+  async function setMilestone(deal, key, { status, notes }, by) {
+    await db.tx(async (d) => { await updateMilestone(d, deal.id, { key, status, notes }, by); });
+    await db.run('UPDATE deals SET updated_at = ? WHERE id = ?', [U.nowIso(), deal.id]);
+    bus.emit('deal:' + deal.id, { type: 'update' });
+  }
+
   /* ---------------- messages ---------------- */
   async function listMessages(deal, role, afterIso) {
     // Visibility is enforced in the query, not in the UI.
@@ -329,7 +383,7 @@ function createDomain({ db, config, mailer, slack }) {
       deal: { ...deal, is_foreclosure: !!deal.is_foreclosure },
       jv_partner: partner,
       coe: coeInfo(deal),
-      outreach: await getStats(deal.id),
+      outreach: await getStatsForRole(deal.id, role),
       daily_reports: await listReports(deal, role),
       milestones: await listMilestones(deal),
       messages: await listMessages(deal, role),
@@ -406,12 +460,12 @@ function createDomain({ db, config, mailer, slack }) {
       }
       if (body.deal !== undefined) {
         const sets = []; const vals = [];
-        const allowed = ['stage', 'seller_coe_date', 'jv_buyer_coe_date', 'drive_folder_url', 'slack_channel_id', 'assigned_realtor', 'title_opened_date', 'is_foreclosure', 'city_state'];
+        const allowed = ['stage', 'seller_coe_date', 'jv_buyer_coe_date', 'drive_folder_url', 'slack_channel_id', 'assigned_realtor', 'title_opened_date', 'is_foreclosure', 'city_state', 'assigned_dispo_rep_email', 'assigned_dispo_rep_name'];
         for (const [k, v] of Object.entries(body.deal || {})) {
           if (!allowed.includes(k)) throw new HttpError(400, `Unknown deal field: ${k}`, 'bad_field');
           if (k.endsWith('_date') && v && (!/^\d{4}-\d{2}-\d{2}$/.test(v) || U.dayNumber(v) == null)) throw new HttpError(400, `${k} must be YYYY-MM-DD`);
           if (k === 'drive_folder_url' && v && !U.isHttpUrl(v)) throw new HttpError(400, 'drive_folder_url must be http(s)');
-          sets.push(`${k} = ?`); vals.push(k === 'is_foreclosure' ? (v ? 1 : 0) : (v === '' ? null : v));
+          sets.push(`${k} = ?`); vals.push(k === 'is_foreclosure' ? (v ? 1 : 0) : (v === '' || v == null ? null : (k === 'assigned_dispo_rep_email' ? U.normEmail(v) : v)));
         }
         if (sets.length) await d.run(`UPDATE deals SET ${sets.join(', ')}, updated_at = ? WHERE id = ?`, [...vals, U.nowIso(), deal.id]);
       }
@@ -439,7 +493,7 @@ function createDomain({ db, config, mailer, slack }) {
 
   return {
     db, bus, HttpError, COUNTERS, MILESTONES, MILESTONE_STATUSES, SENDER_ROLES,
-    upsertPartner, upsertDeal, findDealByRef, getDealForUser, listDealsForUser, distinctStages, coeInfo, getStats, withTotal,
+    upsertPartner, upsertDeal, findDealByRef, getDealForUser, listDealsForUser, distinctStages, distinctReps, scopeFor, coeInfo, getStats, getStatsForRole, withTotal, setMilestone,
     saveDailyReport, setReportPublished, listReports, recomputeCumulative, listMilestones, updateMilestone,
     listMessages, addMessage, markRead, unreadCounts, snapshot, notifyTeam, notifyJv, applyBotUpdate, audit, slack,
   };
