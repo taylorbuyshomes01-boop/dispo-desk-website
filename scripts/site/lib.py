@@ -9,7 +9,7 @@ import os
 
 SITE = "https://www.godispodesk.com"
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-CSS_VER = "92"
+CSS_VER = "93"
 JS_VER = "61"
 BUILD_DATE = "2026-12-22"
 
@@ -102,6 +102,7 @@ def nav_html(active):
       <nav aria-label="Primary navigation">
         <ul class="nav-links">
 {desktop}
+          <li><a href="https://dealroom.godispodesk.com/deal-room" class="nav-login">Deal Room Login</a></li>
           <li>
             <a href="https://discord.gg/CZ5xDYwB8x" target="_blank" rel="noopener noreferrer" class="nav-cta">Join Our Community</a>
           </li>
@@ -115,6 +116,7 @@ def nav_html(active):
     </div>
     <nav class="nav-mobile" id="nav-mobile" aria-label="Mobile navigation">
 {mobile}
+      <a href="https://dealroom.godispodesk.com/deal-room" class="btn btn-outline nav-login-mobile">Deal Room Login</a>
       <a href="https://discord.gg/CZ5xDYwB8x" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Join Our Community</a>
     </nav>
   </header>'''

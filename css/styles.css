@@ -399,6 +399,37 @@ strong { font-weight: 600; color: var(--white); }
   border-color: var(--gold-light);
 }
 
+/* Deal Room Login: outlined gold button next to the solid Join Our Community CTA */
+.nav-login {
+  white-space: nowrap;
+  padding: 0.625rem 1.25rem;
+  font-family: 'Oswald', sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: transparent;
+  color: var(--gold);
+  border: 2px solid var(--gold);
+  transition: background var(--transition), color var(--transition);
+}
+.nav-login:hover { background: var(--gold); color: #0A0A0A; }
+.nav-mobile .nav-login-mobile { text-align: center; }
+
+/* Homepage JV Partner Deal Room CTA */
+.hero-dealroom { margin-top: 1.25rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; }
+.btn-dealroom {
+  background: #0A0A0A;
+  color: var(--gold);
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 18px rgba(201, 162, 39, 0.35);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.btn-dealroom:hover { background: var(--gold); color: #0A0A0A; }
+.hero-dealroom-note { font-size: 0.875rem; color: var(--muted, #b5b5b5); }
+
 /* Hamburger */
 .nav-hamburger {
   display: none;
