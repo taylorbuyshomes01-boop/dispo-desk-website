@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS deals (
   ghl_pipeline_id TEXT,
   property_address TEXT NOT NULL,
   city_state TEXT,
-  exit_type TEXT NOT NULL CHECK (exit_type IN ('cash','novation')),
+  exit_type TEXT NOT NULL CHECK (exit_type IN ('cash','novation','creative','wholetail')),
   stage TEXT,
   jv_partner_id TEXT NOT NULL REFERENCES jv_partners(id),
   seller_coe_date TEXT,

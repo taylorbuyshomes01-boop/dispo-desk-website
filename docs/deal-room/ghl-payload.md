@@ -5,7 +5,9 @@
 **Auth:** header `x-deal-room-secret: <GHL_WEBHOOK_SECRET>` (or `Authorization: Bearer <secret>`). GHL Workflow "Webhook" action supports custom headers.
 
 **Location:** LSC Investments `JWrxhCfzKypakgaWZVom` (if a location id is sent, it must match).
-**Pipelines:** `1C. Novation - Listing` (`FdrX2oRqM9wm5j3Mg6UL`) = `novation`. `1A. Deal Intake` = `cash`: set `GHL_PIPELINE_CASH_ID`, or send `"exit_type": "cash"`. Anything else returns 422.
+**Exit types (4):** `cash` | `novation` | `creative` | `wholetail`. Resolved from `exit_type` (the enum values or friendly labels such as `Novations`, `Wholetails`, `Sub2`, `Seller Finance`), otherwise from the pipeline id: `1C. Novation - Listing` (`FdrX2oRqM9wm5j3Mg6UL`) = `novation`; `GHL_PIPELINE_CASH_ID` = `cash` (1A. Deal Intake); `GHL_PIPELINE_CREATIVE_ID` = `creative`; `GHL_PIPELINE_WHOLETAIL_ID` = `wholetail`. Anything else returns 422.
+
+**In escrow / title:** send `in_escrow` (`true`/`yes`/`1`) to flag a deal. It is also automatic when the stage contains Under Contract / Escrow / Clear to Close or the `buyer_contract` milestone is complete (the flag can add escrow status but cannot override those automatic triggers). `Title Open` = `title_opened_date` set or the `title_opened` milestone complete; otherwise `Title Not Open` (the deal still appears from Day 1).
 
 ## Required
 | Logical field | Keys accepted (first match wins) |

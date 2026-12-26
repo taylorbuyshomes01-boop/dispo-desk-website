@@ -20,3 +20,8 @@ With no email provider configured, magic links print to the server console (dev 
 | JV partner | their login email | only their own deals; others 404 | chat (public only) |
 
 JV partners' outreach tiles are summed from **published** daily reports only (a deal with no reports at all falls back to the live row). Admins/reps/bots see totals that include drafts.
+
+## Live Master Sheet (admins + dispo reps)
+`/deal-room` for internal users is the **Live Master Sheet**: a counter strip (Cash, Novations, Creative, Wholetails, In Escrow, Title Not Open, 5-Day COE Alerts; refreshed every 20s from `/deal-room/master/summary.json`) over a table (stacked cards on mobile) with Property, Exit, Stage, Assigned Rep, Title/Status, Dual COE, Outreach and an Open link. Filters: exit type, status (`Working / Pre-Title` vs `In Escrow`), stage, rep (admins), search; counter tiles are shortcuts to filters. Rows are urgent-first (5-day alerts, then soonest Seller COE). Admins see the company sheet, reps only their assigned deals, JV partners get their own deal rooms only (no Master Sheet).
+
+Exit types: `cash`, `novation` (shown as *Novations*), `creative`, `wholetail` (shown as *Wholetails*). Bot API: `POST /api/bot/deals/:id/update` accepts `deal.exit_type` and `deal.in_escrow`; `GET /api/bot/deals?exit_type=` accepts all four, and deal snapshots include `status: { in_escrow_effective, title_open }`.

@@ -41,6 +41,8 @@ function loadConfig(env = process.env) {
     ghlLocationId: env.GHL_LOCATION_ID || 'JWrxhCfzKypakgaWZVom',
     ghlNovationPipelineId: env.GHL_PIPELINE_NOVATION_ID || 'FdrX2oRqM9wm5j3Mg6UL',
     ghlCashPipelineId: env.GHL_PIPELINE_CASH_ID || '',
+    ghlCreativePipelineId: env.GHL_PIPELINE_CREATIVE_ID || '',
+    ghlWholetailPipelineId: env.GHL_PIPELINE_WHOLETAIL_ID || '',
     ghlPropertyAddressFieldId: env.GHL_PROPERTY_ADDRESS_FIELD_ID || 'o4jY6TfsOzw6Jp03IAJJ',
     ghlFieldMap: fieldMap,
     ghlStageMap: stageMap,
@@ -59,6 +61,8 @@ function loadConfig(env = process.env) {
     canonicalHost: env.CANONICAL_HOST || 'www.godispodesk.com',
     partnerGuidePdf: env.PARTNER_GUIDE_PDF || '/documents/Dispo-Desk-JV-Novation-Partner-Guide.pdf',
     notifyThrottleMs: parseInt(env.NOTIFY_THROTTLE_MS || String(10 * 60 * 1000), 10),
+    loginIpLimit: parseInt(env.LOGIN_IP_LIMIT || '20', 10),
+    loginEmailLimit: parseInt(env.LOGIN_EMAIL_LIMIT || '5', 10),
     sessionDays: 30,
     magicLinkMinutes: 15,
   };

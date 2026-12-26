@@ -5,7 +5,8 @@ const num = (n) => Number(n || 0).toLocaleString('en-US');
 
 const ROLE_LABELS = { jv_partner: 'JV Partner', joey: 'Joey', dispo: 'Dispo Desk', tc: 'Transaction Coordinator', bot_update: 'Automated Update' };
 // Inside the Deal Room exit types are always labelled Cash / Novations (the public site keeps "Market Advantage Partnership").
-const EXIT_LABEL = { cash: 'Cash', novation: 'Novations' };
+const EXIT_LABEL = { cash: 'Cash', novation: 'Novations', creative: 'Creative', wholetail: 'Wholetails' };
+const EXIT_CLASS = { cash: 'dr-badge-green', novation: 'dr-badge-gold', creative: 'dr-badge-creative', wholetail: 'dr-badge-wholetail' };
 const STATUS_LABEL = { complete: 'Complete', in_progress: 'In Progress', pending: 'Pending', blocked: 'Blocked' };
 
 function layout({ title, body, user, wide }) {
@@ -100,20 +101,35 @@ function verifyConfirmPage(token) {
 }
 
 function badge(deal) {
-  return `<span class="dr-badge ${deal.exit_type === 'novation' ? 'dr-badge-gold' : 'dr-badge-green'}">${E(EXIT_LABEL[deal.exit_type] || deal.exit_type)}</span>`;
+  return `<span class="dr-badge ${EXIT_CLASS[deal.exit_type] || 'dr-badge-muted'}">${E(EXIT_LABEL[deal.exit_type] || deal.exit_type)}</span>`;
+}
+
+/** Title Open / Title Not Open (always shown so a deal is visible from Day 1) + In Escrow. */
+function statusBadges(st) {
+  return `${st.title_open ? '<span class="dr-badge dr-badge-title-open">Title Open</span>' : '<span class="dr-badge dr-badge-title-not">Title Not Open</span>'}${st.in_escrow_effective || st.in_escrow ? '<span class="dr-badge dr-badge-escrow">In Escrow</span>' : ''}`;
 }
 
 function coeBadges(coe) {
   return coe.warning ? '<span class="dr-badge dr-badge-warn">&#9888; 5-Day Pre-Seller-COE Warning</span>' : '';
 }
 
+const daysLabel = (n) => (n == null ? '' : n < 0 ? `${Math.abs(n)}d ago` : n === 0 ? 'today' : `${n}d`);
+function coeCell(coe) {
+  const line = (label, date, days) => `<span class="dr-coe-line"><span class="dr-coe-k">${label}</span> ${date ? `${E(U.fmtShort(date))} <span class="dr-coe-d">(${E(daysLabel(days))})</span>` : '&mdash;'}</span>`;
+  return `${line('JV/Buyer', coe.buyerDate, coe.buyerDays)}${line('Seller', coe.sellerDate, coe.sellerDays)}${coe.warning ? '<span class="dr-badge dr-badge-warn dr-badge-xs">&#9888; 5-Day</span>' : ''}`;
+}
+function outreachCell(r) {
+  return `<span class="dr-out-line"><strong>${num(r.texts_sent)}</strong> texts &middot; <strong>${num(r.ping_ping_calls_total)}</strong> calls</span>
+    <span class="dr-out-line dr-muted">IL ${num(r.investorlift_views)} views &middot; ${num(r.investorlift_inquiries)} inq &middot; ${num(r.investorlift_offers)} offer${Number(r.investorlift_offers) === 1 ? '' : 's'}</span>`;
+}
+
 function dealCard(deal, { unread, team, coe }) {
-  return `<a class="dr-deal-card" href="/deal-room/${E(deal.slug)}">
+  return `<a class="dr-deal-card${coe.warning ? ' dr-row-alert' : ''}" href="/deal-room/${E(deal.slug)}">
     <div class="dr-deal-card-top"><h3>${E(deal.property_address)}</h3>${unread ? `<span class="dr-unread" aria-label="${unread} unread">${unread}</span>` : ''}</div>
     <p class="dr-muted">${E(deal.city_state || '')}</p>
-    <div class="dr-badges">${badge(deal)}${deal.stage ? `<span class="dr-badge dr-badge-muted">${E(deal.stage)}</span>` : ''}${coeBadges(coe)}</div>
-    ${team ? `<p class="dr-small dr-muted">${E(deal.partner_name || deal.partner_email)} &middot; ${E(deal.partner_email)}${deal.assigned_dispo_rep_name ? ' &middot; Rep: ' + E(deal.assigned_dispo_rep_name) : ''}</p>` : ''}
-    <p class="dr-small dr-muted">${deal.seller_coe_date ? 'Seller COE ' + E(U.fmtDate(deal.seller_coe_date)) : 'Seller COE not set'}</p>
+    <div class="dr-badges">${badge(deal)}${deal.stage ? `<span class="dr-badge dr-badge-muted">${E(deal.stage)}</span>` : ''}${statusBadges(deal)}${coeBadges(coe)}</div>
+    ${team ? `<p class="dr-small dr-muted">${E(deal.partner_name || deal.partner_email)}${deal.assigned_dispo_rep_name ? ' &middot; Rep: ' + E(deal.assigned_dispo_rep_name) : ' &middot; Rep: unassigned'}</p>
+      <p class="dr-small dr-card-coe">${coeCell(coe)}</p><p class="dr-small dr-card-out">${outreachCell(deal)}</p>` : `<p class="dr-small dr-muted">${deal.seller_coe_date ? 'Seller COE ' + E(U.fmtDate(deal.seller_coe_date)) : 'Seller COE not set'}</p>`}
   </a>`;
 }
 
@@ -126,23 +142,57 @@ function partnerList({ user, rows, unread, coeFn }) {
   });
 }
 
-function teamDashboard({ user, rows, stages, reps = [], filters, unread, coeFn }) {
+function summaryStrip(sum, base) {
+  const t = (key, label, href, cls = '') => `<a class="dr-sum ${cls}" href="${href}"><span class="dr-sum-value" data-counter="${key}">${num(sum[key])}</span><span class="dr-sum-label">${label}</span></a>`;
+  return `<section class="dr-card dr-card-gold dr-master-strip" id="dr-summary" aria-label="My Live Master Sheet">
+    <div class="dr-strip-head"><h2 class="dr-h2 dr-h2-flush">My Live Master Sheet</h2><span class="dr-live"><span class="dr-live-dot" aria-hidden="true"></span>Live &middot; <span data-counter="total">${num(sum.total)}</span> deals</span></div>
+    <div class="dr-sum-grid">
+      ${t('cash', 'Cash', base + '?exit_type=cash')}${t('novation', 'Novations', base + '?exit_type=novation')}
+      ${t('creative', 'Creative', base + '?exit_type=creative')}${t('wholetail', 'Wholetails', base + '?exit_type=wholetail')}
+      ${t('in_escrow', 'In Escrow', base + '?status=escrow', 'dr-sum-escrow')}${t('title_not_open', 'Title Not Open', base + '?title=not_open', 'dr-sum-title')}
+      ${t('coe_alerts', '5-Day COE Alerts', base + '?alert=coe', 'dr-sum-alert')}
+    </div></section>`;
+}
+
+function masterRow(r, coe) {
+  return `<tr class="${coe.warning ? 'dr-row-alert' : ''}">
+    <td data-label="Property"><a class="dr-prop" href="/deal-room/${E(r.slug)}">${E(r.property_address)}</a><span class="dr-small dr-muted dr-block">${E(r.city_state || '')}</span></td>
+    <td>${badge(r)}</td>
+    <td>${E(r.stage || '—')}</td>
+    <td>${r.assigned_dispo_rep_name ? E(r.assigned_dispo_rep_name) : '<span class="dr-muted">Unassigned</span>'}</td>
+    <td><div class="dr-badges dr-badges-tight">${statusBadges(r)}</div></td>
+    <td class="dr-td-coe">${coeCell(coe)}</td>
+    <td class="dr-td-out">${outreachCell(r)}</td>
+    <td><a class="btn btn-outline btn-sm" href="/deal-room/${E(r.slug)}">Open</a></td>
+  </tr>`;
+}
+
+function teamDashboard({ user, rows, all, summary, stages, reps = [], filters, unread, coeFn }) {
   const admin = user.tier === 'admin';
-  const filtered = !!(filters.q || filters.stage || filters.exit_type || filters.rep);
+  const filtered = !!(filters.q || filters.stage || filters.exit_type || filters.rep || filters.status || filters.title || filters.alert);
   const opt = (v, cur, label) => `<option value="${E(v)}"${v === cur ? ' selected' : ''}>${E(label || v)}</option>`;
+  const chips = [filters.title === 'not_open' ? 'Title Not Open' : '', filters.alert === 'coe' ? '5-Day COE Alerts' : ''].filter(Boolean);
   return layout({
-    title: admin ? 'All Deals' : 'My Assigned Deals', user, wide: true,
+    title: admin ? 'Master Sheet' : 'My Master Sheet', user, wide: true,
     body: `<section class="dr-wrap"><span class="section-label">${admin ? 'Admin Dashboard' : 'My Assigned Deals'}</span>
-    <h1 class="dr-h1">${admin ? 'All' : 'My'} <span class="text-gold">Deal Rooms</span> <span class="dr-count">${rows.length}</span></h1>
-    <form method="get" action="/deal-room" class="dr-filters">
+    <h1 class="dr-h1">${admin ? 'Company' : 'My'} <span class="text-gold">Master Sheet</span> <span class="dr-count">${rows.length}${filtered ? ' of ' + all.length : ''}</span></h1>
+    ${summaryStrip(summary, '/deal-room')}
+    <form method="get" action="/deal-room" class="dr-filters dr-filters-master">
       <input class="dr-input" type="search" name="q" value="${E(filters.q || '')}" placeholder="Search address or partner" maxlength="100" aria-label="Search">
+      <select class="dr-input" name="exit_type" aria-label="Exit type"><option value="">All exit types</option>${opt('cash', filters.exit_type, 'Cash')}${opt('novation', filters.exit_type, 'Novations')}${opt('creative', filters.exit_type, 'Creative')}${opt('wholetail', filters.exit_type, 'Wholetails')}</select>
+      <select class="dr-input" name="status" aria-label="Status"><option value="">All statuses</option>${opt('working', filters.status, 'Working / Pre-Title')}${opt('escrow', filters.status, 'In Escrow')}</select>
       <select class="dr-input" name="stage" aria-label="Stage"><option value="">All stages</option>${stages.map((s) => opt(s, filters.stage)).join('')}</select>
-      <select class="dr-input" name="exit_type" aria-label="Exit type"><option value="">All exit types</option>${opt('cash', filters.exit_type, 'Cash')}${opt('novation', filters.exit_type, 'Novations')}</select>
       ${admin ? `<select class="dr-input" name="rep" aria-label="Assigned dispo rep"><option value="">All dispo reps</option>${reps.map((n) => opt(n, filters.rep)).join('')}</select>` : ''}
+      ${filters.title ? `<input type="hidden" name="title" value="${E(filters.title)}">` : ''}${filters.alert ? `<input type="hidden" name="alert" value="${E(filters.alert)}">` : ''}
       <button class="btn btn-primary btn-sm" type="submit">Filter</button>
       ${filtered ? '<a class="btn btn-outline btn-sm" href="/deal-room">Clear</a>' : ''}
     </form>
-    ${rows.length ? `<div class="dr-grid-cards">${rows.map((d) => dealCard(d, { unread: unread[d.id], team: true, coe: coeFn(d) })).join('')}</div>` : (filtered ? '<p class="dr-muted">No deals match.</p>' : emptyDeals(user))}</section>`,
+    ${chips.length ? `<p class="dr-small dr-muted">Also filtering: ${chips.map((c) => `<span class="dr-badge dr-badge-gold">${E(c)}</span>`).join(' ')}</p>` : ''}
+    ${rows.length ? `<div class="dr-table-wrap"><table class="dr-master-table">
+      <thead><tr><th>Property</th><th>Exit</th><th>Stage</th><th>Assigned Rep</th><th>Title / Status</th><th>Dual COE</th><th>Outreach</th><th><span class="dr-sr">Open</span></th></tr></thead>
+      <tbody>${rows.map((d) => masterRow(d, coeFn(d))).join('')}</tbody></table></div>
+    <div class="dr-master-cards"><div class="dr-grid-cards">${rows.map((d) => dealCard(d, { unread: unread[d.id], team: true, coe: coeFn(d) })).join('')}</div></div>`
+    : (filtered ? '<p class="dr-muted">No deals match.</p>' : emptyDeals(user))}</section>`,
   });
 }
 
@@ -151,14 +201,14 @@ function tile(label, value, sub, cls = '') {
   return `<div class="dr-tile ${cls}"><span class="dr-tile-label">${E(label)}</span><span class="dr-tile-value">${value}</span>${sub ? `<span class="dr-tile-sub">${sub}</span>` : ''}</div>`;
 }
 
-function stageBar(deal, coe) {
+function stageBar(deal, coe, status) {
   const coeCard = (label, date, days) => `<div class="dr-coe"><span class="dr-tile-label">${label}</span>
     <span class="dr-coe-date">${date ? E(U.fmtDate(date)) : 'Not set'}</span>
     <span class="dr-coe-days">${days == null ? '' : days < 0 ? `${Math.abs(days)} day${Math.abs(days) === 1 ? '' : 's'} ago` : days === 0 ? 'Today' : `${days} day${days === 1 ? '' : 's'} left`}</span></div>`;
   return `<section class="dr-card dr-card-gold dr-stagebar" aria-label="Deal status">
     <div class="dr-stagebar-top">
       <div><h1 class="dr-h1 dr-h1-sm">${E(deal.property_address)}</h1><p class="dr-muted">${E(deal.city_state || '')}</p></div>
-      <div class="dr-badges">${badge(deal)}<span class="dr-badge dr-badge-muted">Stage: ${E(deal.stage || 'Not set')}</span>${coe.warning ? '<span class="dr-badge dr-badge-warn" role="alert">&#9888; 5-Day Pre-Seller-COE Warning</span>' : ''}</div>
+      <div class="dr-badges">${badge(deal)}<span class="dr-badge dr-badge-muted">Stage: ${E(deal.stage || 'Not set')}</span>${statusBadges(status)}${coe.warning ? '<span class="dr-badge dr-badge-warn" role="alert">&#9888; 5-Day Pre-Seller-COE Warning</span>' : ''}</div>
     </div>
     <div class="dr-coe-row">
       ${coeCard('JV / Buyer COE', coe.buyerDate, coe.buyerDays)}
@@ -289,14 +339,14 @@ function linksPanel({ deal, config }) {
     </ul></section>`;
 }
 
-function dealPage({ user, deal, partner, coe, stats, reports, milestones, messages, config, todayStr }) {
+function dealPage({ user, deal, partner, coe, status, stats, reports, milestones, messages, config, todayStr }) {
   const team = user.kind === 'team';
   const admin = user.tier === 'admin';
   return layout({
     title: deal.property_address, user, wide: true,
     body: `<div class="dr-wrap">
     <p class="dr-back"><a href="/deal-room">&larr; ${team ? 'All deals' : 'My deals'}</a>${team ? ` &middot; <span class="dr-muted">JV partner: ${E(partner.name || partner.email)} (${E(partner.email)})</span>` : ''}</p>
-    ${stageBar(deal, coe)}
+    ${stageBar(deal, coe, status)}
     <div class="dr-grid">
       <div class="dr-col dr-col-a">${outreachPanel({ deal, stats, reports, team, admin, todayStr })}${tcPanel({ deal, milestones, config, admin })}</div>
       <div class="dr-col dr-col-b">${chatPanel({ deal, messages, team })}${linksPanel({ deal, config })}</div>

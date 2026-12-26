@@ -26,7 +26,8 @@ const DEFAULT_MAP = {
   assigned_dispo_rep_email: ['assigned_dispo_rep_email', 'dispo_rep_email', 'assigned_rep_email', 'assigned_to_email', 'assignedTo.email', 'opportunity.assignedTo.email'],
   assigned_dispo_rep_name: ['assigned_dispo_rep_name', 'dispo_rep_name', 'dispo_rep', 'assigned_rep', 'assigned_to_name', 'assignedToName', 'assignedTo.name', 'opportunity.assignedTo.name'],
   drive_folder_url: ['drive_folder_url', 'driveFolderUrl', 'drive_link', 'google_drive_link'],
-  exit_type: ['exit_type', 'exitType'],
+  exit_type: ['exit_type', 'exitType', 'exit_strategy', 'customData.exit_type'],
+  in_escrow: ['in_escrow', 'inEscrow', 'customData.in_escrow'],
   location_id: ['location_id', 'locationId', 'location.id'],
 };
 
@@ -60,6 +61,16 @@ function toDate(v) {
 }
 const truthy = (v) => v === true || /^(true|yes|y|1|foreclosure)$/i.test(String(v || '').trim());
 
+/** Accepts the enum values or friendly labels (Cash, Novations, Creative / Sub2 / Seller Finance, Wholetails). */
+function parseExit(v) {
+  const t = String(v).toLowerCase();
+  if (/wholetail|whole[\s-]?tail/.test(t)) return 'wholetail';
+  if (/novation|market/.test(t)) return 'novation';
+  if (/creative|sub2|subject|seller[\s-]?financ|wrap|lease/.test(t)) return 'creative';
+  if (/cash|wholesale|assign/.test(t)) return 'cash';
+  return undefined;
+}
+
 function normalize(payload, config) {
   const map = { ...DEFAULT_MAP };
   Object.entries(config.ghlFieldMap || {}).forEach(([k, v]) => { map[k] = ([]).concat(v).concat(map[k] || []); });
@@ -89,7 +100,8 @@ function normalize(payload, config) {
     assigned_dispo_rep_email: f.assigned_dispo_rep_email && U.isEmail(U.normEmail(f.assigned_dispo_rep_email)) ? U.normEmail(f.assigned_dispo_rep_email) : undefined,
     assigned_dispo_rep_name: f.assigned_dispo_rep_name ? String(f.assigned_dispo_rep_name).slice(0, 80) : undefined,
     drive_folder_url: f.drive_folder_url && U.isHttpUrl(String(f.drive_folder_url)) ? String(f.drive_folder_url) : undefined,
-    exit_type: f.exit_type ? (/novation|market/i.test(f.exit_type) ? 'novation' : /cash/i.test(f.exit_type) ? 'cash' : undefined) : undefined,
+    exit_type: f.exit_type ? parseExit(f.exit_type) : undefined,
+    in_escrow: f.in_escrow !== undefined ? truthy(f.in_escrow) : undefined,
     location_id: f.location_id,
   };
 }
@@ -119,14 +131,13 @@ function ghlRouter(ctx) {
       }
       let exit = n.exit_type;
       if (!exit && n.pipeline_id) {
-        if (n.pipeline_id === config.ghlNovationPipelineId) exit = 'novation';
-        else if (config.ghlCashPipelineId && n.pipeline_id === config.ghlCashPipelineId) exit = 'cash';
+        const byPipeline = [
+          [config.ghlNovationPipelineId, 'novation'], [config.ghlCashPipelineId, 'cash'],
+          [config.ghlCreativePipelineId, 'creative'], [config.ghlWholetailPipelineId, 'wholetail'],
+        ].find(([id]) => id && id === n.pipeline_id);
+        if (byPipeline) exit = byPipeline[1];
       }
       if (!exit) { await domain.audit('ghl', payload, 'unsupported_pipeline'); return res.status(422).json({ error: 'Unsupported pipeline; send exit_type or a configured pipeline id' }); }
-      if (n.pipeline_id && n.pipeline_id !== config.ghlNovationPipelineId && n.pipeline_id !== config.ghlCashPipelineId && !n.exit_type) {
-        await domain.audit('ghl', payload, 'unsupported_pipeline');
-        return res.status(422).json({ error: 'Unsupported pipeline' });
-      }
       const missing = [];
       if (!n.opportunity_id) missing.push('opportunity id');
       if (!n.email || !U.isEmail(n.email)) missing.push('JV partner email');
@@ -136,7 +147,7 @@ function ghlRouter(ctx) {
       const { deal, partner, created } = await domain.upsertDeal({
         ghl_opportunity_id: n.opportunity_id, ghl_pipeline_id: n.pipeline_id, property_address: String(n.property_address).slice(0, 300),
         city_state: n.city_state, exit_type: exit, stage: n.stage, seller_coe_date: n.seller_coe_date, jv_buyer_coe_date: n.jv_buyer_coe_date,
-        is_foreclosure: n.is_foreclosure, title_opened_date: n.title_opened_date, assigned_realtor: n.assigned_realtor,
+        is_foreclosure: n.is_foreclosure, in_escrow: n.in_escrow, title_opened_date: n.title_opened_date, assigned_realtor: n.assigned_realtor,
         assigned_dispo_rep_email: n.assigned_dispo_rep_email, assigned_dispo_rep_name: n.assigned_dispo_rep_name,
         drive_folder_url: n.drive_folder_url, _updated_by: 'ghl',
       }, { partner: { email: n.email, name: n.name, phone: n.phone, ghl_contact_id: n.contact_id } });
@@ -151,4 +162,4 @@ function ghlRouter(ctx) {
   });
   return r;
 }
-module.exports = { ghlRouter, normalize, DEFAULT_MAP };
+module.exports = { ghlRouter, normalize, parseExit, DEFAULT_MAP };

@@ -66,3 +66,23 @@
       .catch(function () { btn.disabled = false; errBox.textContent = 'Network error. Please try again.'; errBox.classList.remove('dr-hidden'); });
   });
 })();
+
+/* Live Master Sheet counters: refresh every 20s while the tab is visible. */
+(function () {
+  var strip = document.getElementById('dr-summary');
+  if (!strip) return;
+  function refresh() {
+    if (document.hidden) return;
+    fetch('/deal-room/master/summary.json', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d) return;
+        Array.prototype.forEach.call(strip.querySelectorAll('[data-counter]'), function (el) {
+          var v = d[el.getAttribute('data-counter')];
+          if (typeof v === 'number') el.textContent = v.toLocaleString('en-US');
+        });
+      }).catch(function () {});
+  }
+  setInterval(refresh, 20000);
+  document.addEventListener('visibilitychange', refresh);
+})();

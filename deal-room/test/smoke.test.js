@@ -14,8 +14,8 @@ before(async () => {
   ({ app, ctx, close } = await createApp({
     sqlitePath: ':memory:', databaseUrl: '', apiKey: KEY, ghlSecret: GHL_SECRET, slackSigningSecret: SLACK_SECRET, slackBotToken: '',
     sessionSecret: 'test-session-secret', adminEmails: ['joey@example.com', 'esther@example.com'], teamRoles: { 'joey@example.com': 'joey' },
-    repEmails: { 'marcus@example.com': 'Marcus', 'nodeals@example.com': 'No Deals Rep' },
-    isProd: false, notifyThrottleMs: 0, sendWelcome: false,
+    repEmails: { 'marcus@example.com': 'Marcus', 'dana@example.com': 'Dana', 'nodeals@example.com': 'No Deals Rep' },
+    isProd: false, notifyThrottleMs: 0, sendWelcome: false, loginIpLimit: 1000, loginEmailLimit: 1000,
   }));
   server = await new Promise((r) => { const s = app.listen(0, '127.0.0.1', () => r(s)); });
   base = `http://127.0.0.1:${server.address().port}`;
@@ -386,4 +386,143 @@ test('GHL sync stores the assigned dispo rep (email lowercased)', async () => {
   assert.equal(d.assigned_dispo_rep_email, 'marcus@example.com'); assert.equal(d.assigned_dispo_rep_name, 'Marcus');
   const cookie = await login('marcus@example.com');
   assert.equal((await req('/deal-room/' + d.slug, as(cookie))).status, 200);
+});
+
+const ghl = (body) => req('/api/webhooks/ghl/deal-sync', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-deal-room-secret': GHL_SECRET }, body: JSON.stringify(body) });
+const counter = (html, key) => { const m = new RegExp('data-counter="' + key + '">([\\d,]+)<').exec(html); return m && Number(m[1].replace(/,/g, '')); };
+const summaryOf = async (cookie) => (await req('/deal-room/master/summary.json', as(cookie))).json();
+
+test('all 4 exit types: GHL (labels + pipelines), bot API, DB constraint', async () => {
+  ctx.config.ghlCreativePipelineId = 'PL-CREATIVE'; ctx.config.ghlWholetailPipelineId = 'PL-WHOLETAIL'; ctx.config.ghlCashPipelineId = 'PL-CASH';
+  const base = { email: 'exits@example.com', property_address: '1 Exit Way' };
+  const cases = [['x-cash', { exit_type: 'Cash' }, 'cash'], ['x-nov', { exit_type: 'Novations' }, 'novation'], ['x-cre', { exit_type: 'Creative' }, 'creative'],
+    ['x-wt', { exit_type: 'Wholetails' }, 'wholetail'], ['x-cre2', { pipeline_id: 'PL-CREATIVE' }, 'creative'], ['x-wt2', { pipeline_id: 'PL-WHOLETAIL' }, 'wholetail'],
+    ['x-cash2', { pipeline_id: 'PL-CASH' }, 'cash'], ['x-sub2', { exit_type: 'Sub2 / Seller Finance' }, 'creative']];
+  for (const [id, extra, want] of cases) {
+    assert.equal((await ghl({ ...base, opportunity_id: id, ...extra })).status, 201, id);
+    assert.equal((await ctx.db.query('SELECT exit_type FROM deals WHERE ghl_opportunity_id = ?', [id]))[0].exit_type, want, id);
+  }
+  assert.equal((await ghl({ ...base, opportunity_id: 'x-bad', exit_type: 'flip' })).status, 422);
+  const slug = (await ctx.db.query("SELECT slug FROM deals WHERE ghl_opportunity_id = 'x-cash'"))[0].slug;
+  for (const t of ['cash', 'novation', 'creative', 'wholetail']) {
+    const r = await bot(`/deals/${slug}/update`, { deal: { exit_type: t } }); assert.equal(r.status, 200); assert.equal((await r.json()).deal.exit_type, t);
+  }
+  assert.equal((await bot(`/deals/${slug}/update`, { deal: { exit_type: 'flip' } })).status, 400);
+  for (const t of ['creative', 'wholetail']) assert.equal((await (await botGet('/deals?exit_type=' + t)).json()).deals.every((d) => d.exit_type === t), true);
+  await assert.rejects(ctx.db.run("UPDATE deals SET exit_type = 'flip' WHERE slug = ?", [slug]), 'DB CHECK rejects unknown exit types');
+});
+
+test('in_escrow: auto from stage / buyer_contract milestone, settable via GHL + bot; Title Open / Not Open', async () => {
+  const mk = (id, extra = {}) => ghl({ opportunity_id: id, email: 'escrow@example.com', property_address: id + ' Escrow Rd', exit_type: 'cash', ...extra });
+  const status = async (id) => (await (await botGet('/deals/' + (await ctx.db.query('SELECT slug FROM deals WHERE ghl_opportunity_id = ?', [id]))[0].slug)).json()).status;
+  await mk('esc-1', { stage: 'Marketing Live' });
+  let st = await status('esc-1'); assert.equal(st.in_escrow_effective, false); assert.equal(st.title_open, false, 'visible from Day 1 with title not open');
+  for (const stage of ['Under Contract', 'In Escrow', 'Clear to Close']) { await mk('esc-1', { stage }); assert.equal((await status('esc-1')).in_escrow_effective, true, stage); }
+  await mk('esc-2', { stage: 'Marketing Live' });
+  const slug2 = (await ctx.db.query("SELECT slug FROM deals WHERE ghl_opportunity_id = 'esc-2'"))[0].slug;
+  await bot(`/deals/${slug2}/update`, { milestones: [{ key: 'buyer_contract', status: 'complete' }] });
+  assert.equal((await status('esc-2')).in_escrow_effective, true, 'buyer_contract complete');
+  await bot(`/deals/${slug2}/update`, { milestones: [{ key: 'buyer_contract', status: 'pending' }] });
+  assert.equal((await status('esc-2')).in_escrow_effective, false);
+  await mk('esc-2', { in_escrow: 'true' }); assert.equal((await status('esc-2')).in_escrow_effective, true, 'GHL flag');
+  await bot(`/deals/${slug2}/update`, { deal: { in_escrow: false } }); assert.equal((await status('esc-2')).in_escrow_effective, false, 'bot clears flag');
+  await bot(`/deals/${slug2}/update`, { deal: { in_escrow: true } }); assert.equal((await status('esc-2')).in_escrow_effective, true, 'bot sets flag');
+  // title
+  assert.equal((await status('esc-2')).title_open, false);
+  await bot(`/deals/${slug2}/update`, { milestones: [{ key: 'title_opened', status: 'complete' }] }); assert.equal((await status('esc-2')).title_open, true);
+  await bot(`/deals/${slug2}/update`, { milestones: [{ key: 'title_opened', status: 'pending' }] }); assert.equal((await status('esc-2')).title_open, false);
+  await mk('esc-2', { title_opened_date: '2027-01-02' }); assert.equal((await status('esc-2')).title_open, true, 'title date');
+  // badges render on the deal page
+  const admin = await login('esther@example.com');
+  assert.match(await (await req('/deal-room/' + slug2, as(admin))).text(), /dr-badge-title-open">Title Open<[\s\S]*dr-badge-escrow">In Escrow</);
+  const notOpen = (await ctx.db.query("SELECT slug FROM deals WHERE ghl_opportunity_id = 'esc-1'"))[0].slug;
+  assert.match(await (await req('/deal-room/' + notOpen, as(admin))).text(), /dr-badge-title-not">Title Not Open</);
+});
+
+test('Master Sheet (admin): live counters, table + cards, filters, links', async () => {
+  const admin = await login('joey@example.com');
+  const html = await (await req('/deal-room', as(admin))).text();
+  assert.match(html, /My Live Master Sheet/);
+  const sum = await summaryOf(admin);
+  const dbCount = async (sql) => Number((await ctx.db.query(sql))[0].n);
+  assert.equal(sum.total, await dbCount('SELECT COUNT(*) AS n FROM deals'));
+  for (const t of ['cash', 'novation', 'creative', 'wholetail']) assert.equal(sum[t], await dbCount(`SELECT COUNT(*) AS n FROM deals WHERE exit_type = '${t}'`), t);
+  for (const k of ['cash', 'novation', 'creative', 'wholetail', 'in_escrow', 'title_not_open', 'coe_alerts']) assert.equal(counter(html, k), sum[k], 'strip ' + k);
+  assert.ok(sum.creative >= 1 && sum.wholetail >= 1 && sum.coe_alerts >= 1 && sum.title_not_open >= 1 && sum.in_escrow >= 2);
+  for (const label of ['Cash', 'Novations', 'Creative', 'Wholetails', 'In Escrow', 'Title Not Open', '5-Day COE Alerts']) assert.ok(html.includes(`dr-sum-label">${label}<`), label);
+  for (const col of ['Property', 'Exit', 'Stage', 'Assigned Rep', 'Title / Status', 'Dual COE', 'Outreach']) assert.ok(html.includes(`<th>${col}</th>`), col);
+  assert.match(html, /class="dr-table-wrap"/); assert.match(html, /class="dr-master-cards"/);
+  assert.match(html, new RegExp(`<a class="dr-prop" href="/deal-room/${seeded.creative.slug}">`));
+  assert.match(html, /dr-badge-creative">Creative</); assert.match(html, /dr-badge-wholetail">Wholetails</);
+  assert.match(html, /<option value="creative">Creative</); assert.match(html, /<option value="wholetail">Wholetails</); assert.match(html, /Working \/ Pre-Title/);
+  const rowFor = (h, addr) => { const i = h.indexOf(addr); return i < 0 ? '' : h.slice(h.lastIndexOf('<tr', i), h.indexOf('</tr>', i)); };
+  const cre = rowFor(html, '789 Sample Sub2 Ln'); assert.match(cre, /Title Not Open/); assert.match(cre, /\bMarcus\b/); assert.match(cre, /<strong>60<\/strong> texts/);
+  const wt = rowFor(html, '321 Example Wholetail Ct'); assert.match(wt, /Title Open/); assert.match(wt, /In Escrow/); assert.match(wt, /Dana/);
+  const nov = rowFor(html, '456 Example Maple Ave'); assert.match(nov, /5-Day/); assert.match(nov, /JV\/Buyer/);
+  // filters
+  const f = async (qs) => (await req('/deal-room?' + qs, as(admin))).text().then((h) => h.slice(h.indexOf('<tbody>'), h.indexOf('</tbody>')));
+  let t = await f('exit_type=creative'); assert.match(t, /789 Sample Sub2/); assert.doesNotMatch(t, /123 Sample Oak|456 Example|321 Example/);
+  t = await f('exit_type=wholetail'); assert.match(t, /321 Example/); assert.doesNotMatch(t, /789 Sample/);
+  t = await f('exit_type=cash'); assert.match(t, /123 Sample Oak/); assert.doesNotMatch(t, /789 Sample|456 Example/);
+  t = await f('status=escrow'); assert.match(t, /321 Example/); assert.match(t, /456 Example/); assert.doesNotMatch(t, /789 Sample/);
+  t = await f('status=working'); assert.match(t, /789 Sample/); assert.doesNotMatch(t, /321 Example|456 Example/);
+  t = await f('exit_type=creative&status=escrow'); assert.doesNotMatch(t, /<tr/);
+  t = await f('title=not_open'); assert.match(t, /789 Sample/); assert.doesNotMatch(t, /321 Example/);
+  t = await f('alert=coe'); assert.match(t, /456 Example/); assert.doesNotMatch(t, /789 Sample|321 Example/);
+  // urgent first: the 5-day-alert deal sorts above the others
+  const all = await (await req('/deal-room', as(admin))).text();
+  assert.ok(all.indexOf('456 Example Maple Ave') < all.indexOf('789 Sample Sub2 Ln'));
+  // company-wide for admins, full rep filter
+  t = await f('rep=Dana'); assert.match(t, /456 Example/); assert.match(t, /321 Example/); assert.doesNotMatch(t, /123 Sample|789 Sample/);
+});
+
+test('Master Sheet isolation: reps see only their assigned deals across all 4 exits; JV partners only their own', async () => {
+  const marcus = await login('marcus@example.com');
+  const mh = await (await req('/deal-room', as(marcus))).text();
+  assert.match(mh, /123 Sample Oak/); assert.match(mh, /789 Sample Sub2/); assert.doesNotMatch(mh, /456 Example Maple|321 Example Wholetail/);
+  const ms = await summaryOf(marcus);
+  const expectFor = async (email, name) => {
+    const rows = await ctx.db.query("SELECT exit_type, COUNT(*) AS n FROM deals WHERE LOWER(COALESCE(assigned_dispo_rep_email,'')) = ? OR LOWER(COALESCE(assigned_dispo_rep_name,'')) = ? GROUP BY exit_type", [email, name]);
+    const o = { cash: 0, novation: 0, creative: 0, wholetail: 0 }; rows.forEach((r) => { o[r.exit_type] = Number(r.n); }); return o;
+  };
+  const em = await expectFor('marcus@example.com', 'marcus');
+  assert.deepEqual({ cash: ms.cash, novation: ms.novation, creative: ms.creative, wholetail: ms.wholetail }, em);
+  assert.ok(ms.cash >= 1 && ms.creative >= 1); assert.equal(ms.wholetail, 0); assert.equal(ms.total, em.cash + em.novation + em.creative + em.wholetail);
+  assert.equal(counter(mh, 'creative'), ms.creative); assert.equal(counter(mh, 'novation'), ms.novation);
+  assert.doesNotMatch(mh, /name="rep"/, 'reps get no rep filter');
+  assert.doesNotMatch(await (await req('/deal-room?rep=Dana', as(marcus))).text(), /456 Example Maple/, 'rep param ignored for reps');
+  for (const slug of [seeded.novation.slug, seeded.wholetail.slug]) assert.equal((await req('/deal-room/' + slug, as(marcus))).status, 404, slug);
+  const dana = await login('dana@example.com');
+  const ds = await summaryOf(dana);
+  const ed = await expectFor('dana@example.com', 'dana');
+  assert.deepEqual({ cash: ds.cash, novation: ds.novation, creative: ds.creative, wholetail: ds.wholetail }, ed);
+  assert.equal(ds.cash, 0); assert.equal(ds.creative, 0); assert.ok(ds.novation >= 1 && ds.wholetail >= 1); assert.ok(ds.in_escrow >= 2);
+  assert.equal((await req('/deal-room/' + seeded.creative.slug, as(dana))).status, 404);
+  assert.equal((await req('/deal-room/' + seeded.cash.slug, as(dana))).status, 404);
+  // JV partner: own deal only, no master sheet, no team-only data
+  const jv = await login('creative.partner@example.com');
+  assert.equal((await req('/deal-room', as(jv))).headers.get('location'), '/deal-room/' + seeded.creative.slug);
+  assert.equal((await req('/deal-room/master/summary.json', as(jv))).status, 404);
+  const room = await (await req('/deal-room/' + seeded.creative.slug, as(jv))).text();
+  assert.match(room, /dr-badge-creative">Creative</); assert.match(room, /Title Not Open/); assert.doesNotMatch(room, /Master Sheet|dr-master-table/);
+  for (const slug of [seeded.cash.slug, seeded.novation.slug, seeded.wholetail.slug]) assert.equal((await req('/deal-room/' + slug, as(jv))).status, 404, slug);
+  const wjv = await login('wholetail.partner@example.com');
+  assert.equal((await req('/deal-room/' + seeded.creative.slug, as(wjv))).status, 404);
+  // admin sees the full company sheet; unauthenticated gets nothing
+  const admin = await login('esther@example.com');
+  assert.equal((await summaryOf(admin)).total, Number((await ctx.db.query('SELECT COUNT(*) AS n FROM deals'))[0].n));
+  assert.equal((await req('/deal-room/master/summary.json')).status, 303);
+});
+
+test('login rate limits: per email and per IP', async () => {
+  const send = (email) => req('/deal-room/auth/request', { method: 'POST', headers: FORM, body: form({ email }) });
+  await ghl({ opportunity_id: 'rl-1', email: 'ratelimit@example.com', property_address: '5 Limit St', exit_type: 'cash' }); // fresh email = fresh counter
+  ctx.config.loginEmailLimit = 2;
+  const before = ctx.mailer.outbox.length;
+  for (let i = 0; i < 4; i++) assert.equal((await send('ratelimit@example.com')).status, 200, 'same neutral response every time');
+  assert.equal(ctx.mailer.outbox.slice(before).filter((m) => m.to === 'ratelimit@example.com').length, 2, 'only 2 links sent');
+  ctx.config.loginEmailLimit = 1000; ctx.config.loginIpLimit = 1;
+  await send('ip-a@example.com');
+  assert.equal((await send('ip-b@example.com')).status, 429);
+  ctx.config.loginIpLimit = 1000;
 });

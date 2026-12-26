@@ -4,7 +4,7 @@ const path = require('path');
 const U = require('../util');
 const V = require('../views');
 
-const RESERVED = new Set(['auth', 'assets', 'logout', 'healthz']);
+const RESERVED = new Set(['auth', 'assets', 'logout', 'healthz', 'master']);
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
 function uiRouter(ctx) {
@@ -52,8 +52,8 @@ function uiRouter(ctx) {
   r.post('/auth/request', wrap(async (req, res) => {
     const email = U.normEmail(req.body && req.body.email);
     const neutral = 'If that email is on a deal, we sent you a sign-in link. It expires in 15 minutes.';
-    if (!limiter(`login-ip:${ip(req)}`, 20, 3600000)) return res.status(429).send(V.loginPage({ error: 'Too many attempts. Please try again later.' }));
-    if (U.isEmail(email) && limiter(`login-email:${email}`, 5, 3600000)) {
+    if (!limiter(`login-ip:${ip(req)}`, config.loginIpLimit, 3600000)) return res.status(429).send(V.loginPage({ error: 'Too many attempts. Please try again later.' }));
+    if (U.isEmail(email) && limiter(`login-email:${email}`, config.loginEmailLimit, 3600000)) {
       try { await auth.requestLink(email); } catch (e) { console.error('[deal-room] magic link failed:', e.message); }
     }
     res.send(V.loginPage({ message: neutral }));
@@ -84,14 +84,36 @@ function uiRouter(ctx) {
   r.get('/', wrap(async (req, res) => {
     const user = req.user;
     if (!user) return res.send(V.loginPage());
-    const filters = { q: String(req.query.q || '').slice(0, 100), stage: String(req.query.stage || ''), exit_type: String(req.query.exit_type || ''), rep: user.tier === 'admin' ? String(req.query.rep || '').slice(0, 80) : '' };
     const today = U.todayEastern();
     const coeFn = (d) => domain.coeInfo(d, today);
-    const rows = await domain.listDealsForUser(user, user.kind === 'team' ? filters : {});
-    if (user.kind !== 'team' && rows.length === 1) return res.redirect(302, '/deal-room/' + rows[0].slug);
+    if (user.kind === 'team') {
+      // Master Sheet: one scoped query (admin = all deals, rep = assigned only), filters applied in memory.
+      const filters = {
+        q: String(req.query.q || '').slice(0, 100), stage: String(req.query.stage || ''),
+        exit_type: domain.EXIT_TYPES.includes(req.query.exit_type) ? req.query.exit_type : '',
+        status: ['working', 'escrow'].includes(req.query.status) ? req.query.status : '',
+        title: req.query.title === 'not_open' ? 'not_open' : '', alert: req.query.alert === 'coe' ? 'coe' : '',
+        rep: user.tier === 'admin' ? String(req.query.rep || '').slice(0, 80) : '',
+      };
+      const all = await domain.listDealsForUser(user, {});
+      const rows = domain.sortMaster(domain.filterMaster(all, filters, today), today);
+      const unread = await domain.unreadCounts(user, rows.map((d) => d.id));
+      return res.send(V.teamDashboard({
+        user, rows, all, summary: domain.masterSummary(all, today), stages: await domain.distinctStages(user),
+        reps: user.tier === 'admin' ? await domain.distinctReps() : [], filters, unread, coeFn,
+      }));
+    }
+    const rows = await domain.listDealsForUser(user, {});
+    if (rows.length === 1) return res.redirect(302, '/deal-room/' + rows[0].slug);
     const unread = await domain.unreadCounts(user, rows.map((d) => d.id));
-    if (user.kind === 'team') return res.send(V.teamDashboard({ user, rows, stages: await domain.distinctStages(user), reps: user.tier === 'admin' ? await domain.distinctReps() : [], filters, unread, coeFn }));
     res.send(V.partnerList({ user, rows, unread, coeFn }));
+  }));
+
+  /* ---- live counters for the Master Sheet strip (team only; scoped to the user's visible deals) ---- */
+  r.get('/master/summary.json', requireUser, wrap(async (req, res) => {
+    if (req.user.kind !== 'team') return res.status(404).json({ error: 'Not found' });
+    const all = await domain.listDealsForUser(req.user, {});
+    res.json(domain.masterSummary(all, U.todayEastern()));
   }));
 
   /* ---- a single deal ---- */
@@ -109,7 +131,7 @@ function uiRouter(ctx) {
     const snap = await domain.snapshot(deal, role);
     await domain.markRead(deal, req.user.email);
     res.send(V.dealPage({
-      user: req.user, deal: snap.deal, partner: snap.jv_partner, coe: snap.coe, stats: snap.outreach,
+      user: req.user, deal: snap.deal, partner: snap.jv_partner, coe: snap.coe, status: snap.status, stats: snap.outreach,
       reports: snap.daily_reports, milestones: snap.milestones, messages: snap.messages, config, todayStr: U.todayEastern(),
     }));
   }));

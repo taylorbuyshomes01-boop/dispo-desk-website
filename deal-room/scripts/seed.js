@@ -1,5 +1,5 @@
 'use strict';
-/** Idempotent sample data: 2 deals (cash + novation) with example.com partners only. Run: npm run seed:deal-room */
+/** Idempotent sample data: 4 deals (cash, novation, creative, wholetail) with example.com partners only. Run: npm run seed:deal-room */
 const U = require('../src/util');
 
 async function seedDealRoom({ domain, db }) {
@@ -69,6 +69,24 @@ async function seedDealRoom({ domain, db }) {
     buyer_feedback_summary: 'DRAFT: two retail offers, waiting on approval to share.', next_steps: 'Review with Joey before publishing.', published_to_jv: false,
   });
 
+  /* ---- 3. Creative deal (title NOT open yet: still visible from Day 1) ---- */
+  const cre = await domain.upsertDeal({
+    ghl_opportunity_id: 'seed-creative-001', property_address: '789 Sample Sub2 Ln', city_state: 'Columbus, GA', exit_type: 'creative', stage: 'Intake',
+    seller_coe_date: U.addDays(today, 30), jv_buyer_coe_date: U.addDays(today, 26), assigned_dispo_rep_email: 'marcus@example.com', assigned_dispo_rep_name: 'Marcus', _updated_by: 'seed',
+  }, { partner: { email: 'creative.partner@example.com', name: 'Sample Creative Partner', phone: '555-010-0303' } });
+  out.creative = cre.deal;
+  await domain.saveDailyReport(cre.deal, { created_by: 'seed', day_number: 1, report_date: today, texts_sent: 60, investorlift_blasts: 1, investorlift_views: 20,
+    investorlift_inquiries: 2, ping_ping_calls_wavv: 10, ping_ping_calls_crm: 4, assigned_dispo_rep_name: 'Marcus', assigned_dispo_rep_calls: 8,
+    buyer_feedback_summary: 'Early interest from two Sub2 buyers.', next_steps: 'Qualify buyers and confirm seller terms.', published_to_jv: true });
+
+  /* ---- 4. Wholetail deal (explicitly flagged in escrow) ---- */
+  const wt = await domain.upsertDeal({
+    ghl_opportunity_id: 'seed-wholetail-001', property_address: '321 Example Wholetail Ct', city_state: 'Warner Robins, GA', exit_type: 'wholetail', stage: 'Marketing Live',
+    seller_coe_date: U.addDays(today, 9), jv_buyer_coe_date: U.addDays(today, 5), title_opened_date: U.addDays(today, -3), in_escrow: true,
+    assigned_dispo_rep_email: 'dana@example.com', assigned_dispo_rep_name: 'Dana', _updated_by: 'seed',
+  }, { partner: { email: 'wholetail.partner@example.com', name: 'Sample Wholetail Partner', phone: '555-010-0404' } });
+  out.wholetail = wt.deal;
+
   /* ---- messages (only seeded once per deal) ---- */
   for (const [deal, msgs] of [
     [cash.deal, [
@@ -99,6 +117,8 @@ if (require.main === module) {
     console.log('Seeded sample deals:');
     console.log(`  Cash:     ${ctx.config.baseUrl}/deal-room/${out.cash.slug}  (cash.partner@example.com)`);
     console.log(`  Novation: ${ctx.config.baseUrl}/deal-room/${out.novation.slug}  (novation.partner@example.com)`);
+    console.log(`  Creative: ${ctx.config.baseUrl}/deal-room/${out.creative.slug}  (creative.partner@example.com)`);
+    console.log(`  Wholetail: ${ctx.config.baseUrl}/deal-room/${out.wholetail.slug}  (wholetail.partner@example.com)`);
     await close();
   })().catch((e) => { console.error(e); process.exit(1); });
 }

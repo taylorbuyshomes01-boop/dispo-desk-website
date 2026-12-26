@@ -20,6 +20,9 @@ const MILESTONES = [
   ['buyer_contract', 'Retail / Cash Buyer Under Contract'],
   ['clear_to_close', 'Final Settlement Statement & Clear to Close (Dual COE: JV/Buyer 3–5 Days Before Seller)'],
 ];
+const EXIT_TYPES = ['cash', 'novation', 'creative', 'wholetail'];
+const ESCROW_STAGE_RE = /under\s*contract|escrow|clear\s*to\s*close/i;
+const BOOL_FIELDS = new Set(['is_foreclosure', 'in_escrow']);
 const MILESTONE_STATUSES = ['pending', 'in_progress', 'complete', 'blocked'];
 const SENDER_ROLES = ['jv_partner', 'joey', 'dispo', 'tc', 'bot_update'];
 const MAX_BODY = 4000;
@@ -70,10 +73,11 @@ function createDomain({ db, config, mailer, slack }) {
   }
 
   const DEAL_FIELDS = ['stage', 'ghl_pipeline_id', 'property_address', 'city_state', 'exit_type', 'seller_coe_date', 'jv_buyer_coe_date',
-    'is_foreclosure', 'title_opened_date', 'assigned_realtor', 'drive_folder_url', 'slack_channel_id', 'assigned_dispo_rep_email', 'assigned_dispo_rep_name'];
+    'is_foreclosure', 'title_opened_date', 'assigned_realtor', 'drive_folder_url', 'slack_channel_id', 'assigned_dispo_rep_email', 'assigned_dispo_rep_name', 'in_escrow'];
 
   /** Create (or idempotently update by ghl_opportunity_id) a deal. Milestones seed only on first creation. */
   async function upsertDeal(fields, { partner }) {
+    if (fields.exit_type !== undefined && fields.exit_type !== null && !EXIT_TYPES.includes(fields.exit_type)) throw new HttpError(400, 'Invalid exit_type', 'bad_exit_type');
     return db.tx(async (d) => {
       const p = await upsertPartner(d, partner);
       let deal = fields.ghl_opportunity_id
@@ -85,7 +89,7 @@ function createDomain({ db, config, mailer, slack }) {
         for (const k of DEAL_FIELDS) {
           if (fields[k] !== undefined && fields[k] !== null && fields[k] !== '') {
             sets.push(`${k} = ?`);
-            vals.push(k === 'is_foreclosure' ? (fields[k] ? 1 : 0) : (k === 'assigned_dispo_rep_email' ? U.normEmail(fields[k]) : fields[k]));
+            vals.push(BOOL_FIELDS.has(k) ? (fields[k] ? 1 : 0) : (k === 'assigned_dispo_rep_email' ? U.normEmail(fields[k]) : fields[k]));
           }
         }
         await d.run(`UPDATE deals SET ${sets.join(', ')} WHERE id = ?`, [...vals, deal.id]);
@@ -96,13 +100,13 @@ function createDomain({ db, config, mailer, slack }) {
       const slug = await uniqueSlug(d, fields.slug || `${fields.property_address} ${fields.city_state || ''}`);
       await d.run(`INSERT INTO deals (id, slug, ghl_opportunity_id, ghl_pipeline_id, property_address, city_state, exit_type, stage, jv_partner_id,
         seller_coe_date, jv_buyer_coe_date, is_foreclosure, title_opened_date, assigned_realtor, drive_folder_url, slack_channel_id,
-        assigned_dispo_rep_email, assigned_dispo_rep_name, created_at, updated_at)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+        assigned_dispo_rep_email, assigned_dispo_rep_name, in_escrow, created_at, updated_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
       [id, slug, fields.ghl_opportunity_id || null, fields.ghl_pipeline_id || null, fields.property_address, fields.city_state || null,
         fields.exit_type, fields.stage || null, p.id, fields.seller_coe_date || null, fields.jv_buyer_coe_date || null,
         fields.is_foreclosure ? 1 : 0, fields.title_opened_date || null, fields.assigned_realtor || null, fields.drive_folder_url || null,
         fields.slack_channel_id || null,
-        fields.assigned_dispo_rep_email ? U.normEmail(fields.assigned_dispo_rep_email) : null, fields.assigned_dispo_rep_name || null, now, now]);
+        fields.assigned_dispo_rep_email ? U.normEmail(fields.assigned_dispo_rep_email) : null, fields.assigned_dispo_rep_name || null, fields.in_escrow ? 1 : 0, now, now]);
       await seedDealChildren(d, id, fields._updated_by);
       deal = (await d.query('SELECT * FROM deals WHERE id = ?', [id]))[0];
       return { deal, partner: p, created: true };
@@ -146,7 +150,7 @@ function createDomain({ db, config, mailer, slack }) {
     const sc = scopeFor(user);
     if (sc.sql) { where.push(sc.sql); params.push(...sc.params); }
     if (filters.stage) { where.push('d.stage = ?'); params.push(filters.stage); }
-    if (filters.exit_type === 'cash' || filters.exit_type === 'novation') { where.push('d.exit_type = ?'); params.push(filters.exit_type); }
+    if (EXIT_TYPES.includes(filters.exit_type)) { where.push('d.exit_type = ?'); params.push(filters.exit_type); }
     if (filters.rep) {
       where.push("(LOWER(COALESCE(d.assigned_dispo_rep_name, '')) = ? OR LOWER(COALESCE(d.assigned_dispo_rep_email, '')) = ?)");
       params.push(String(filters.rep).toLowerCase(), String(filters.rep).toLowerCase());
@@ -158,9 +162,62 @@ function createDomain({ db, config, mailer, slack }) {
     }
     if (filters.jv_partner_email) { where.push('p.email = ?'); params.push(U.normEmail(filters.jv_partner_email)); }
     if (filters.updated_since) { where.push('d.updated_at >= ?'); params.push(filters.updated_since); }
-    return db.query(
-      `SELECT d.*, p.name AS partner_name, p.email AS partner_email FROM deals d JOIN jv_partners p ON p.id = d.jv_partner_id
+    // Internal users also get the Master Sheet columns (milestone statuses + live outreach totals). JV partners never do.
+    const team = !!user && user.kind === 'team';
+    const extra = `,
+      (SELECT m.status FROM tc_milestones m WHERE m.deal_id = d.id AND m.key = 'buyer_contract') AS buyer_contract_status,
+      (SELECT m.status FROM tc_milestones m WHERE m.deal_id = d.id AND m.key = 'title_opened') AS title_milestone_status${team ? `,
+      s.texts_sent, s.investorlift_blasts, s.investorlift_views, s.investorlift_inquiries, s.investorlift_offers,
+      s.ping_ping_calls_wavv, s.ping_ping_calls_crm, s.assigned_dispo_rep_calls, s.showings_scheduled, s.offers_received` : ''}`;
+    const rows = await db.query(
+      `SELECT d.*, p.name AS partner_name, p.email AS partner_email${extra} FROM deals d JOIN jv_partners p ON p.id = d.jv_partner_id
+       ${team ? 'LEFT JOIN deal_outreach_stats s ON s.deal_id = d.id' : ''}
        ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY d.updated_at DESC`, params);
+    return rows.map((r) => ({ ...r, ...deriveStatus(r), ...(team ? { ping_ping_calls_total: (r.ping_ping_calls_wavv || 0) + (r.ping_ping_calls_crm || 0) } : {}) }));
+  }
+
+  /* ---------------- status: escrow + title ---------------- */
+  /** In escrow = explicit flag OR stage is Under Contract / Escrow / Clear to Close OR buyer_contract milestone complete. */
+  function deriveStatus(row) {
+    const inEscrow = !!row.in_escrow || ESCROW_STAGE_RE.test(row.stage || '') || row.buyer_contract_status === 'complete';
+    const titleOpen = !!row.title_opened_date || row.title_milestone_status === 'complete';
+    return { in_escrow_effective: inEscrow, title_open: titleOpen };
+  }
+
+  // ---- Live Master Sheet helpers (operate on rows from listDealsForUser for a team user) ----
+  const isAlert = (row, today) => coeInfo(row, today).warning;
+  function masterSummary(rows, today = U.todayEastern()) {
+    const c = { total: rows.length, cash: 0, novation: 0, creative: 0, wholetail: 0, in_escrow: 0, title_not_open: 0, coe_alerts: 0 };
+    rows.forEach((r) => {
+      if (c[r.exit_type] !== undefined) c[r.exit_type] += 1;
+      if (r.in_escrow_effective) c.in_escrow += 1;
+      if (!r.title_open) c.title_not_open += 1;
+      if (isAlert(r, today)) c.coe_alerts += 1;
+    });
+    return c;
+  }
+  function filterMaster(rows, f = {}, today = U.todayEastern()) {
+    const q = String(f.q || '').toLowerCase().trim();
+    const rep = String(f.rep || '').toLowerCase();
+    return rows.filter((r) => {
+      if (f.exit_type && r.exit_type !== f.exit_type) return false;
+      if (f.status === 'escrow' && !r.in_escrow_effective) return false;
+      if (f.status === 'working' && r.in_escrow_effective) return false;
+      if (f.title === 'not_open' && r.title_open) return false;
+      if (f.alert === 'coe' && !isAlert(r, today)) return false;
+      if (f.stage && r.stage !== f.stage) return false;
+      if (rep && String(r.assigned_dispo_rep_name || '').toLowerCase() !== rep && String(r.assigned_dispo_rep_email || '').toLowerCase() !== rep) return false;
+      if (q && ![r.property_address, r.city_state, r.partner_name, r.partner_email].some((v) => String(v || '').toLowerCase().includes(q))) return false;
+      return true;
+    });
+  }
+  /** Most urgent first: 5-day alerts, then soonest Seller COE, then most recently updated. */
+  function sortMaster(rows, today = U.todayEastern()) {
+    const key = (r) => {
+      const days = r.seller_coe_date ? U.daysBetween(today, r.seller_coe_date) : null;
+      return [isAlert(r, today) ? 0 : 1, days == null || days < 0 ? 1e6 : days];
+    };
+    return [...rows].sort((a, b) => { const ka = key(a), kb = key(b); return ka[0] - kb[0] || ka[1] - kb[1] || String(b.updated_at).localeCompare(String(a.updated_at)); });
   }
 
   async function distinctStages(user) {
@@ -379,13 +436,16 @@ function createDomain({ db, config, mailer, slack }) {
   /* ---------------- snapshot (bot / internal) ---------------- */
   async function snapshot(deal, role = 'team') {
     const partner = (await db.query('SELECT id, email, name, phone, ghl_contact_id, created_at FROM jv_partners WHERE id = ?', [deal.jv_partner_id]))[0];
+    const milestones = await listMilestones(deal);
+    const ms = (k) => (milestones.find((m) => m.key === k) || {}).status;
     return {
-      deal: { ...deal, is_foreclosure: !!deal.is_foreclosure },
+      deal: { ...deal, is_foreclosure: !!deal.is_foreclosure, in_escrow: !!deal.in_escrow },
       jv_partner: partner,
       coe: coeInfo(deal),
+      status: deriveStatus({ ...deal, buyer_contract_status: ms('buyer_contract'), title_milestone_status: ms('title_opened') }),
       outreach: await getStatsForRole(deal.id, role),
       daily_reports: await listReports(deal, role),
-      milestones: await listMilestones(deal),
+      milestones,
       messages: await listMessages(deal, role),
     };
   }
@@ -460,12 +520,13 @@ function createDomain({ db, config, mailer, slack }) {
       }
       if (body.deal !== undefined) {
         const sets = []; const vals = [];
-        const allowed = ['stage', 'seller_coe_date', 'jv_buyer_coe_date', 'drive_folder_url', 'slack_channel_id', 'assigned_realtor', 'title_opened_date', 'is_foreclosure', 'city_state', 'assigned_dispo_rep_email', 'assigned_dispo_rep_name'];
+        const allowed = ['stage', 'seller_coe_date', 'jv_buyer_coe_date', 'drive_folder_url', 'slack_channel_id', 'assigned_realtor', 'title_opened_date', 'is_foreclosure', 'city_state', 'assigned_dispo_rep_email', 'assigned_dispo_rep_name', 'in_escrow', 'exit_type'];
         for (const [k, v] of Object.entries(body.deal || {})) {
           if (!allowed.includes(k)) throw new HttpError(400, `Unknown deal field: ${k}`, 'bad_field');
           if (k.endsWith('_date') && v && (!/^\d{4}-\d{2}-\d{2}$/.test(v) || U.dayNumber(v) == null)) throw new HttpError(400, `${k} must be YYYY-MM-DD`);
+          if (k === 'exit_type' && !EXIT_TYPES.includes(v)) throw new HttpError(400, 'exit_type must be one of: ' + EXIT_TYPES.join(', '), 'bad_exit_type');
           if (k === 'drive_folder_url' && v && !U.isHttpUrl(v)) throw new HttpError(400, 'drive_folder_url must be http(s)');
-          sets.push(`${k} = ?`); vals.push(k === 'is_foreclosure' ? (v ? 1 : 0) : (v === '' || v == null ? null : (k === 'assigned_dispo_rep_email' ? U.normEmail(v) : v)));
+          sets.push(`${k} = ?`); vals.push(BOOL_FIELDS.has(k) ? (v === true || /^(true|yes|y|1)$/i.test(String(v)) ? 1 : 0) : (v === '' || v == null ? null : (k === 'assigned_dispo_rep_email' ? U.normEmail(v) : v)));
         }
         if (sets.length) await d.run(`UPDATE deals SET ${sets.join(', ')}, updated_at = ? WHERE id = ?`, [...vals, U.nowIso(), deal.id]);
       }
@@ -493,7 +554,7 @@ function createDomain({ db, config, mailer, slack }) {
 
   return {
     db, bus, HttpError, COUNTERS, MILESTONES, MILESTONE_STATUSES, SENDER_ROLES,
-    upsertPartner, upsertDeal, findDealByRef, getDealForUser, listDealsForUser, distinctStages, distinctReps, scopeFor, coeInfo, getStats, getStatsForRole, withTotal, setMilestone,
+    upsertPartner, upsertDeal, findDealByRef, getDealForUser, listDealsForUser, distinctStages, distinctReps, scopeFor, deriveStatus, masterSummary, filterMaster, sortMaster, EXIT_TYPES, coeInfo, getStats, getStatsForRole, withTotal, setMilestone,
     saveDailyReport, setReportPublished, listReports, recomputeCumulative, listMilestones, updateMilestone,
     listMessages, addMessage, markRead, unreadCounts, snapshot, notifyTeam, notifyJv, applyBotUpdate, audit, slack,
   };
@@ -511,4 +572,4 @@ function redact(v, depth = 0) {
   return typeof v === 'string' && v.length > 2000 ? v.slice(0, 2000) + '…' : v;
 }
 
-module.exports = { createDomain, HttpError, redact, COUNTERS, MILESTONES };
+module.exports = { createDomain, HttpError, redact, COUNTERS, MILESTONES, EXIT_TYPES };

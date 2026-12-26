@@ -68,6 +68,12 @@ function fmtDate(dateStr) {
   return new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(n * 86400000));
 }
 
+function fmtShort(dateStr) {
+  const n = dayNumber(dateStr);
+  if (n == null) return '';
+  return new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }).format(new Date(n * 86400000));
+}
+
 function parseCookies(header) {
   const out = {};
   String(header || '').split(';').forEach((p) => {
@@ -92,5 +98,5 @@ function createRateLimiter() {
 
 module.exports = {
   sha256, uuid, nowIso, safeEqual, escapeHtml, slugify, isHttpUrl, isEmail, normEmail,
-  todayEastern, dayNumber, daysBetween, addDays, fmtEastern, fmtDate, parseCookies, createRateLimiter,
+  todayEastern, dayNumber, daysBetween, addDays, fmtEastern, fmtDate, fmtShort, parseCookies, createRateLimiter,
 };
