@@ -1,0 +1,279 @@
+'use strict';
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('crypto');
+const { createApp } = require('../src/server');
+const { seedDealRoom } = require('../scripts/seed');
+
+const KEY = 'test-api-key-123';
+const GHL_SECRET = 'ghl-secret-xyz';
+const SLACK_SECRET = 'slack-signing-secret';
+let app, ctx, close, server, base, seeded;
+
+before(async () => {
+  ({ app, ctx, close } = await createApp({
+    sqlitePath: ':memory:', databaseUrl: '', apiKey: KEY, ghlSecret: GHL_SECRET, slackSigningSecret: SLACK_SECRET, slackBotToken: '',
+    sessionSecret: 'test-session-secret', teamEmails: ['joey@example.com'], teamRoles: { 'joey@example.com': 'joey' },
+    isProd: false, notifyThrottleMs: 0, sendWelcome: false,
+  }));
+  server = await new Promise((r) => { const s = app.listen(0, '127.0.0.1', () => r(s)); });
+  base = `http://127.0.0.1:${server.address().port}`;
+  ctx.config.baseUrl = base;
+  seeded = await seedDealRoom(ctx);
+});
+after(async () => { server.close(); await close(); });
+
+const H = { Origin: '' };
+const req = (path, opts = {}) => fetch(base + path, { redirect: 'manual', ...opts, headers: { Origin: base, ...(opts.headers || {}) } });
+const form = (o) => new URLSearchParams(o).toString();
+const FORM = { 'Content-Type': 'application/x-www-form-urlencoded' };
+const bot = (path, body, key = KEY) => req('/api/bot' + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify(body) });
+const botGet = (path) => req('/api/bot' + path, { headers: { Authorization: 'Bearer ' + KEY } });
+
+async function login(email) {
+  const before = ctx.mailer.outbox.length;
+  const r = await req('/deal-room/auth/request', { method: 'POST', headers: FORM, body: form({ email }) });
+  assert.equal(r.status, 200);
+  const mail = ctx.mailer.outbox.slice(before).find((m) => m.to === email);
+  assert.ok(mail, 'magic link email sent');
+  const token = /token=([^\s&]+)/.exec(mail.text)[1];
+  const confirm = await req('/deal-room/auth/verify?token=' + token);
+  assert.equal(confirm.status, 200);
+  const v = await req('/deal-room/auth/verify', { method: 'POST', headers: FORM, body: form({ token: decodeURIComponent(token) }) });
+  assert.equal(v.status, 303);
+  const cookie = v.headers.get('set-cookie');
+  assert.match(cookie, /HttpOnly/); assert.match(cookie, /SameSite=Lax/);
+  return cookie.split(';')[0];
+}
+const as = (cookie) => ({ headers: { Cookie: cookie } });
+
+test('existing site pages still served; old Market Advantage URL 301s', async () => {
+  for (const p of ['/', '/jv', '/novations', '/how-to-jv-a-novation', '/market-advantage-partnership', '/jv.html']) {
+    const r = await req(p); assert.equal(r.status, 200, p);
+  }
+  for (const p of ['/market-advantage-program', '/market-advantage-program/', '/market-advantage-program.html']) {
+    const r = await req(p); assert.equal(r.status, 301, p); assert.equal(r.headers.get('location'), '/market-advantage-partnership');
+  }
+  const r404 = await req('/definitely-not-a-page'); assert.equal(r404.status, 404);
+  assert.match(await r404.text(), /<html/i);
+  assert.match((await req('/jv')).headers.get('content-security-policy') || '', /leadconnectorhq/); // _headers honoured
+  assert.equal((await req('/jv/')).status, 301); // _redirects honoured
+});
+
+test('repo/server files are never served', async () => {
+  for (const p of ['/server/index.js', '/deal-room/src/config.js', '/_redirects', '/CLAUDE-CODE-MASTER-PROMPT.md', '/package.json', '/docs/deal-room/00-repo-inspection.md', '/.git/config', '/scripts/site/build.py']) {
+    assert.equal((await req(p)).status, 404, p);
+  }
+});
+
+test('magic link: neutral response, single use, expiry, bad token', async () => {
+  const before = ctx.mailer.outbox.length;
+  const r = await req('/deal-room/auth/request', { method: 'POST', headers: FORM, body: form({ email: 'nobody@example.com' }) });
+  assert.match(await r.text(), /If that email is on a deal, we sent you a sign-in link/);
+  assert.equal(ctx.mailer.outbox.length, before, 'no email for unknown address');
+  await req('/deal-room/auth/request', { method: 'POST', headers: FORM, body: form({ email: 'cash.partner@example.com' }) });
+  const token = decodeURIComponent(/token=([^\s&]+)/.exec(ctx.mailer.outbox.at(-1).text)[1]);
+  const stored = await ctx.db.query('SELECT * FROM magic_links');
+  assert.ok(stored.every((m) => m.token_hash.length === 64 && m.token_hash !== token), 'only hashes stored');
+  assert.equal((await req('/deal-room/auth/verify', { method: 'POST', headers: FORM, body: form({ token }) })).status, 303);
+  assert.equal((await req('/deal-room/auth/verify', { method: 'POST', headers: FORM, body: form({ token }) })).status, 400, 'single use');
+  await req('/deal-room/auth/request', { method: 'POST', headers: FORM, body: form({ email: 'cash.partner@example.com' }) });
+  const t2 = decodeURIComponent(/token=([^\s&]+)/.exec(ctx.mailer.outbox.at(-1).text)[1]);
+  await ctx.db.run("UPDATE magic_links SET expires_at = '2000-01-01T00:00:00.000Z' WHERE used_at IS NULL");
+  assert.equal((await req('/deal-room/auth/verify', { method: 'POST', headers: FORM, body: form({ token: t2 }) })).status, 400, 'expired');
+  assert.equal((await req('/deal-room/auth/verify?token=garbage')).status, 400);
+});
+
+test('CSRF: cross-site POST is rejected; logged-out deal URL redirects to login', async () => {
+  const r = await fetch(base + '/deal-room/auth/request', { method: 'POST', redirect: 'manual', headers: { ...FORM, Origin: 'https://evil.example' }, body: form({ email: 'a@b.co' }) });
+  assert.equal(r.status, 403);
+  const r2 = await fetch(base + '/deal-room/auth/request', { method: 'POST', redirect: 'manual', headers: FORM, body: form({ email: 'a@b.co' }) });
+  assert.equal(r2.status, 403, 'no Origin/Referer');
+  assert.equal((await req('/deal-room/' + seeded.cash.slug)).status, 303);
+});
+
+test('JV partner is locked to own deals and never sees internal messages', async () => {
+  const cookie = await login('cash.partner@example.com');
+  const home = await req('/deal-room', as(cookie));
+  assert.equal(home.status, 302); assert.equal(home.headers.get('location'), '/deal-room/' + seeded.cash.slug);
+  const own = await req('/deal-room/' + seeded.cash.slug, as(cookie));
+  assert.equal(own.status, 200);
+  const html = await own.text();
+  assert.doesNotMatch(html, /INTERNAL:/); assert.match(html, /Welcome to your Deal Room/);
+  assert.match(html, /noindex/); assert.match(own.headers.get('content-security-policy'), /script-src 'self'/);
+  assert.equal((await req('/deal-room/' + seeded.novation.slug, as(cookie))).status, 404, 'other partner deal');
+  assert.equal((await req('/deal-room/' + seeded.novation.id, as(cookie))).status, 404, 'by id too');
+  assert.equal((await req(`/deal-room/${seeded.novation.slug}/messages.json`, as(cookie))).status, 404);
+  const mj = await (await req(`/deal-room/${seeded.cash.slug}/messages.json`, as(cookie))).json();
+  assert.ok(mj.messages.length >= 3); assert.ok(mj.messages.every((m) => !/INTERNAL/.test(m.html)));
+  // JV partner cannot publish reports, and cannot post an internal note
+  const rep = (await ctx.db.query('SELECT id FROM deal_daily_reports WHERE deal_id = ? LIMIT 1', [seeded.cash.id]))[0];
+  assert.equal((await req(`/deal-room/${seeded.cash.slug}/reports/${rep.id}/unpublish`, { method: 'POST', headers: { ...FORM, Cookie: cookie } })).status, 404);
+  const post = await req(`/deal-room/${seeded.cash.slug}/messages`, { method: 'POST', headers: { ...FORM, Accept: 'application/json', Cookie: cookie }, body: form({ body: '<b>hi</b> from partner', internal: '1' }) });
+  assert.equal(post.status, 201);
+  const row = (await ctx.db.query("SELECT * FROM deal_messages WHERE body LIKE '%from partner%'"))[0];
+  assert.equal(row.visibility, 'public_to_jv'); assert.equal(row.sender_role, 'jv_partner');
+  assert.match((await post.json()).html, /&lt;b&gt;hi&lt;\/b&gt;/, 'escaped');
+  const bad = await req(`/deal-room/${seeded.cash.slug}/messages`, { method: 'POST', headers: { ...FORM, Accept: 'application/json', Cookie: cookie }, body: form({ body: 'x', attachment_url: 'javascript:alert(1)' }) });
+  assert.equal(bad.status, 400);
+});
+
+test('team sees all deals, can filter, and sees internal notes + drafts', async () => {
+  const cookie = await login('joey@example.com');
+  const all = await (await req('/deal-room', as(cookie))).text();
+  assert.match(all, /123 Sample Oak St/); assert.match(all, /456 Example Maple Ave/);
+  assert.match(all, /5-Day Pre-Seller-COE Warning/);
+  const nov = await (await req('/deal-room?exit_type=novation', as(cookie))).text();
+  assert.match(nov, /456 Example Maple/); assert.doesNotMatch(nov, /123 Sample Oak/);
+  const cash = await (await req('/deal-room?q=oak&stage=Marketing%20Live', as(cookie))).text();
+  assert.match(cash, /123 Sample Oak/); assert.doesNotMatch(cash, /456 Example/);
+  const room = await (await req('/deal-room/' + seeded.novation.slug, as(cookie))).text();
+  assert.match(room, /INTERNAL: payoff letter/); assert.match(room, /Draft &middot; Not visible to JV partner/); assert.match(room, /Publish to JV Partner/);
+  const note = await req(`/deal-room/${seeded.cash.slug}/messages`, { method: 'POST', headers: { ...FORM, Accept: 'application/json', Cookie: cookie }, body: form({ body: 'team-only note', internal: '1' }) });
+  assert.equal(note.status, 201);
+  assert.equal((await ctx.db.query("SELECT visibility FROM deal_messages WHERE body = 'team-only note'"))[0].visibility, 'internal_only');
+});
+
+test('5-day warning badge + hidden draft for the novation JV partner', async () => {
+  const cookie = await login('novation.partner@example.com');
+  const html = await (await req('/deal-room/' + seeded.novation.slug, as(cookie))).text();
+  assert.match(html, /5-Day Pre-Seller-COE Warning/);
+  assert.match(html, /Market Advantage Partnership/); assert.doesNotMatch(html, /Market Advantage Program/);
+  assert.match(html, /Day 1/); assert.match(html, /Strong retail interest/);
+  assert.doesNotMatch(html, /DRAFT: two retail offers/); assert.doesNotMatch(html, /Review with Joey/); assert.doesNotMatch(html, /Not visible to JV partner/);
+  assert.match(html, /Day 2 report coming at end of day|>Pending</); // draft shows as pending, never its contents
+  assert.doesNotMatch(html, /INTERNAL:/);
+  assert.match(html, /8 complete|\d of 8 complete/);
+});
+
+test('GHL webhook: rejects bad secret, upserts idempotently', async () => {
+  const payload = { type: 'OpportunityStageUpdate', id: 'opp-test-1', locationId: 'JWrxhCfzKypakgaWZVom', pipelineId: 'FdrX2oRqM9wm5j3Mg6UL', pipelineStageName: 'Intake',
+    contact: { id: 'c-1', email: 'New.Partner@Example.com', name: 'New Partner' },
+    customFields: [{ id: 'o4jY6TfsOzw6Jp03IAJJ', fieldValue: '9 Test Rd, Macon, GA' }], seller_coe_date: '2027-02-20', jv_buyer_coe_date: '02/16/2027', foreclosure: 'yes' };
+  const send = (secret, body = payload) => req('/api/webhooks/ghl/deal-sync', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(secret ? { 'x-deal-room-secret': secret } : {}) }, body: JSON.stringify(body) });
+  assert.equal((await send('wrong')).status, 401);
+  assert.equal((await send(null)).status, 401);
+  const a = await send(GHL_SECRET); assert.equal(a.status, 201);
+  const b = await send(GHL_SECRET, { ...payload, pipelineStageName: 'Marketing Live' }); assert.equal(b.status, 200);
+  const deals = await ctx.db.query("SELECT * FROM deals WHERE ghl_opportunity_id = 'opp-test-1'");
+  assert.equal(deals.length, 1); assert.equal(deals[0].stage, 'Marketing Live'); assert.equal(deals[0].exit_type, 'novation');
+  assert.equal(deals[0].property_address, '9 Test Rd, Macon, GA'); assert.equal(deals[0].is_foreclosure, 1); assert.equal(deals[0].jv_buyer_coe_date, '2027-02-16');
+  assert.equal((await ctx.db.query('SELECT * FROM tc_milestones WHERE deal_id = ?', [deals[0].id])).length, 8);
+  assert.equal((await ctx.db.query("SELECT * FROM jv_partners WHERE email = 'new.partner@example.com'")).length, 1);
+  assert.equal((await send(GHL_SECRET, { ...payload, pipelineId: 'other', id: 'opp-x' })).status, 422);
+  assert.ok((await ctx.db.query("SELECT * FROM webhook_audit_log WHERE source = 'ghl'")).length >= 3);
+  assert.ok(!JSON.stringify(await ctx.db.query('SELECT payload_json FROM webhook_audit_log')).includes(GHL_SECRET));
+});
+
+test('bot update: auth, defaults to internal_only, validation, no negative counters', async () => {
+  const path = `/deals/${seeded.cash.slug}/update`;
+  assert.equal((await req('/api/bot' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })).status, 401);
+  assert.equal((await bot(path, {}, 'bad')).status, 401);
+  const ok = await bot(path, { updated_by: 'dispo_bot', outreach: { increment: { texts_sent: 10, ping_ping_calls_wavv: -9999 }, set: { offers_received: 3, assigned_dispo_rep_name: 'Marcus' } },
+    milestones: [{ key: 'title_opened', status: 'complete', notes: 'Opened' }], deal: { stage: 'Under Contract' }, message: { body: 'bot note secret-bot-chatter', sender_name: 'TC Bot' } });
+  assert.equal(ok.status, 200);
+  const snap = await ok.json();
+  assert.equal(snap.outreach.ping_ping_calls_wavv, 0); assert.equal(snap.outreach.texts_sent, 310);
+  assert.equal(snap.outreach.ping_ping_calls_total, snap.outreach.ping_ping_calls_wavv + snap.outreach.ping_ping_calls_crm);
+  assert.equal(snap.deal.stage, 'Under Contract');
+  const m = snap.messages.find((x) => x.body.includes('secret-bot-chatter'));
+  assert.equal(m.visibility, 'internal_only'); assert.equal(m.sender_role, 'bot_update');
+  assert.equal((await bot(path, { outreach: { set: { ping_ping_calls_total: 5 } } })).status, 400);
+  assert.equal((await bot(path, { milestones: [{ key: 'nope', status: 'complete' }] })).status, 400);
+  assert.equal((await bot(path, { milestones: [{ key: 'title_opened', status: 'weird' }] })).status, 400);
+  assert.equal((await bot(path, { outreach: { set: { texts_sent: -4 } } })).status, 400);
+  const pub = await bot(path, { message: { body: 'public one', visibility: 'public_to_jv' } });
+  assert.equal((await pub.json()).messages.find((x) => x.body === 'public one').visibility, 'public_to_jv');
+  const cookie = await login('cash.partner@example.com');
+  const mj = JSON.stringify(await (await req(`/deal-room/${seeded.cash.slug}/messages.json`, as(cookie))).json());
+  assert.ok(!mj.includes('secret-bot-chatter')); assert.ok(mj.includes('public one'));
+  // read endpoints
+  assert.equal((await req('/api/bot/deals')).status, 401);
+  const list = await (await botGet('/deals?exit_type=cash')).json();
+  assert.ok(list.deals.every((d) => d.exit_type === 'cash'));
+  assert.equal((await botGet('/deals/does-not-exist')).status, 404);
+});
+
+test('daily report endpoint: auth, draft default, idempotent resend, cumulative, publish rules', async () => {
+  const slug = seeded.cash.slug; const path = `/deals/${slug}/daily-report`;
+  const body = { created_by: 'dispo_bot', day_number: 3, report_date: '2027-01-03', texts_sent: 100, investorlift_blasts: 1, investorlift_views: 50, investorlift_inquiries: 5,
+    investorlift_offers: 1, ping_ping_calls_wavv: 20, ping_ping_calls_crm: 8, assigned_dispo_rep_name: 'Marcus', assigned_dispo_rep_calls: 15,
+    buyer_feedback_summary: 'Day three feedback ZZZ', next_steps: 'Do the next thing' };
+  assert.equal((await req('/api/bot' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).status, 401);
+  assert.equal((await bot(path, body, 'nope')).status, 401);
+  const before = (await botGet('/deals/' + slug).then((r) => r.json())).outreach;
+  const a = await (await bot(path, body)).json();
+  assert.equal(a.report.published_to_jv, false); assert.equal(a.report.ping_ping_calls_total, 28);
+  const again = await (await bot(path, { ...body, texts_sent: 110 })).json();
+  assert.equal(again.report.id, a.report.id);
+  assert.equal((await ctx.db.query('SELECT * FROM deal_daily_reports WHERE deal_id = ? AND day_number = 3', [seeded.cash.id])).length, 1);
+  assert.equal(again.outreach.texts_sent, 160 + 140 + 110, 'recomputed as the sum of saved reports (earlier 5b increments are replaced), never double counted');
+  assert.ok(before.texts_sent !== again.outreach.texts_sent);
+  assert.equal(again.outreach.ping_ping_calls_total, again.outreach.ping_ping_calls_wavv + again.outreach.ping_ping_calls_crm);
+  assert.notEqual(again.outreach.latest_feedback_summary, 'Day three feedback ZZZ', 'draft is not the latest published note');
+  // JV partner can't see the draft
+  const cookie = await login('cash.partner@example.com');
+  let html = await (await req('/deal-room/' + slug, as(cookie))).text();
+  assert.doesNotMatch(html, /Day three feedback ZZZ/);
+  // publish -> visible, summary becomes latest note, JV gets one email
+  const mails = ctx.mailer.outbox.length;
+  const pub = await (await bot(path, { ...body, texts_sent: 110, published_to_jv: true })).json();
+  assert.equal(pub.report.published_to_jv, true);
+  assert.equal(pub.outreach.latest_feedback_summary, 'Day three feedback ZZZ');
+  await new Promise((r) => setTimeout(r, 100));
+  assert.ok(ctx.mailer.outbox.slice(mails).some((m) => m.to === 'cash.partner@example.com'), 'JV notified on first publish');
+  html = await (await req('/deal-room/' + slug, as(cookie))).text();
+  assert.match(html, /Day three feedback ZZZ/);
+  // update_cumulative:false leaves totals alone
+  const frozen = (await botGet('/deals/' + slug).then((r) => r.json())).outreach.texts_sent;
+  await bot(path, { ...body, texts_sent: 999, update_cumulative: false });
+  assert.equal((await botGet('/deals/' + slug).then((r) => r.json())).outreach.texts_sent, frozen);
+  // post-72h reports: one per date
+  const p1 = await (await bot(path, { report_date: '2027-01-10', texts_sent: 5, published_to_jv: true })).json();
+  const p2 = await (await bot(path, { report_date: '2027-01-10', texts_sent: 6 })).json();
+  assert.equal(p1.report.id, p2.report.id); assert.equal(p2.report.day_number, null);
+  assert.equal((await bot(path, { day_number: 4 })).status, 400);
+  assert.equal((await bot(path, { day_number: 1, texts_sent: -1 })).status, 400);
+});
+
+test('team can publish / unpublish a draft from the UI', async () => {
+  const cookie = await login('joey@example.com');
+  const draft = (await ctx.db.query('SELECT id FROM deal_daily_reports WHERE deal_id = ? AND published_to_jv = 0', [seeded.novation.id]))[0];
+  const r = await req(`/deal-room/${seeded.novation.slug}/reports/${draft.id}/publish`, { method: 'POST', headers: { ...FORM, Cookie: cookie } });
+  assert.equal(r.status, 303);
+  assert.equal((await ctx.db.query('SELECT published_to_jv FROM deal_daily_reports WHERE id = ?', [draft.id]))[0].published_to_jv, 1);
+  await req(`/deal-room/${seeded.novation.slug}/reports/${draft.id}/unpublish`, { method: 'POST', headers: { ...FORM, Cookie: cookie } });
+  assert.equal((await ctx.db.query('SELECT published_to_jv FROM deal_daily_reports WHERE id = ?', [draft.id]))[0].published_to_jv, 0);
+});
+
+test('Slack events: signature, challenge, dedupe, internal by default, !jv goes public', async () => {
+  await bot(`/deals/${seeded.cash.slug}/update`, { deal: { slack_channel_id: 'C0TESTDEAL' } });
+  const send = (obj, { secret = SLACK_SECRET, ts = String(Math.floor(Date.now() / 1000)), sig } = {}) => {
+    const raw = JSON.stringify(obj);
+    const s = sig || 'v0=' + crypto.createHmac('sha256', secret).update(`v0:${ts}:${raw}`).digest('hex');
+    return req('/api/webhooks/slack/events', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Slack-Request-Timestamp': ts, 'X-Slack-Signature': s }, body: raw });
+  };
+  const ev = (id, text, extra = {}) => ({ type: 'event_callback', event_id: id, event: { type: 'message', channel: 'C0TESTDEAL', user: 'U1', text, ts: '1700000000.' + id.slice(-3), ...extra } });
+  assert.equal((await send({ type: 'url_verification', challenge: 'abc' }, { secret: 'wrong' })).status, 401);
+  assert.equal((await send(ev('Ev001', 'x'), { sig: 'v0=deadbeef' })).status, 401);
+  assert.equal((await send(ev('Ev001', 'x'), { ts: String(Math.floor(Date.now() / 1000) - 3600) })).status, 401, 'stale');
+  assert.equal((await (await send({ type: 'url_verification', challenge: 'abc' })).json()).challenge, 'abc');
+  assert.equal((await send(ev('Ev100', 'plain team chatter'))).status, 200);
+  assert.equal((await ctx.db.query("SELECT visibility FROM deal_messages WHERE body = 'plain team chatter'"))[0].visibility, 'internal_only');
+  assert.equal((await send(ev('Ev101', '!jv Hello partner, offer is in'))).status, 200);
+  const jv = (await ctx.db.query("SELECT * FROM deal_messages WHERE body = 'Hello partner, offer is in'"))[0];
+  assert.equal(jv.visibility, 'public_to_jv'); assert.ok(jv.slack_ts);
+  await send(ev('Ev101', '!jv Hello partner, offer is in')); // retry
+  assert.equal((await ctx.db.query("SELECT * FROM deal_messages WHERE body = 'Hello partner, offer is in'")).length, 1, 'deduped');
+  await send(ev('Ev102', 'bot says hi', { bot_id: 'B1' }));
+  await send(ev('Ev103', 'edited', { subtype: 'message_changed' }));
+  assert.equal((await ctx.db.query("SELECT * FROM deal_messages WHERE body IN ('bot says hi','edited')")).length, 0);
+});
+
+test('mobile-first CSS present; no inline styles or scripts in Deal Room pages', async () => {
+  const cookie = await login('joey@example.com');
+  const html = await (await req('/deal-room/' + seeded.cash.slug, as(cookie))).text();
+  assert.doesNotMatch(html, /\sstyle=/); assert.doesNotMatch(html, /<script(?![^>]*src=)/);
+  const css = await (await req('/deal-room/assets/deal-room.css')).text();
+  assert.match(css, /@media \(min-width: 960px\)/);
+});

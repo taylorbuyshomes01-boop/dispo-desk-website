@@ -1,0 +1,19 @@
+{
+  "name": "dispo-desk-deal-room",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dispo Desk Deal Room: serves the existing static site unchanged and adds /deal-room, webhooks and bot APIs.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "migrate": "node src/db/migrate.js",
+    "seed:deal-room": "node scripts/seed.js",
+    "test": "node --no-warnings --test test/*.test.js"
+  },
+  "engines": { "node": ">=22.5" },
+  "dependencies": {
+    "express": "^4.21.2",
+    "nodemailer": "^6.9.16",
+    "pg": "^8.13.1"
+  }
+}

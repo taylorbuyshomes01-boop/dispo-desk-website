@@ -5,3 +5,10 @@ server/.env
 node_modules/
 market-report-seed/
 __pycache__/
+.env
+.env.*
+!.env.example
+deal-room/data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

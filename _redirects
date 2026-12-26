@@ -5,6 +5,11 @@
 /wholesale-vs-novation-vs-wholetail.html      /novations/vs-wholesale 301
 /wholesale-vs-novation-vs-wholetail/          /novations/vs-wholesale 301
 
+# --- Renamed: Market Advantage Program -> Market Advantage Partnership (permanent) ---
+/market-advantage-program                     /market-advantage-partnership 301
+/market-advantage-program/                    /market-advantage-partnership 301
+/market-advantage-program.html                /market-advantage-partnership 301
+
 # --- Duplicate home URL ---
 /index.html                                   / 301
 
@@ -29,7 +34,7 @@
 /jv/how-it-works/                             /jv/how-it-works 301
 /jv/splits/                                   /jv/splits 301
 /disposition-company-for-wholesalers/         /disposition-company-for-wholesalers 301
-/market-advantage-program/                    /market-advantage-program 301
+/market-advantage-partnership/                /market-advantage-partnership 301
 /market-report/                               /market-report 301
 /mobile-homes-on-rented-land/                 /mobile-homes-on-rented-land 301
 /novations/                                   /novations 301
@@ -75,6 +80,7 @@
 /calculators                                  /calculators.html 200
 /market-report                                /market-report.html 200
 /realtors                                     /realtors.html 200
+/market-advantage-partnership                 /market-advantage-partnership.html 200
 
 # --- Clean-URL rewrites (200) for generated hub pages ---
 /novations                                    /novations.html 200

@@ -1,0 +1,279 @@
+'use strict';
+const U = require('./util');
+const E = U.escapeHtml;
+const num = (n) => Number(n || 0).toLocaleString('en-US');
+
+const ROLE_LABELS = { jv_partner: 'JV Partner', joey: 'Joey', dispo: 'Dispo Desk', tc: 'Transaction Coordinator', bot_update: 'Automated Update' };
+const EXIT_LABEL = { cash: 'Cash', novation: 'Market Advantage Partnership' };
+const STATUS_LABEL = { complete: 'Complete', in_progress: 'In Progress', pending: 'Pending', blocked: 'Blocked' };
+
+function layout({ title, body, user, wide }) {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>${E(title)} | Dispo Desk Deal Room</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css?v=92">
+  <link rel="stylesheet" href="/deal-room/assets/deal-room.css?v=1">
+</head>
+<body class="dr-body">
+  <header class="nav scrolled dr-nav" id="nav">
+    <div class="nav-inner">
+      <a href="/deal-room" class="nav-logo" aria-label="Deal Room home">
+        <img src="/images/logo.png" alt="Dispo Desk Logo" class="nav-logo-img" width="42" height="42">
+        <div class="nav-logo-text"><span class="nav-logo-main">Dispo Desk</span><span class="nav-logo-sub">Your Profits Partner</span></div>
+      </a>
+      <div class="dr-nav-actions">
+        ${user ? `<span class="dr-nav-user">${E(user.name || user.email)}${user.kind === 'team' ? ' · Team' : ''}</span>
+        <form method="post" action="/deal-room/logout" class="dr-inline-form"><button class="btn btn-outline btn-sm" type="submit">Log out</button></form>`
+    : '<a href="/" class="nav-link">godispodesk.com</a>'}
+      </div>
+    </div>
+  </header>
+  <main class="dr-main${wide ? ' dr-wide' : ''}">
+${body}
+  </main>
+  <footer class="footer" aria-label="Site footer"><div class="footer-bottom">
+    <p class="footer-copy">&copy; 2026 Dispo Desk / LSC Home Investments. Private Deal Room &mdash; Faith guides everything.</p>
+  </div></footer>
+  <script src="/deal-room/assets/deal-room.js?v=1" defer></script>
+</body>
+</html>`;
+}
+
+function loginPage({ message, error } = {}) {
+  return layout({
+    title: 'Sign in',
+    body: `<section class="dr-narrow">
+  <div class="dr-card dr-card-gold">
+    <span class="section-label">Private Deal Room</span>
+    <h1 class="dr-h1">Sign in to your <span class="text-gold">Deal Room</span></h1>
+    <p class="dr-muted">Enter the email you used on your deal. We will email you a secure, one-time sign-in link. No password needed.</p>
+    ${message ? `<p class="dr-notice" role="status">${E(message)}</p>` : ''}
+    ${error ? `<p class="dr-alert" role="alert">${E(error)}</p>` : ''}
+    <form method="post" action="/deal-room/auth/request" class="dr-form" autocomplete="on">
+      <label for="email" class="dr-label">Email address</label>
+      <input class="dr-input" id="email" name="email" type="email" required maxlength="254" autocomplete="email" inputmode="email" placeholder="you@example.com">
+      <button class="btn btn-primary btn-block" type="submit">Email Me a Sign-In Link</button>
+    </form>
+  </div>
+</section>`,
+  });
+}
+
+function verifyConfirmPage(token) {
+  return layout({
+    title: 'Continue',
+    body: `<section class="dr-narrow"><div class="dr-card dr-card-gold">
+    <span class="section-label">Almost There</span>
+    <h1 class="dr-h1">Open your <span class="text-gold">Deal Room</span></h1>
+    <p class="dr-muted">Tap the button to finish signing in. This link works once.</p>
+    <form method="post" action="/deal-room/auth/verify" class="dr-form">
+      <input type="hidden" name="token" value="${E(token)}">
+      <button class="btn btn-primary btn-block" type="submit">Continue to My Deal Room</button>
+    </form></div></section>`,
+  });
+}
+
+function badge(deal) {
+  return `<span class="dr-badge ${deal.exit_type === 'novation' ? 'dr-badge-gold' : 'dr-badge-green'}">${E(EXIT_LABEL[deal.exit_type] || deal.exit_type)}</span>`;
+}
+
+function coeBadges(coe) {
+  return coe.warning ? '<span class="dr-badge dr-badge-warn">&#9888; 5-Day Pre-Seller-COE Warning</span>' : '';
+}
+
+function dealCard(deal, { unread, team, coe }) {
+  return `<a class="dr-deal-card" href="/deal-room/${E(deal.slug)}">
+    <div class="dr-deal-card-top"><h3>${E(deal.property_address)}</h3>${unread ? `<span class="dr-unread" aria-label="${unread} unread">${unread}</span>` : ''}</div>
+    <p class="dr-muted">${E(deal.city_state || '')}</p>
+    <div class="dr-badges">${badge(deal)}${deal.stage ? `<span class="dr-badge dr-badge-muted">${E(deal.stage)}</span>` : ''}${coeBadges(coe)}</div>
+    ${team ? `<p class="dr-small dr-muted">${E(deal.partner_name || deal.partner_email)} &middot; ${E(deal.partner_email)}</p>` : ''}
+    <p class="dr-small dr-muted">${deal.seller_coe_date ? 'Seller COE ' + E(U.fmtDate(deal.seller_coe_date)) : 'Seller COE not set'}</p>
+  </a>`;
+}
+
+function partnerList({ user, rows, unread, coeFn }) {
+  return layout({
+    title: 'Your Deals', user, wide: true,
+    body: `<section class="dr-wrap"><span class="section-label">Your Deal Rooms</span>
+    <h1 class="dr-h1">Your <span class="text-gold">Deals</span></h1>
+    <div class="dr-grid-cards">${rows.map((d) => dealCard(d, { unread: unread[d.id], coe: coeFn(d) })).join('') || '<p class="dr-muted">No deals yet.</p>'}</div></section>`,
+  });
+}
+
+function teamDashboard({ user, rows, stages, filters, unread, coeFn }) {
+  const opt = (v, cur, label) => `<option value="${E(v)}"${v === cur ? ' selected' : ''}>${E(label || v)}</option>`;
+  return layout({
+    title: 'All Deals', user, wide: true,
+    body: `<section class="dr-wrap"><span class="section-label">Team Dashboard</span>
+    <h1 class="dr-h1">All <span class="text-gold">Deal Rooms</span> <span class="dr-count">${rows.length}</span></h1>
+    <form method="get" action="/deal-room" class="dr-filters">
+      <input class="dr-input" type="search" name="q" value="${E(filters.q || '')}" placeholder="Search address or partner" maxlength="100" aria-label="Search">
+      <select class="dr-input" name="stage" aria-label="Stage"><option value="">All stages</option>${stages.map((s) => opt(s, filters.stage)).join('')}</select>
+      <select class="dr-input" name="exit_type" aria-label="Exit type"><option value="">All exit types</option>${opt('cash', filters.exit_type, 'Cash')}${opt('novation', filters.exit_type, 'Novation — Market Advantage Partnership')}</select>
+      <button class="btn btn-primary btn-sm" type="submit">Filter</button>
+      ${(filters.q || filters.stage || filters.exit_type) ? '<a class="btn btn-outline btn-sm" href="/deal-room">Clear</a>' : ''}
+    </form>
+    <div class="dr-grid-cards">${rows.map((d) => dealCard(d, { unread: unread[d.id], team: true, coe: coeFn(d) })).join('') || '<p class="dr-muted">No deals match.</p>'}</div></section>`,
+  });
+}
+
+/* ---------- deal room panels ---------- */
+function tile(label, value, sub, cls = '') {
+  return `<div class="dr-tile ${cls}"><span class="dr-tile-label">${E(label)}</span><span class="dr-tile-value">${value}</span>${sub ? `<span class="dr-tile-sub">${sub}</span>` : ''}</div>`;
+}
+
+function stageBar(deal, coe) {
+  const coeCard = (label, date, days) => `<div class="dr-coe"><span class="dr-tile-label">${label}</span>
+    <span class="dr-coe-date">${date ? E(U.fmtDate(date)) : 'Not set'}</span>
+    <span class="dr-coe-days">${days == null ? '' : days < 0 ? `${Math.abs(days)} day${Math.abs(days) === 1 ? '' : 's'} ago` : days === 0 ? 'Today' : `${days} day${days === 1 ? '' : 's'} left`}</span></div>`;
+  return `<section class="dr-card dr-card-gold dr-stagebar" aria-label="Deal status">
+    <div class="dr-stagebar-top">
+      <div><h1 class="dr-h1 dr-h1-sm">${E(deal.property_address)}</h1><p class="dr-muted">${E(deal.city_state || '')}</p></div>
+      <div class="dr-badges">${badge(deal)}<span class="dr-badge dr-badge-muted">Stage: ${E(deal.stage || 'Not set')}</span>${coe.warning ? '<span class="dr-badge dr-badge-warn" role="alert">&#9888; 5-Day Pre-Seller-COE Warning</span>' : ''}</div>
+    </div>
+    <div class="dr-coe-row">
+      ${coeCard('JV / Buyer COE', coe.buyerDate, coe.buyerDays)}
+      ${coeCard('Seller COE', coe.sellerDate, coe.sellerDays)}
+    </div>
+    <p class="dr-small dr-muted">Dual COE: the JV/Buyer COE is scheduled 3&ndash;5 days before the Seller COE.${coe.ruleBroken ? ` <strong class="dr-warn-text">Heads up: these dates are ${coe.gap} day${Math.abs(coe.gap) === 1 ? '' : 's'} apart, outside the 3&ndash;5 day rule.</strong>` : ''}</p>
+  </section>`;
+}
+
+function reportCard(r, title, { team }) {
+  const rep = r.assigned_dispo_rep_name ? `Assigned Rep: ${E(r.assigned_dispo_rep_name)}` : '';
+  return `<article class="dr-day${r.published_to_jv ? '' : ' dr-day-draft'}">
+    <header><h4>${E(title)}</h4><span class="dr-small dr-muted">${E(U.fmtDate(r.report_date))}</span></header>
+    ${team && !r.published_to_jv ? '<p class="dr-draft-flag">Draft &middot; Not visible to JV partner</p>' : ''}
+    <dl class="dr-day-stats">
+      <div><dt>Texts Sent</dt><dd>${num(r.texts_sent)}</dd></div>
+      <div><dt>IL Blasts</dt><dd>${num(r.investorlift_blasts)}</dd></div>
+      <div><dt>IL Views</dt><dd>${num(r.investorlift_views)}</dd></div>
+      <div><dt>IL Inquiries</dt><dd>${num(r.investorlift_inquiries)}</dd></div>
+      <div><dt>IL Offers</dt><dd>${num(r.investorlift_offers)}</dd></div>
+      <div><dt>Ping Ping Calls</dt><dd>${num(r.ping_ping_calls_wavv + r.ping_ping_calls_crm)}<small>WAVV ${num(r.ping_ping_calls_wavv)} &middot; CRM ${num(r.ping_ping_calls_crm)}</small></dd></div>
+      <div><dt>Dispo Rep Calls</dt><dd>${num(r.assigned_dispo_rep_calls)}<small>${rep || 'Not assigned yet'}</small></dd></div>
+    </dl>
+    ${r.buyer_feedback_summary ? `<p><strong>Buyer Feedback:</strong> ${E(r.buyer_feedback_summary)}</p>` : ''}
+    ${r.next_steps ? `<p><strong>Next Steps:</strong> ${E(r.next_steps)}</p>` : ''}
+    ${team ? `<form method="post" action="/deal-room/${E(r.deal_slug)}/reports/${E(r.id)}/${r.published_to_jv ? 'unpublish' : 'publish'}" class="dr-inline-form">
+      <button class="btn ${r.published_to_jv ? 'btn-outline' : 'btn-primary'} btn-sm" type="submit">${r.published_to_jv ? 'Unpublish' : 'Publish to JV Partner'}</button></form>` : ''}
+  </article>`;
+}
+
+function outreachPanel({ deal, stats, reports, team, todayStr }) {
+  const total = stats.ping_ping_calls_total;
+  const rep = stats.assigned_dispo_rep_name ? `Assigned Rep: ${E(stats.assigned_dispo_rep_name)}` : 'Not assigned yet';
+  const byDay = {}; reports.filter((r) => r.day_number).forEach((r) => { byDay[r.day_number] = { ...r, deal_slug: deal.slug }; });
+  const age = U.daysBetween((deal.created_at || '').slice(0, 10), todayStr);
+  const maxDay = Math.max(0, ...Object.keys(byDay).map(Number));
+  const cards = [1, 2, 3].map((n) => {
+    if (byDay[n]) return reportCard(byDay[n], `Day ${n}`, { team });
+    const passed = (age != null && age >= n) || maxDay > n;
+    return `<article class="dr-day dr-day-empty"><header><h4>Day ${n}</h4></header><p class="dr-muted">${passed ? 'Pending' : `Day ${n} report coming at end of day`}</p></article>`;
+  });
+  const ongoing = reports.filter((r) => !r.day_number).map((r) => ({ ...r, deal_slug: deal.slug }));
+  return `<section class="dr-panel" id="outreach" aria-labelledby="p1h">
+    <h2 id="p1h" class="dr-h2">Live Buyer Outreach</h2>
+    <div class="dr-tiles">
+      ${tile('Texts Sent', num(stats.texts_sent), 'GHL CRM buyer SMS', 'dr-tile-big')}
+      ${tile('Ping Ping Calls', num(total), `WAVV ${num(stats.ping_ping_calls_wavv)} &middot; CRM ${num(stats.ping_ping_calls_crm)}`, 'dr-tile-big dr-tile-gold')}
+      ${tile('Assigned Dispo Rep Calls', num(stats.assigned_dispo_rep_calls), rep, 'dr-tile-big')}
+    </div>
+    <div class="dr-il">
+      <h3 class="dr-h3">InvestorLift</h3>
+      <div class="dr-il-grid">
+        ${tile('Blasts', num(stats.investorlift_blasts))}${tile('Views', num(stats.investorlift_views))}
+        ${tile('Inquiries', num(stats.investorlift_inquiries))}${tile('Offers', num(stats.investorlift_offers))}
+      </div>
+    </div>
+    <div class="dr-tiles dr-tiles-sm">${tile('Showings', num(stats.showings_scheduled))}${tile('Offers Received', num(stats.offers_received))}</div>
+    ${stats.latest_feedback_summary ? `<div class="dr-note"><span class="dr-tile-label">Latest Dispo Note</span><p>${E(stats.latest_feedback_summary)}</p></div>` : ''}
+    <p class="dr-small dr-muted">Last updated ${E(U.fmtEastern(stats.updated_at))}</p>
+    <h3 class="dr-h3">First 72 Hours &middot; EOD Report Timeline</h3>
+    <div class="dr-days">${cards.join('')}</div>
+    ${ongoing.length ? `<h3 class="dr-h3">Ongoing EOD Updates</h3><div class="dr-days dr-days-ongoing">${ongoing.map((r) => reportCard(r, 'EOD Update', { team })).join('')}</div>` : ''}
+  </section>`;
+}
+
+function tcPanel({ milestones, config }) {
+  const done = milestones.filter((m) => m.status === 'complete').length;
+  return `<section class="dr-panel" id="tc" aria-labelledby="p2h">
+    <h2 id="p2h" class="dr-h2">TC &amp; Escrow Tracker</h2>
+    <p class="dr-progress-text">${done} of ${milestones.length} complete</p>
+    <progress class="dr-progress" max="${milestones.length}" value="${done}">${done} of ${milestones.length}</progress>
+    <ol class="dr-checklist">${milestones.map((m) => `<li class="dr-ms dr-ms-${E(m.status)}">
+      <div class="dr-ms-head"><span class="dr-ms-label">${E(m.label)}</span><span class="dr-pill dr-pill-${E(m.status)}">${E(STATUS_LABEL[m.status])}</span></div>
+      ${m.notes ? `<p class="dr-ms-notes">${E(m.notes)}</p>` : ''}
+      ${m.status !== 'pending' || m.notes ? `<p class="dr-small dr-muted">Updated ${E(U.fmtEastern(m.updated_at))}</p>` : ''}</li>`).join('')}</ol>
+    <div class="dr-contacts"><h3 class="dr-h3">Contacts</h3>
+      <p><strong>Esther, Transaction Coordination:</strong> <a href="tel:+14722460400">472-246-0400</a></p>
+      <p><strong>Novations Marketing Team:</strong> <a href="tel:+14709422958">470-942-2958</a> &middot; <a href="mailto:team@lschomeinvestments.org">team@lschomeinvestments.org</a></p></div>
+  </section>`;
+}
+
+function messageHtml(m, { team }) {
+  const internal = m.visibility === 'internal_only';
+  return `<li class="dr-msg dr-msg-${E(m.sender_role)}${internal ? ' dr-msg-internal' : ''}" data-id="${E(m.id)}" data-created="${E(m.created_at)}">
+    <div class="dr-msg-meta"><strong>${E(m.sender_name || ROLE_LABELS[m.sender_role])}</strong><span class="dr-role">${E(ROLE_LABELS[m.sender_role])}</span>
+      <time datetime="${E(m.created_at)}">${E(U.fmtEastern(m.created_at))}</time></div>
+    ${internal && team ? '<p class="dr-internal-flag">Internal note &middot; not visible to JV partner</p>' : ''}
+    <p class="dr-msg-body">${E(m.body)}</p>
+    ${m.attachment_url ? `<a class="dr-attach" href="${E(m.attachment_url)}" target="_blank" rel="noopener noreferrer">&#128206; Attachment</a>` : ''}
+  </li>`;
+}
+
+function chatPanel({ deal, messages, team }) {
+  return `<section class="dr-panel" id="chat" aria-labelledby="p3h" data-deal="${E(deal.slug)}">
+    <h2 id="p3h" class="dr-h2">Private Deal Chat</h2>
+    <ul class="dr-feed" id="dr-feed" aria-live="polite">${messages.map((m) => messageHtml(m, { team })).join('') || '<li class="dr-empty">No messages yet. Say hello!</li>'}</ul>
+    <form method="post" action="/deal-room/${E(deal.slug)}/messages" class="dr-form dr-chat-form" id="dr-chat-form">
+      <label for="dr-body" class="dr-label">Message</label>
+      <textarea class="dr-input" id="dr-body" name="body" rows="3" maxlength="4000" required placeholder="Write a message..."></textarea>
+      <label for="dr-attach" class="dr-label">Attachment link (optional)</label>
+      <input class="dr-input" id="dr-attach" name="attachment_url" type="url" maxlength="2000" placeholder="https://drive.google.com/...">
+      ${team ? '<label class="dr-check"><input type="checkbox" name="internal" value="1"> Internal note (not visible to JV partner)</label>' : ''}
+      <p class="dr-alert dr-hidden" id="dr-chat-error" role="alert"></p>
+      <button class="btn btn-primary btn-block" type="submit">Send</button>
+    </form>
+  </section>`;
+}
+
+function linksPanel({ deal, config }) {
+  return `<section class="dr-panel" id="links" aria-labelledby="p4h">
+    <h2 id="p4h" class="dr-h2">Quick Links &amp; Resources</h2>
+    <ul class="dr-links">
+      <li><a class="btn btn-outline btn-block" href="/how-to-jv-a-novation">How to JV a Novation (Online Playbook)</a></li>
+      <li><a class="btn btn-outline btn-block" href="${E(config.partnerGuidePdf)}" target="_blank" rel="noopener">JV Partner Guide (PDF)</a></li>
+      ${deal.drive_folder_url ? `<li><a class="btn btn-primary btn-block" href="${E(deal.drive_folder_url)}" target="_blank" rel="noopener noreferrer">Property Google Drive Folder</a></li>` : ''}
+    </ul></section>`;
+}
+
+function dealPage({ user, deal, partner, coe, stats, reports, milestones, messages, config, todayStr }) {
+  const team = user.kind === 'team';
+  return layout({
+    title: deal.property_address, user, wide: true,
+    body: `<div class="dr-wrap">
+    <p class="dr-back"><a href="/deal-room">&larr; ${team ? 'All deals' : 'My deals'}</a>${team ? ` &middot; <span class="dr-muted">JV partner: ${E(partner.name || partner.email)} (${E(partner.email)})</span>` : ''}</p>
+    ${stageBar(deal, coe)}
+    <div class="dr-grid">
+      <div class="dr-col dr-col-a">${outreachPanel({ deal, stats, reports, team, todayStr })}${tcPanel({ milestones, config })}</div>
+      <div class="dr-col dr-col-b">${chatPanel({ deal, messages, team })}${linksPanel({ deal, config })}</div>
+    </div></div>`,
+  });
+}
+
+function notFoundPage(user) {
+  return layout({ title: 'Not found', user, body: '<section class="dr-narrow"><div class="dr-card"><h1 class="dr-h1">Not found</h1><p class="dr-muted">We could not find that page. <a href="/deal-room">Back to the Deal Room</a>.</p></div></section>' });
+}
+
+module.exports = { layout, loginPage, verifyConfirmPage, partnerList, teamDashboard, dealPage, messageHtml, notFoundPage, ROLE_LABELS };
