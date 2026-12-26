@@ -9,9 +9,9 @@ CALC_FAQS = [
     ("Does this calculator give me a guaranteed payout?",
      "No. It is an illustration. The profit pool, the costs that come off first and the final payout are defined by the JV agreement you sign for the specific deal, "
      "and actual numbers depend on the real sale price and real costs. Treat the output as a planning estimate, then read the <a href=\"/jv/agreement\">JV agreement guide</a>."),
-    ("Why do the 50/50 non-exclusive and 50/50 creative cards show the same numbers?",
-     "Because the split percentage is the same. What differs is the type of deal and the work involved. Non-exclusive 50/50 is for cash assignments where you keep working with other dispo teams. "
-     "Creative 50/50 covers novations, creative finance, subject-to and wholetail, where the end price is usually a retail or structured price and the cost list is longer."),
+    ("Why do the two 50/50 cards show the same numbers?",
+     "Because the split percentage is the same. What differs is the type of deal and the work involved. The cash 50/50 card is for cash assignments under the $10,000 minimum. "
+     "The novation and Sub2 50/50 card covers novations and creative finance, where the end price is usually a retail or structured price and the cost list is longer."),
     ("What should I put in the deal costs field?",
      "Add up the costs that your JV agreement says come off before the split: for example closing costs, agreed repairs, commissions and marketing. "
      "If you are not sure which costs are included on a deal, ask your rep before you sign. The <a href=\"/jv/splits\">split breakdown</a> explains how we think about it."),
@@ -23,7 +23,7 @@ CALC_FAQS = [
 ]
 
 CALC_BODY = '''
-<p>Use this free JV split calculator to see what a wholesale deal could pay you under the three public Dispo Desk structures: 50/50 non-exclusive, 60/40 exclusive and 50/50 creative. Enter your contract price, the expected end-buyer price and your deal costs, and the page shows the profit pool and each side&rsquo;s share as you type. Nothing you type is saved or sent anywhere.</p>
+<p>Use this free JV split calculator to see what a wholesale deal could pay you under the three public Dispo Desk structures: 60/40 on cash assignments of $10,000 or more, 50/50 on cash deals under $10,000 and 50/50 on novations and Sub2. Enter your contract price, the expected end-buyer price and your deal costs, and the page shows the profit pool and each side&rsquo;s share as you type. Nothing you type is saved or sent anywhere.</p>
 
 <div class="jv-calc" id="jv-calc">
   <div class="jv-calc-inputs">
@@ -40,7 +40,7 @@ CALC_BODY = '''
       <input class="form-input" type="text" inputmode="decimal" id="jv-costs" name="costs" placeholder="closing, repairs, commissions, marketing" autocomplete="off">
     </div>
   </div>
-  <p class="jv-calc-note">The profit pool and which costs come off first are set by your signed JV agreement. This tool assumes the pool is the end price minus your contract price minus the costs you enter.</p>
+  <p class="jv-calc-note">The profit pool and which costs come off first are set by your signed JV agreement. This tool assumes the pool is the end price minus your contract price minus the costs you enter. For cash deals, the $10,000 minimum is checked against the spread (end price minus your contract price).</p>
   <div class="cta-btns cta-btns-left">
     <button type="button" class="btn btn-outline" id="jv-calc-example">Load example (hypothetical numbers)</button>
     <button type="button" class="btn btn-outline" id="jv-calc-reset">Clear</button>
@@ -50,20 +50,23 @@ CALC_BODY = '''
     <p class="jv-calc-note" id="jv-calc-msg">Enter your contract price and the end-buyer price to see the split.</p>
     <div class="jv-calc-card"><div class="jv-calc-row"><span>Profit pool to split</span><strong id="jv-pool">$0</strong></div></div>
     <div class="jv-calc-results" id="jv-results">
-      <div class="jv-calc-card">
-        <h3>50/50 non-exclusive</h3>
-        <div class="jv-calc-row jv-calc-you"><span>You get</span><span id="jv-calc-nonex-you">$0</span></div>
-        <div class="jv-calc-row"><span>Dispo Desk gets</span><span id="jv-calc-nonex-desk">$0</span></div>
+      <div class="jv-calc-card" id="jv-calc-cash60-card">
+        <h3>Cash assignment, $10,000+ (60/40)</h3>
+        <p class="jv-calc-badge" id="jv-calc-cash60-badge"></p>
+        <div class="jv-calc-row jv-calc-you"><span>You get (60%)</span><span id="jv-calc-cash60-you">$0</span></div>
+        <div class="jv-calc-row"><span>Dispo Desk gets (40%)</span><span id="jv-calc-cash60-desk">$0</span></div>
       </div>
-      <div class="jv-calc-card">
-        <h3>60/40 exclusive</h3>
-        <div class="jv-calc-row jv-calc-you"><span>You get (60%)</span><span id="jv-calc-excl-you">$0</span></div>
-        <div class="jv-calc-row"><span>Dispo Desk gets (40%)</span><span id="jv-calc-excl-desk">$0</span></div>
+      <div class="jv-calc-card" id="jv-calc-cash50-card">
+        <h3>Cash assignment, under $10,000 (50/50)</h3>
+        <p class="jv-calc-badge" id="jv-calc-cash50-badge"></p>
+        <div class="jv-calc-row jv-calc-you"><span>You get (50%)</span><span id="jv-calc-cash50-you">$0</span></div>
+        <div class="jv-calc-row"><span>Dispo Desk gets (50%)</span><span id="jv-calc-cash50-desk">$0</span></div>
       </div>
-      <div class="jv-calc-card">
-        <h3>50/50 creative</h3>
-        <div class="jv-calc-row jv-calc-you"><span>You get</span><span id="jv-calc-creative-you">$0</span></div>
-        <div class="jv-calc-row"><span>Dispo Desk gets</span><span id="jv-calc-creative-desk">$0</span></div>
+      <div class="jv-calc-card" id="jv-calc-creative-card">
+        <h3>Novation or Sub2 (50/50)</h3>
+        <p class="jv-calc-badge" id="jv-calc-creative-badge"></p>
+        <div class="jv-calc-row jv-calc-you"><span>You get (50%)</span><span id="jv-calc-creative-you">$0</span></div>
+        <div class="jv-calc-row"><span>Dispo Desk gets (50%)</span><span id="jv-calc-creative-desk">$0</span></div>
       </div>
     </div>
   </div>
@@ -73,9 +76,9 @@ CALC_BODY = '''
 <h2 id="three-structures">The Three Public JV Structures</h2>
 <p>Dispo Desk keeps its splits simple and public so you can plan before you ever submit a deal. Here is what each card in the calculator represents.</p>
 <ul>
-<li><strong>50/50 non-exclusive.</strong> For cash deals and wholesale assignments. You and Dispo Desk each take half of the profit pool, and you stay free to work with other dispo teams and buyers. There is no commitment to send us every deal.</li>
-<li><strong>60/40 exclusive.</strong> You take 60% and Dispo Desk takes 40% when you commit your dispo flow exclusively to Dispo Desk. In exchange you get priority review of your deals. If you send us volume, this is the structure that rewards you for it.</li>
-<li><strong>50/50 creative.</strong> Novations, creative finance, subject-to and wholetail deals split 50/50. These deals take deeper structuring, a longer timeline and hands-on execution, so the work is shared more evenly.</li>
+<li><strong>60/40 on cash assignments, $10,000 minimum.</strong> You take 60% and Dispo Desk takes 40% of the profit pool on cash deals and wholesale assignments with a deal size of $10,000 or more.</li>
+<li><strong>50/50 on cash deals under $10,000.</strong> You and Dispo Desk each take half of the profit pool on smaller cash deals.</li>
+<li><strong>50/50 on novations and Sub2.</strong> Novations and Sub2 (creative finance) deals split 50/50 whatever their size. These deals take deeper structuring, a longer timeline and hands-on execution, so the work is shared more evenly.</li>
 </ul>
 <p>The full explanation, including when each one fits, is on the <a href="/jv/splits">JV splits page</a>. If you are new to partnering on dispo, start with <a href="/jv/how-it-works">how the JV process works</a>.</p>
 
@@ -86,7 +89,7 @@ CALC_BODY = '''
 <li><strong>End-buyer or retail price.</strong> For a cash assignment, use the price you expect a cash buyer to pay. For a novation or creative deal, use a conservative expected retail price. Aim low rather than high; a deal that works at a cautious number is a better deal.</li>
 <li><strong>Deal costs.</strong> Add the costs that come off before the split, such as closing costs, repairs, commissions and marketing. One total is fine. If a cost is not covered by your JV agreement, leave it out and ask your rep.</li>
 </ol>
-<p>The calculator then subtracts your contract price and your costs from the end price. That remainder is the profit pool. Each card applies its percentage to the pool and shows <em>You get</em> and <em>Dispo Desk gets</em>. The 60/40 card is the only one with a different percentage, which makes it easy to see what exclusivity could be worth on a given deal.</p>
+<p>The calculator then subtracts your contract price and your costs from the end price. That remainder is the profit pool. Each card applies its percentage to the pool and shows <em>You get</em> and <em>Dispo Desk gets</em>. For a cash deal, the calculator checks the spread against the $10,000 minimum and marks the cash card that applies to your numbers. The novation and Sub2 card is always 50/50.</p>
 
 <h2 id="reading-output">How to Read the Output</h2>
 <p>Three things to check every time:</p>
@@ -99,17 +102,19 @@ CALC_BODY = '''
 <h2 id="worked-examples">Two Worked Examples (Hypothetical Numbers)</h2>
 <p>These examples are for illustration only. They are not results from any real deal, and they do not promise any specific payout.</p>
 
-<h3>Example 1: Cash assignment, non-exclusive versus exclusive</h3>
+<h3>Example 1: Cash assignment, $10,000 or more (60/40)</h3>
 <p>Suppose you contract a house at $85,000 and a cash buyer agrees to $112,000. The spread is $112,000 &minus; $85,000 = $27,000. Assume $3,000 in costs that come off first. The profit pool is $27,000 &minus; $3,000 = <strong>$24,000</strong>.</p>
 <div class="article-table-wrap"><table class="article-table">
 <thead><tr><th scope="col">Structure</th><th scope="col">You get</th><th scope="col">Dispo Desk gets</th></tr></thead>
 <tbody>
-<tr><th scope="row">50/50 non-exclusive</th><td>$12,000</td><td>$12,000</td></tr>
-<tr><th scope="row">60/40 exclusive</th><td>$14,400</td><td>$9,600</td></tr>
+<tr><th scope="row">60/40 cash assignment</th><td>$14,400</td><td>$9,600</td></tr>
 </tbody></table></div>
-<p>The exclusive structure pays you $2,400 more on this deal ($14,400 &minus; $12,000). Whether that is worth committing your dispo flow depends on how many deals you send and how often you would otherwise get a better outcome elsewhere.</p>
+<p>The $27,000 spread clears the $10,000 minimum, so the 60/40 split applies to the $24,000 pool.</p>
 
-<h3>Example 2: Novation, creative 50/50</h3>
+<h3>Example 2: Cash assignment under $10,000 (50/50)</h3>
+<p>Suppose you contract a house at $95,000 and a cash buyer agrees to $103,000. The spread is $8,000, which is under the $10,000 minimum. Assume $1,000 in costs. The profit pool is <strong>$7,000</strong>. At 50/50, you and Dispo Desk each receive <strong>$3,500</strong>.</p>
+
+<h3>Example 3: Novation or Sub2, 50/50</h3>
 <p>Suppose you contract a seller at $180,000 net to them, and a conservative retail price is $245,000. Assume $22,500 total for commissions, closing costs and agreed repairs. The profit pool is $245,000 &minus; $180,000 &minus; $22,500 = <strong>$42,500</strong>. At 50/50, you and Dispo Desk each receive <strong>$21,250</strong>.</p>
 <p>Real novations carry more moving parts and more time than a cash assignment, and the final sale price can land above or below the estimate. Read <a href="/novations/for-wholesalers">novations for wholesalers</a> to see when this path beats a straight assignment.</p>
 
@@ -328,7 +333,7 @@ DISPO_BODY = '''
 <p>Wholesaling rules vary widely. Some states require disclosure of your interest in the property, some regulate how often you can assign contracts, and some treat marketing a property you do not own differently from marketing one you do. Never present yourself as the owner when you are not, and never mislead a seller about your role. Read our <a href="/state-wholesale-regulations-2026">state wholesale regulations guide</a> as a starting point, then confirm with an attorney licensed where the property sits.</p>
 
 <h2 id="jv">Where JV Help Fits</h2>
-<p>Phases 3 through 7 take time, systems and a buyer network. If you would rather focus on finding deals, a JV dispo partner can handle marketing, buyer vetting and the path to closing, and you split the profit according to a signed agreement. Dispo Desk&rsquo;s public splits are 50/50 non-exclusive, 60/40 exclusive and 50/50 for creative deals. Read <a href="/jv/how-it-works">how the JV process works</a>, get your deal ready with the <a href="/resources/deal-submission-checklist">deal submission checklist</a>, then submit on the <a href="/jv">JV page</a>.</p>
+<p>Phases 3 through 7 take time, systems and a buyer network. If you would rather focus on finding deals, a JV dispo partner can handle marketing, buyer vetting and the path to closing, and you split the profit according to a signed agreement. Dispo Desk&rsquo;s public splits are 60/40 on cash deals of $10,000 or more, 50/50 on smaller cash deals and 50/50 on novations and Sub2. Read <a href="/jv/how-it-works">how the JV process works</a>, get your deal ready with the <a href="/resources/deal-submission-checklist">deal submission checklist</a>, then submit on the <a href="/jv">JV page</a>.</p>
 ''' + faq_html(DISPO_FAQS).replace('<h2>Frequently', '<h2 id="faq">Frequently') + cta_box(
     "Do not want to run phases 3 through 7 alone? Send us the deal and we will review it within 24 hours.",
     [("Submit a Deal", "/jv"), ("How JV Works", "/jv/how-it-works")]) + disclaimer()
@@ -477,7 +482,7 @@ SCR_BODY = '''
 
 <h2 id="jv-pitch">JV Pitch Message to a Dispo Partner</h2>
 <div class="callout"><p>&ldquo;Hi [Name], I have a signed contract on a [property type] in [city, state]. Contract price $[price], estimated CMV $[CMV], ARV $[ARV], seller is [one-line STAMP situation] and wants to close in [timeline]. I would like to JV the dispo. What split do you offer and what do you need from me to get started? Photos, comps and the purchase agreement are ready.&rdquo;</p></div>
-<p>With Dispo Desk, the public splits are 50/50 non-exclusive, 60/40 exclusive and 50/50 for creative deals. Check what you would earn with the <a href="/resources/jv-split-calculator">JV split calculator</a>, then get the package together using the <a href="/resources/deal-submission-checklist">deal submission checklist</a> and submit on the <a href="/jv">JV page</a>.</p>
+<p>With Dispo Desk, the public splits are 60/40 on cash deals of $10,000 or more, 50/50 on smaller cash deals and 50/50 on novations and Sub2. Check what you would earn with the <a href="/resources/jv-split-calculator">JV split calculator</a>, then get the package together using the <a href="/resources/deal-submission-checklist">deal submission checklist</a> and submit on the <a href="/jv">JV page</a>.</p>
 
 <h2 id="cadence">Voicemail and Follow-Up Cadence</h2>
 <p><strong>Voicemail:</strong> &ldquo;Hi [Name], this is [Name] with [Company] returning your inquiry about [address]. I would love to hear more. Call or text me at [number]. Thanks, and have a great day.&rdquo;</p>
@@ -516,7 +521,7 @@ DEK = "By Dispo Joe &middot; Dispo Desk &middot; <strong>Free resource</strong>"
 PAGES = [
     _page("resources/jv-split-calculator.html", "/resources/jv-split-calculator",
           "JV Split Calculator: 50/50, 60/40 & Creative | Dispo Desk",
-          "Free JV split calculator for wholesalers. See your payout at 50/50 non-exclusive, 60/40 exclusive and 50/50 creative splits with live, worked math.",
+          "Free JV split calculator for wholesalers. See your payout at 60/40 on cash deals of $10,000+, 50/50 on smaller cash deals and 50/50 on novations and Sub2, with live, worked math.",
           "JV Split Calculator", "Free Tool",
           "Enter your contract price, end-buyer price and costs to see your payout under each public Dispo Desk JV structure.",
           DEK, "JV Split Calculator", CALC_BODY, CALC_FAQS, ["/js/jv-split-calculator.js"]),

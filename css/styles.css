@@ -4510,6 +4510,10 @@ input[type="date"].form-input::-webkit-calendar-picker-indicator:hover {
 .jv-calc-row { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.9375rem; padding: 0.3rem 0; border-bottom: 1px solid var(--border); }
 .jv-calc-row:last-child { border-bottom: none; }
 .jv-calc-you { color: var(--gold); font-weight: 600; }
+.jv-calc-badge { font-size: 0.75rem; color: var(--muted-light); margin: 0 0 0.5rem; min-height: 1em; }
+.jv-calc-card.is-match { border-color: var(--gold); }
+.jv-calc-card.is-match .jv-calc-badge { color: var(--gold); font-weight: 600; }
+.jv-calc-card.is-dim { opacity: 0.55; }
 
 /* Resource landing page meta strip */
 .resource-meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin: 0 0 1.75rem; font-size: 0.8125rem; color: var(--muted-light); }

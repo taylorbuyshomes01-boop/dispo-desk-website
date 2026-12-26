@@ -9,7 +9,7 @@ import os
 
 SITE = "https://www.godispodesk.com"
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-CSS_VER = "92"
+CSS_VER = "93"
 JS_VER = "61"
 BUILD_DATE = "2026-12-22"
 
