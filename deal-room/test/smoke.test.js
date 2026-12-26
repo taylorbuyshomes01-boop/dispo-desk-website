@@ -340,14 +340,14 @@ test('JV totals come from PUBLISHED reports only; team totals include drafts', a
   const jv = await login('novation.partner@example.com');
   const jvHtml = await (await req('/deal-room/' + seeded.novation.slug, as(jv))).text();
   assert.equal(tileVal(jvHtml, 'Texts Sent'), '210', 'only published Day 1 (draft 95 excluded)');
-  assert.equal(tileVal(jvHtml, 'Ping Ping Calls'), '65');
+  assert.equal(tileVal(jvHtml, 'Paula Calls'), '65');
   assert.doesNotMatch(jvHtml, /dr-tile-value">305</); assert.doesNotMatch(jvHtml, /dr-tile-value">96</);
   assert.doesNotMatch(jvHtml, /dr-tile-value">40</); // 28 + 14 rep calls would be 42; published only = 28
-  assert.equal(tileVal(jvHtml, 'Assigned Dispo Rep Calls'), '28');
+  assert.equal(tileVal(jvHtml, 'Assigned DSM Calls'), '28');
   assert.doesNotMatch(jvHtml, /DRAFT: two retail offers/);
   const team = await login('joey@example.com');
   const teamHtml = await (await req('/deal-room/' + seeded.novation.slug, as(team))).text();
-  assert.equal(tileVal(teamHtml, 'Texts Sent'), '305'); assert.equal(tileVal(teamHtml, 'Ping Ping Calls'), '96');
+  assert.equal(tileVal(teamHtml, 'Texts Sent'), '305'); assert.equal(tileVal(teamHtml, 'Paula Calls'), '96');
   // publishing the draft updates the JV totals; unpublishing removes them again
   const draft = (await ctx.db.query('SELECT id FROM deal_daily_reports WHERE deal_id = ? AND published_to_jv = 0', [seeded.novation.id]))[0];
   await req(`/deal-room/${seeded.novation.slug}/reports/${draft.id}/publish`, { method: 'POST', headers: { ...FORM, Cookie: team } });
@@ -450,7 +450,7 @@ test('Master Sheet (admin): live counters, table + cards, filters, links', async
   for (const k of ['cash', 'novation', 'creative', 'wholetail', 'in_escrow', 'title_not_open', 'coe_alerts']) assert.equal(counter(html, k), sum[k], 'strip ' + k);
   assert.ok(sum.creative >= 1 && sum.wholetail >= 1 && sum.coe_alerts >= 1 && sum.title_not_open >= 1 && sum.in_escrow >= 2);
   for (const label of ['Cash', 'Novations', 'Creative', 'Wholetails', 'In Escrow', 'Title Not Open', '5-Day COE Alerts']) assert.ok(html.includes(`dr-sum-label">${label}<`), label);
-  for (const col of ['Property', 'Exit', 'Stage', 'Assigned Rep', 'Title / Status', 'Dual COE', 'Outreach']) assert.ok(html.includes(`<th>${col}</th>`), col);
+  for (const col of ['Property', 'Exit', 'Stage', 'DSM', 'Title / Status', 'Dual COE', 'Outreach']) assert.ok(html.includes(`<th>${col}</th>`), col);
   assert.match(html, /class="dr-table-wrap"/); assert.match(html, /class="dr-master-cards"/);
   assert.match(html, new RegExp(`<a class="dr-prop" href="/deal-room/${seeded.creative.slug}">`));
   assert.match(html, /dr-badge-creative">Creative</); assert.match(html, /dr-badge-wholetail">Wholetails</);
@@ -525,4 +525,18 @@ test('login rate limits: per email and per IP', async () => {
   await send('ip-a@example.com');
   assert.equal((await send('ip-b@example.com')).status, 429);
   ctx.config.loginIpLimit = 1000;
+});
+
+test('Panel 2 shows DSM name + CRM phone only; Panel 4 title; no personal emails to JV', async () => {
+  const cookie = await login('cash.partner@example.com');
+  const html = await (await req('/deal-room/' + seeded.cash.slug, as(cookie))).text();
+  assert.match(html, /Dispo Success Manager:<\/strong> Marcus/);
+  assert.match(html, /\(470\) 942-2958/);
+  assert.match(html, /dispo@lschomeinvestments\.org/);
+  assert.match(html, /<h2 id="p4h" class="dr-h2">How to JV a Novation<\/h2>/);
+  assert.match(html, /streamyard\.com\/nfztd44z4f/);
+  assert.doesNotMatch(html, /ping ping|dispo rep|disposition rep/i);
+  for (const e of ['joey@example.com', 'esther@example.com', 'marcus@example.com', 'dana@example.com']) assert.ok(!html.toLowerCase().includes(e), 'leaked ' + e);
+  const j = await (await req(`/deal-room/${seeded.cash.slug}/messages.json`, as(cookie))).text();
+  assert.ok(!/marcus@example|dana@example|joey@example|esther@example/i.test(j));
 });

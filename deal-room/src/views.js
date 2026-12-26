@@ -34,7 +34,7 @@ function layout({ title, body, user, wide }) {
         <div class="nav-logo-text"><span class="nav-logo-main">Dispo Desk</span><span class="nav-logo-sub">Your Profits Partner</span></div>
       </a>
       <div class="dr-nav-actions">
-        ${user ? `<span class="dr-nav-user">${E(user.name || user.email)}${user.tier === 'admin' ? ' · Admin' : user.tier === 'rep' ? ' · Dispo Rep' : ''}</span>
+        ${user ? `<span class="dr-nav-user">${E(user.name || user.email)}${user.tier === 'admin' ? ' · Admin' : user.tier === 'rep' ? ' · DSM' : ''}</span>
         <form method="post" action="/deal-room/logout" class="dr-inline-form"><button class="btn btn-outline btn-sm" type="submit">Log out</button></form>`
     : '<a href="/" class="nav-link">godispodesk.com</a>'}
       </div>
@@ -128,7 +128,7 @@ function dealCard(deal, { unread, team, coe }) {
     <div class="dr-deal-card-top"><h3>${E(deal.property_address)}</h3>${unread ? `<span class="dr-unread" aria-label="${unread} unread">${unread}</span>` : ''}</div>
     <p class="dr-muted">${E(deal.city_state || '')}</p>
     <div class="dr-badges">${badge(deal)}${deal.stage ? `<span class="dr-badge dr-badge-muted">${E(deal.stage)}</span>` : ''}${statusBadges(deal)}${coeBadges(coe)}</div>
-    ${team ? `<p class="dr-small dr-muted">${E(deal.partner_name || deal.partner_email)}${deal.assigned_dispo_rep_name ? ' &middot; Rep: ' + E(deal.assigned_dispo_rep_name) : ' &middot; Rep: unassigned'}</p>
+    ${team ? `<p class="dr-small dr-muted">${E(deal.partner_name || deal.partner_email)}${deal.assigned_dispo_rep_name ? ' &middot; DSM: ' + E(deal.assigned_dispo_rep_name) : ' &middot; DSM: unassigned'}</p>
       <p class="dr-small dr-card-coe">${coeCell(coe)}</p><p class="dr-small dr-card-out">${outreachCell(deal)}</p>` : `<p class="dr-small dr-muted">${deal.seller_coe_date ? 'Seller COE ' + E(U.fmtDate(deal.seller_coe_date)) : 'Seller COE not set'}</p>`}
   </a>`;
 }
@@ -182,14 +182,14 @@ function teamDashboard({ user, rows, all, summary, stages, reps = [], filters, u
       <select class="dr-input" name="exit_type" aria-label="Exit type"><option value="">All exit types</option>${opt('cash', filters.exit_type, 'Cash')}${opt('novation', filters.exit_type, 'Novations')}${opt('creative', filters.exit_type, 'Creative')}${opt('wholetail', filters.exit_type, 'Wholetails')}</select>
       <select class="dr-input" name="status" aria-label="Status"><option value="">All statuses</option>${opt('working', filters.status, 'Working / Pre-Title')}${opt('escrow', filters.status, 'In Escrow')}</select>
       <select class="dr-input" name="stage" aria-label="Stage"><option value="">All stages</option>${stages.map((s) => opt(s, filters.stage)).join('')}</select>
-      ${admin ? `<select class="dr-input" name="rep" aria-label="Assigned dispo rep"><option value="">All dispo reps</option>${reps.map((n) => opt(n, filters.rep)).join('')}</select>` : ''}
+      ${admin ? `<select class="dr-input" name="rep" aria-label="Assigned DSM"><option value="">All DSMs</option>${reps.map((n) => opt(n, filters.rep)).join('')}</select>` : ''}
       ${filters.title ? `<input type="hidden" name="title" value="${E(filters.title)}">` : ''}${filters.alert ? `<input type="hidden" name="alert" value="${E(filters.alert)}">` : ''}
       <button class="btn btn-primary btn-sm" type="submit">Filter</button>
       ${filtered ? '<a class="btn btn-outline btn-sm" href="/deal-room">Clear</a>' : ''}
     </form>
     ${chips.length ? `<p class="dr-small dr-muted">Also filtering: ${chips.map((c) => `<span class="dr-badge dr-badge-gold">${E(c)}</span>`).join(' ')}</p>` : ''}
     ${rows.length ? `<div class="dr-table-wrap"><table class="dr-master-table">
-      <thead><tr><th>Property</th><th>Exit</th><th>Stage</th><th>Assigned Rep</th><th>Title / Status</th><th>Dual COE</th><th>Outreach</th><th><span class="dr-sr">Open</span></th></tr></thead>
+      <thead><tr><th>Property</th><th>Exit</th><th>Stage</th><th>DSM</th><th>Title / Status</th><th>Dual COE</th><th>Outreach</th><th><span class="dr-sr">Open</span></th></tr></thead>
       <tbody>${rows.map((d) => masterRow(d, coeFn(d))).join('')}</tbody></table></div>
     <div class="dr-master-cards"><div class="dr-grid-cards">${rows.map((d) => dealCard(d, { unread: unread[d.id], team: true, coe: coeFn(d) })).join('')}</div></div>`
     : (filtered ? '<p class="dr-muted">No deals match.</p>' : emptyDeals(user))}</section>`,
@@ -219,7 +219,7 @@ function stageBar(deal, coe, status) {
 }
 
 function reportCard(r, title, { team, admin }) {
-  const rep = r.assigned_dispo_rep_name ? `Assigned Rep: ${E(r.assigned_dispo_rep_name)}` : '';
+  const rep = r.assigned_dispo_rep_name ? `Assigned DSM: ${E(r.assigned_dispo_rep_name)}` : '';
   return `<article class="dr-day${r.published_to_jv ? '' : ' dr-day-draft'}">
     <header><h4>${E(title)}</h4><span class="dr-small dr-muted">${E(U.fmtDate(r.report_date))}</span></header>
     ${team && !r.published_to_jv ? '<p class="dr-draft-flag">Draft &middot; Not visible to JV partner</p>' : ''}
@@ -229,8 +229,8 @@ function reportCard(r, title, { team, admin }) {
       <div><dt>IL Views</dt><dd>${num(r.investorlift_views)}</dd></div>
       <div><dt>IL Inquiries</dt><dd>${num(r.investorlift_inquiries)}</dd></div>
       <div><dt>IL Offers</dt><dd>${num(r.investorlift_offers)}</dd></div>
-      <div><dt>Ping Ping Calls</dt><dd>${num(r.ping_ping_calls_wavv + r.ping_ping_calls_crm)}<small>WAVV ${num(r.ping_ping_calls_wavv)} &middot; CRM ${num(r.ping_ping_calls_crm)}</small></dd></div>
-      <div><dt>Dispo Rep Calls</dt><dd>${num(r.assigned_dispo_rep_calls)}<small>${rep || 'Not assigned yet'}</small></dd></div>
+      <div><dt>Paula Calls</dt><dd>${num(r.ping_ping_calls_wavv + r.ping_ping_calls_crm)}<small>WAVV ${num(r.ping_ping_calls_wavv)} &middot; CRM ${num(r.ping_ping_calls_crm)}</small></dd></div>
+      <div><dt>DSM Calls</dt><dd>${num(r.assigned_dispo_rep_calls)}<small>${rep || 'Not assigned yet'}</small></dd></div>
     </dl>
     ${r.buyer_feedback_summary ? `<p><strong>Buyer Feedback:</strong> ${E(r.buyer_feedback_summary)}</p>` : ''}
     ${r.next_steps ? `<p><strong>Next Steps:</strong> ${E(r.next_steps)}</p>` : ''}
@@ -241,7 +241,7 @@ function reportCard(r, title, { team, admin }) {
 
 function outreachPanel({ deal, stats, reports, team, admin, todayStr }) {
   const total = stats.ping_ping_calls_total;
-  const rep = stats.assigned_dispo_rep_name ? `Assigned Rep: ${E(stats.assigned_dispo_rep_name)}` : 'Not assigned yet';
+  const rep = stats.assigned_dispo_rep_name ? `Assigned DSM: ${E(stats.assigned_dispo_rep_name)}` : 'Not assigned yet';
   const byDay = {}; reports.filter((r) => r.day_number).forEach((r) => { byDay[r.day_number] = { ...r, deal_slug: deal.slug }; });
   const age = U.daysBetween((deal.created_at || '').slice(0, 10), todayStr);
   const maxDay = Math.max(0, ...Object.keys(byDay).map(Number));
@@ -255,8 +255,8 @@ function outreachPanel({ deal, stats, reports, team, admin, todayStr }) {
     <h2 id="p1h" class="dr-h2">Live Buyer Outreach</h2>
     <div class="dr-tiles">
       ${tile('Texts Sent', num(stats.texts_sent), 'GHL CRM buyer SMS', 'dr-tile-big')}
-      ${tile('Ping Ping Calls', num(total), `WAVV ${num(stats.ping_ping_calls_wavv)} &middot; CRM ${num(stats.ping_ping_calls_crm)}`, 'dr-tile-big dr-tile-gold')}
-      ${tile('Assigned Dispo Rep Calls', num(stats.assigned_dispo_rep_calls), rep, 'dr-tile-big')}
+      ${tile('Paula Calls', num(total), `WAVV ${num(stats.ping_ping_calls_wavv)} &middot; CRM ${num(stats.ping_ping_calls_crm)}`, 'dr-tile-big dr-tile-gold')}
+      ${tile('Assigned DSM Calls', num(stats.assigned_dispo_rep_calls), rep, 'dr-tile-big')}
     </div>
     <div class="dr-il">
       <h3 class="dr-h3">InvestorLift</h3>
@@ -285,7 +285,14 @@ function milestoneEditor(deal, m) {
     </form></details>`;
 }
 
-function tcPanel({ deal, milestones, config, admin }) {
+function dsmContact(deal, dsmName, config) {
+  const phone = String(deal.dsm_crm_phone || '').trim() || config.dsmDefaultPhone;
+  const digits = phone.replace(/[^0-9+]/g, '');
+  return `<p><strong>Dispo Success Manager:</strong> ${dsmName ? E(dsmName) : 'Not assigned yet'}</p>
+      <p><strong>DSM CRM Phone:</strong> <a href="tel:${E(digits)}">${E(phone)}</a> &middot; <a href="mailto:${E(config.jvSupportEmail)}">${E(config.jvSupportEmail)}</a></p>`;
+}
+
+function tcPanel({ deal, milestones, config, admin, dsmName }) {
   const done = milestones.filter((m) => m.status === 'complete').length;
   return `<section class="dr-panel" id="tc" aria-labelledby="p2h">
     <h2 id="p2h" class="dr-h2">TC &amp; Escrow Tracker</h2>
@@ -297,6 +304,7 @@ function tcPanel({ deal, milestones, config, admin }) {
       ${m.status !== 'pending' || m.notes ? `<p class="dr-small dr-muted">Updated ${E(U.fmtEastern(m.updated_at))}</p>` : ''}
       ${admin ? milestoneEditor(deal, m) : ''}</li>`).join('')}</ol>
     <div class="dr-contacts"><h3 class="dr-h3">Contacts</h3>
+      ${dsmContact(deal, dsmName, config)}
       <p><strong>Esther, Transaction Coordination:</strong> <a href="tel:+14722460400">472-246-0400</a></p>
       <p><strong>Novations Marketing Team:</strong> <a href="tel:+14709422958">470-942-2958</a> &middot; <a href="mailto:team@lschomeinvestments.org">team@lschomeinvestments.org</a></p></div>
   </section>`;
@@ -331,10 +339,11 @@ function chatPanel({ deal, messages, team }) {
 
 function linksPanel({ deal, config }) {
   return `<section class="dr-panel" id="links" aria-labelledby="p4h">
-    <h2 id="p4h" class="dr-h2">Quick Links &amp; Resources</h2>
+    <h2 id="p4h" class="dr-h2">How to JV a Novation</h2>
     <ul class="dr-links">
       <li><a class="btn btn-outline btn-block" href="/how-to-jv-a-novation">How to JV a Novation (Online Playbook)</a></li>
       <li><a class="btn btn-outline btn-block" href="${E(config.partnerGuidePdf)}" target="_blank" rel="noopener">JV Partner Guide (PDF)</a></li>
+      <li><a class="btn btn-primary btn-block" href="${E(config.coachingUrl)}" target="_blank" rel="noopener noreferrer">LIVE COACHING ROOM</a></li>
       ${deal.drive_folder_url ? `<li><a class="btn btn-primary btn-block" href="${E(deal.drive_folder_url)}" target="_blank" rel="noopener noreferrer">Property Google Drive Folder</a></li>` : ''}
     </ul></section>`;
 }
@@ -348,7 +357,7 @@ function dealPage({ user, deal, partner, coe, status, stats, reports, milestones
     <p class="dr-back"><a href="/deal-room">&larr; ${team ? 'All deals' : 'My deals'}</a>${team ? ` &middot; <span class="dr-muted">JV partner: ${E(partner.name || partner.email)} (${E(partner.email)})</span>` : ''}</p>
     ${stageBar(deal, coe, status)}
     <div class="dr-grid">
-      <div class="dr-col dr-col-a">${outreachPanel({ deal, stats, reports, team, admin, todayStr })}${tcPanel({ deal, milestones, config, admin })}</div>
+      <div class="dr-col dr-col-a">${outreachPanel({ deal, stats, reports, team, admin, todayStr })}${tcPanel({ deal, milestones, config, admin, dsmName: deal.assigned_dispo_rep_name || (stats && stats.assigned_dispo_rep_name) || '' })}</div>
       <div class="dr-col dr-col-b">${chatPanel({ deal, messages, team })}${linksPanel({ deal, config })}</div>
     </div></div>`,
   });

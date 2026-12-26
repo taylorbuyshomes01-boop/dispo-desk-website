@@ -73,7 +73,7 @@ function createDomain({ db, config, mailer, slack }) {
   }
 
   const DEAL_FIELDS = ['stage', 'ghl_pipeline_id', 'property_address', 'city_state', 'exit_type', 'seller_coe_date', 'jv_buyer_coe_date',
-    'is_foreclosure', 'title_opened_date', 'assigned_realtor', 'drive_folder_url', 'slack_channel_id', 'assigned_dispo_rep_email', 'assigned_dispo_rep_name', 'in_escrow'];
+    'is_foreclosure', 'title_opened_date', 'assigned_realtor', 'drive_folder_url', 'slack_channel_id', 'assigned_dispo_rep_email', 'assigned_dispo_rep_name', 'dsm_crm_phone', 'in_escrow'];
 
   /** Create (or idempotently update by ghl_opportunity_id) a deal. Milestones seed only on first creation. */
   async function upsertDeal(fields, { partner }) {
@@ -100,13 +100,13 @@ function createDomain({ db, config, mailer, slack }) {
       const slug = await uniqueSlug(d, fields.slug || `${fields.property_address} ${fields.city_state || ''}`);
       await d.run(`INSERT INTO deals (id, slug, ghl_opportunity_id, ghl_pipeline_id, property_address, city_state, exit_type, stage, jv_partner_id,
         seller_coe_date, jv_buyer_coe_date, is_foreclosure, title_opened_date, assigned_realtor, drive_folder_url, slack_channel_id,
-        assigned_dispo_rep_email, assigned_dispo_rep_name, in_escrow, created_at, updated_at)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+        assigned_dispo_rep_email, assigned_dispo_rep_name, dsm_crm_phone, in_escrow, created_at, updated_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
       [id, slug, fields.ghl_opportunity_id || null, fields.ghl_pipeline_id || null, fields.property_address, fields.city_state || null,
         fields.exit_type, fields.stage || null, p.id, fields.seller_coe_date || null, fields.jv_buyer_coe_date || null,
         fields.is_foreclosure ? 1 : 0, fields.title_opened_date || null, fields.assigned_realtor || null, fields.drive_folder_url || null,
         fields.slack_channel_id || null,
-        fields.assigned_dispo_rep_email ? U.normEmail(fields.assigned_dispo_rep_email) : null, fields.assigned_dispo_rep_name || null, fields.in_escrow ? 1 : 0, now, now]);
+        fields.assigned_dispo_rep_email ? U.normEmail(fields.assigned_dispo_rep_email) : null, fields.assigned_dispo_rep_name || null, fields.dsm_crm_phone || null, fields.in_escrow ? 1 : 0, now, now]);
       await seedDealChildren(d, id, fields._updated_by);
       deal = (await d.query('SELECT * FROM deals WHERE id = ?', [id]))[0];
       return { deal, partner: p, created: true };
@@ -520,7 +520,7 @@ function createDomain({ db, config, mailer, slack }) {
       }
       if (body.deal !== undefined) {
         const sets = []; const vals = [];
-        const allowed = ['stage', 'seller_coe_date', 'jv_buyer_coe_date', 'drive_folder_url', 'slack_channel_id', 'assigned_realtor', 'title_opened_date', 'is_foreclosure', 'city_state', 'assigned_dispo_rep_email', 'assigned_dispo_rep_name', 'in_escrow', 'exit_type'];
+        const allowed = ['stage', 'seller_coe_date', 'jv_buyer_coe_date', 'drive_folder_url', 'slack_channel_id', 'assigned_realtor', 'title_opened_date', 'is_foreclosure', 'city_state', 'assigned_dispo_rep_email', 'assigned_dispo_rep_name', 'dsm_crm_phone', 'in_escrow', 'exit_type'];
         for (const [k, v] of Object.entries(body.deal || {})) {
           if (!allowed.includes(k)) throw new HttpError(400, `Unknown deal field: ${k}`, 'bad_field');
           if (k.endsWith('_date') && v && (!/^\d{4}-\d{2}-\d{2}$/.test(v) || U.dayNumber(v) == null)) throw new HttpError(400, `${k} must be YYYY-MM-DD`);
