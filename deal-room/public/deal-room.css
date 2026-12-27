@@ -209,11 +209,12 @@ textarea.dr-input { resize: vertical; min-height: 84px; }
 }
 
 /* Team-only communication reminder (above Private Deal Chat) */
-.dr-team-reminder { margin: 0 0 1rem; padding: .7rem .9rem; border: 2px solid var(--gold); background: rgba(201,162,39,.08); font-size: .85rem; line-height: 1.4; color: var(--white); }
-.dr-team-reminder .dr-h3 { margin: 0 0 .4rem; color: var(--gold); font-size: .95rem; }
-.dr-team-reminder ul { margin: 0; padding-left: 1.1rem; }
+.dr-team-reminder { box-sizing: border-box; width: 100%; max-width: 100%; margin: 0 0 1rem; padding: .9rem 1rem; border: 2px solid var(--gold); background: rgba(201,162,39,.08); color: var(--white); font-size: .85rem; line-height: 1.45; text-align: left; overflow: visible; overflow-wrap: anywhere; }
+.dr-team-reminder-title { margin: 0 0 .6rem; padding: 0; text-indent: 0; font-family: 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--gold); font-size: .95rem; line-height: 1.25; white-space: normal; }
+.dr-team-reminder-sub { margin: .7rem 0 .25rem; padding: 0; font-family: 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: .1em; color: var(--gold-light); font-size: .8rem; }
+.dr-team-reminder ul { margin: 0; padding: 0 0 0 1.1rem; }
 .dr-team-reminder li { margin: .25rem 0; }
-.dr-team-reminder code { color: var(--gold-light); }
+.dr-team-reminder code { color: var(--gold-light); overflow-wrap: anywhere; }
 
 /* Active / Closed-Archived tabs */
 .dr-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }

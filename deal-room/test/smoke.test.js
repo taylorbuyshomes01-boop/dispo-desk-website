@@ -483,7 +483,8 @@ test('Deal Board isolation: reps see only their assigned deals across all 4 exit
   const mh = await (await req('/deal-room', as(marcus))).text();
   const mroom = await (await req('/deal-room/' + seeded.cash.slug, as(marcus))).text();
   assert.match(mroom, /Team Communication Quick Reminder/); // DSM sees reminder
-  assert.match(mroom, /Internal note unchecked here:<\/strong> Posts directly to the JV partner and emails them\./);
+  assert.match(mroom, /<h4 class="dr-team-reminder-sub">Slack<\/h4>/); assert.match(mroom, /<h4 class="dr-team-reminder-sub">Deal Room<\/h4>/);
+  assert.match(mroom, /Internal note unchecked: posts directly to the JV partner and emails them\./);
   assert.match(mh, /123 Sample Oak/); assert.match(mh, /789 Sample Sub2/); assert.doesNotMatch(mh, /456 Example Maple|321 Example Wholetail/);
   const ms = await summaryOf(marcus);
   const expectFor = async (email, name) => {

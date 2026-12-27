@@ -24,7 +24,7 @@ function layout({ title, body, user, wide }) {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/styles.css?v=92">
-  <link rel="stylesheet" href="/deal-room/assets/deal-room.css?v=1">
+  <link rel="stylesheet" href="/deal-room/assets/deal-room.css?v=2">
 </head>
 <body class="dr-body">
   <header class="nav scrolled dr-nav" id="nav">
@@ -332,13 +332,17 @@ function messageHtml(m, { team }) {
 
 /** Team-only reminder shown above Private Deal Chat. Never rendered for JV partners. */
 function teamReminder() {
-  return `<aside class="dr-team-reminder" id="team-reminder" aria-label="Team Communication Quick Reminder">
-    <h3 class="dr-h3">Team Communication Quick Reminder</h3>
+  return `<aside class="dr-team-reminder" id="team-reminder" aria-labelledby="team-reminder-h">
+    <h3 class="dr-team-reminder-title" id="team-reminder-h">Team Communication Quick Reminder</h3>
+    <h4 class="dr-team-reminder-sub">Slack</h4>
     <ul>
-      <li><strong>Internal team chat (fast ping):</strong> Post normally in <code>#deal-&lt;address&gt;</code> in Slack &mdash; JV partners never see Slack, and it auto-copies here as a hidden gold Internal Note.</li>
-      <li><strong>Reply to JV partner from Slack:</strong> Start with <code>!jv </code> (only <code>!jv</code> messages go to the JV partner).</li>
-      <li><strong>Internal note checked here:</strong> Stays inside the Deal Room only (does NOT go to Slack).</li>
-      <li><strong>Internal note unchecked here:</strong> Posts directly to the JV partner and emails them.</li>
+      <li>Post normally in <code>#deal-&lt;address&gt;</code>: internal team note only (hidden from JV partner; copies here as a gold Internal Note).</li>
+      <li>Start with <code>!jv</code>: replies directly to the JV partner in Deal Room.</li>
+    </ul>
+    <h4 class="dr-team-reminder-sub">Deal Room</h4>
+    <ul>
+      <li>Internal note checked: stays inside Deal Room only (does not go to Slack).</li>
+      <li>Internal note unchecked: posts directly to the JV partner and emails them.</li>
     </ul>
   </aside>`;
 }
