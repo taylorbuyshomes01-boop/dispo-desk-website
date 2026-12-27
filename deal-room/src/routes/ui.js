@@ -16,7 +16,7 @@ function uiRouter(ctx) {
   /* ---- security headers: every Deal Room response ---- */
   r.use((req, res, next) => {
     res.setHeader('Content-Security-Policy',
-      "default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'");
+      "default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; script-src 'self'; connect-src 'self'; frame-src https://drive.google.com; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'");
     res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');

@@ -24,7 +24,7 @@ function layout({ title, body, user, wide }) {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/styles.css?v=92">
-  <link rel="stylesheet" href="/deal-room/assets/deal-room.css?v=2">
+  <link rel="stylesheet" href="/deal-room/assets/deal-room.css?v=3">
 </head>
 <body class="dr-body">
   <header class="nav scrolled dr-nav" id="nav">
@@ -65,6 +65,29 @@ function emptyDeals(user) {
   </div>`;
 }
 
+const DRIVE_PREVIEW = 'https://drive.google.com/file/d/';
+const WELCOME_VIDEO = { id: '14FicTIq62i4Y6YdhHA19yr1XEa7em99E', title: 'Welcome to the Dispo Desk Deal Room (Megan)' };
+const TRAINING_VIDEOS = [
+  { id: '1qgKP_TaUp2avBUk8FICrzjNIYulbiOV1', title: '01 \u2014 How to JV Cash Deals (Megan)' },
+  { id: '1zQljWsjgcOMqBe4inKhk7cXBtGOO2kaZ', title: '02 \u2014 How to JV Novations (Megan)' },
+  { id: '1qrV9ajwVf8m3_decjor1wFG0-jL42Wud', title: '03 \u2014 How Your Deal Room Works (Megan)' },
+  { id: '11Q6jJjTU_LC4tjGuU0SudAr3sV5MSuzf', title: '05 \u2014 Meet Dakota, Chief Operations Officer' },
+  { id: '1f1q2l2juT068Hv16KjZq1aPDfOf1ucZ_', title: '06 \u2014 Meet The Admiral, Chief of Staff' },
+];
+function videoEmbed(v, { eager = false } = {}) {
+  return `<figure class="dr-video">
+    <div class="dr-video-frame"><iframe src="${DRIVE_PREVIEW}${E(v.id)}/preview" title="${E(v.title)}" loading="${eager ? 'eager' : 'lazy'}" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer"></iframe></div>
+    <figcaption>${E(v.title)}</figcaption>
+  </figure>`;
+}
+function trainingSection() {
+  return `<section class="dr-card dr-training" id="training" aria-labelledby="training-h">
+    <span class="section-label">Welcome, Training &amp; Meet Your Team</span>
+    <h2 class="dr-h2" id="training-h">Start Here: Watch These <span class="text-gold">5 Short Videos</span></h2>
+    <div class="dr-video-grid">${TRAINING_VIDEOS.map((v) => videoEmbed(v)).join('')}</div>
+  </section>`;
+}
+
 function loginPage({ message, error } = {}) {
   return layout({
     title: 'Sign in',
@@ -76,6 +99,7 @@ function loginPage({ message, error } = {}) {
     ${message ? `<p class="dr-notice" role="status">${E(message)}</p>` : ''}
     ${error ? `<p class="dr-alert" role="alert">${E(error)}</p>` : ''}
     ${warningBanner()}
+    ${videoEmbed(WELCOME_VIDEO, { eager: true })}
     <form method="post" action="/deal-room/auth/request" class="dr-form" autocomplete="on">
       <label for="email" class="dr-label">Email address</label>
       <input class="dr-input" id="email" name="email" type="email" required maxlength="254" autocomplete="email" inputmode="email" placeholder="you@example.com">
@@ -386,7 +410,7 @@ function dealPage({ user, deal, partner, coe, status, stats, reports, milestones
     <div class="dr-grid">
       <div class="dr-col dr-col-a">${outreachPanel({ deal, stats, reports, team, admin, todayStr })}${tcPanel({ deal, milestones, config, admin, dsmName: deal.assigned_dispo_rep_name || (stats && stats.assigned_dispo_rep_name) || '' })}</div>
       <div class="dr-col dr-col-b">${team ? teamReminder() : ''}${chatPanel({ deal, messages, team })}${linksPanel({ deal, config })}</div>
-    </div></div>`,
+    </div>${trainingSection()}</div>`,
   });
 }
 
