@@ -404,7 +404,7 @@ body = '''
 <p>Our guide to <a href="/how-to-select-the-right-exit-for-your-deal">selecting the right exit for your deal</a> goes deeper on this, and the <a href="/how-to-calculate-arv">ARV guide</a> helps with the value side.</p>
 
 <h2 id="creative">When creative finance (subject-to) is better</h2>
-<p>Sometimes none of the three leaves enough money, usually because the seller has a very low interest rate and little equity. Cash buyers cannot see the spread, and a retail sale after costs leaves nothing. In those cases taking the property subject to the existing mortgage can create value that the other exits cannot. It carries real risks, including the due-on-sale clause and the need for clear agreements, so learn it properly in <a href="/subject-to-explained">subject-to explained</a>. We treat creative structures, including subject-to and wholetail, as 50/50 JV deals.</p>
+<p>Sometimes none of the three leaves enough money, usually because the seller has a very low interest rate and little equity. Cash buyers cannot see the spread, and a retail sale after costs leaves nothing. In those cases taking the property subject to the existing mortgage can create value that the other exits cannot. It carries real risks, including the due-on-sale clause and the need for clear agreements, so learn it properly in <a href="/subject-to-explained">subject-to explained</a>. We split novations and Sub2 (subject-to) deals 50/50 as JV deals; wholetails are discussed per deal (equity or assignment).</p>
 
 <h2 id="guide">Quick decision guide</h2>
 <ul class="article-checklist">
