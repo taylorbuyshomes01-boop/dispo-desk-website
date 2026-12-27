@@ -97,24 +97,30 @@ function uiRouter(ctx) {
         title: req.query.title === 'not_open' ? 'not_open' : '', alert: req.query.alert === 'coe' ? 'coe' : '',
         rep: user.tier === 'admin' ? String(req.query.rep || '').slice(0, 80) : '',
       };
-      const all = await domain.listDealsForUser(user, {});
+      const everything = await domain.listDealsForUser(user, {});
+      const { active, archived } = domain.splitArchived(everything);
+      const view = req.query.view === 'archived' ? 'archived' : 'active';
+      const all = view === 'archived' ? archived : active;
       const rows = domain.sortMaster(domain.filterMaster(all, filters, today), today);
       const unread = await domain.unreadCounts(user, rows.map((d) => d.id));
       return res.send(V.teamDashboard({
-        user, rows, all, summary: domain.masterSummary(all, today), stages: await domain.distinctStages(user),
+        user, rows, all, view, archivedCount: archived.length, summary: domain.masterSummary(active, today), stages: await domain.distinctStages(user),
         reps: user.tier === 'admin' ? await domain.distinctReps() : [], filters, unread, coeFn,
       }));
     }
-    const rows = await domain.listDealsForUser(user, {});
-    if (rows.length === 1) return res.redirect(302, '/deal-room/' + rows[0].slug);
+    const everything = await domain.listDealsForUser(user, {});
+    const { active, archived } = domain.splitArchived(everything);
+    if (everything.length === 1) return res.redirect(302, '/deal-room/' + everything[0].slug);
+    const view = req.query.view === 'archived' ? 'archived' : 'active';
+    const rows = view === 'archived' ? archived : active;
     const unread = await domain.unreadCounts(user, rows.map((d) => d.id));
-    res.send(V.partnerList({ user, rows, unread, coeFn }));
+    res.send(V.partnerList({ user, rows, unread, coeFn, view, archivedCount: archived.length, activeCount: active.length }));
   }));
 
   /* ---- live counters for the Deal Board strip (team only; scoped to the user's visible deals) ---- */
   r.get('/master/summary.json', requireUser, wrap(async (req, res) => {
     if (req.user.kind !== 'team') return res.status(404).json({ error: 'Not found' });
-    const all = await domain.listDealsForUser(req.user, {});
+    const all = domain.splitArchived(await domain.listDealsForUser(req.user, {})).active;
     res.json(domain.masterSummary(all, U.todayEastern()));
   }));
 

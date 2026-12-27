@@ -72,6 +72,22 @@ function createDomain({ db, config, mailer, slack }) {
     }
   }
 
+  /* ---------------- closed / archived deals ---------------- */
+  const ARCHIVE_AFTER_MS = 48 * 60 * 60 * 1000;
+  const isClosedStage = (stage) => /closed\s*&?\s*funded|closed|funded|terminated|dead/i.test(String(stage || ''));
+  /** Closed for a full 48 hours (counted from closed_at, falling back to updated_at for deals closed before tracking existed). */
+  function isArchivedDeal(deal, nowMs = Date.now()) {
+    if (!deal || !isClosedStage(deal.stage)) return false;
+    const since = Date.parse(deal.closed_at || deal.updated_at);
+    return Number.isFinite(since) && nowMs - since >= ARCHIVE_AFTER_MS;
+  }
+  const splitArchived = (rows, nowMs = Date.now()) => ({
+    active: rows.filter((r) => !isArchivedDeal(r, nowMs)),
+    archived: rows.filter((r) => isArchivedDeal(r, nowMs)),
+  });
+  /** closed_at to store when a deal's stage is set: keep the first close time, clear it on return to an active stage. */
+  const closedAtFor = (stage, currentClosedAt, now) => (isClosedStage(stage) ? (currentClosedAt || now) : null);
+
   const DEAL_FIELDS = ['stage', 'ghl_pipeline_id', 'property_address', 'city_state', 'exit_type', 'seller_coe_date', 'jv_buyer_coe_date',
     'is_foreclosure', 'title_opened_date', 'assigned_realtor', 'drive_folder_url', 'slack_channel_id', 'assigned_dispo_rep_email', 'assigned_dispo_rep_name', 'dsm_crm_phone', 'in_escrow'];
 
@@ -92,6 +108,7 @@ function createDomain({ db, config, mailer, slack }) {
             vals.push(BOOL_FIELDS.has(k) ? (fields[k] ? 1 : 0) : (k === 'assigned_dispo_rep_email' ? U.normEmail(fields[k]) : fields[k]));
           }
         }
+        if (fields.stage !== undefined && fields.stage !== null && fields.stage !== '') { sets.push('closed_at = ?'); vals.push(closedAtFor(fields.stage, deal.closed_at, now)); }
         await d.run(`UPDATE deals SET ${sets.join(', ')} WHERE id = ?`, [...vals, deal.id]);
         deal = (await d.query('SELECT * FROM deals WHERE id = ?', [deal.id]))[0];
         return { deal, partner: p, created: false };
@@ -100,13 +117,13 @@ function createDomain({ db, config, mailer, slack }) {
       const slug = await uniqueSlug(d, fields.slug || `${fields.property_address} ${fields.city_state || ''}`);
       await d.run(`INSERT INTO deals (id, slug, ghl_opportunity_id, ghl_pipeline_id, property_address, city_state, exit_type, stage, jv_partner_id,
         seller_coe_date, jv_buyer_coe_date, is_foreclosure, title_opened_date, assigned_realtor, drive_folder_url, slack_channel_id,
-        assigned_dispo_rep_email, assigned_dispo_rep_name, dsm_crm_phone, in_escrow, created_at, updated_at)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+        assigned_dispo_rep_email, assigned_dispo_rep_name, dsm_crm_phone, in_escrow, closed_at, created_at, updated_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
       [id, slug, fields.ghl_opportunity_id || null, fields.ghl_pipeline_id || null, fields.property_address, fields.city_state || null,
         fields.exit_type, fields.stage || null, p.id, fields.seller_coe_date || null, fields.jv_buyer_coe_date || null,
         fields.is_foreclosure ? 1 : 0, fields.title_opened_date || null, fields.assigned_realtor || null, fields.drive_folder_url || null,
         fields.slack_channel_id || null,
-        fields.assigned_dispo_rep_email ? U.normEmail(fields.assigned_dispo_rep_email) : null, fields.assigned_dispo_rep_name || null, fields.dsm_crm_phone || null, fields.in_escrow ? 1 : 0, now, now]);
+        fields.assigned_dispo_rep_email ? U.normEmail(fields.assigned_dispo_rep_email) : null, fields.assigned_dispo_rep_name || null, fields.dsm_crm_phone || null, fields.in_escrow ? 1 : 0, closedAtFor(fields.stage, null, now), now, now]);
       await seedDealChildren(d, id, fields._updated_by);
       deal = (await d.query('SELECT * FROM deals WHERE id = ?', [id]))[0];
       return { deal, partner: p, created: true };
@@ -544,6 +561,10 @@ function createDomain({ db, config, mailer, slack }) {
           if (k === 'drive_folder_url' && v && !U.isHttpUrl(v)) throw new HttpError(400, 'drive_folder_url must be http(s)');
           sets.push(`${k} = ?`); vals.push(BOOL_FIELDS.has(k) ? (v === true || /^(true|yes|y|1)$/i.test(String(v)) ? 1 : 0) : (v === '' || v == null ? null : (k === 'assigned_dispo_rep_email' ? U.normEmail(v) : v)));
         }
+        if (Object.prototype.hasOwnProperty.call(body.deal, 'stage')) {
+          const cur = (await d.query('SELECT closed_at FROM deals WHERE id = ?', [deal.id]))[0];
+          sets.push('closed_at = ?'); vals.push(closedAtFor(body.deal.stage, cur && cur.closed_at, U.nowIso()));
+        }
         if (sets.length) await d.run(`UPDATE deals SET ${sets.join(', ')}, updated_at = ? WHERE id = ?`, [...vals, U.nowIso(), deal.id]);
       }
       await d.run('UPDATE deals SET updated_at = ? WHERE id = ?', [U.nowIso(), deal.id]);
@@ -570,7 +591,7 @@ function createDomain({ db, config, mailer, slack }) {
 
   return {
     db, bus, HttpError, COUNTERS, MILESTONES, MILESTONE_STATUSES, SENDER_ROLES,
-    upsertPartner, upsertDeal, findDealByRef, getDealForUser, listDealsForUser, distinctStages, distinctReps, scopeFor, deriveStatus, masterSummary, filterMaster, sortMaster, EXIT_TYPES, coeInfo, getStats, getStatsForRole, withTotal, setMilestone,
+    isClosedStage, isArchivedDeal, splitArchived, upsertPartner, upsertDeal, findDealByRef, getDealForUser, listDealsForUser, distinctStages, distinctReps, scopeFor, deriveStatus, masterSummary, filterMaster, sortMaster, EXIT_TYPES, coeInfo, getStats, getStatsForRole, withTotal, setMilestone,
     saveDailyReport, setReportPublished, listReports, recomputeCumulative, listMilestones, updateMilestone,
     listMessages, addMessage, markRead, unreadCounts, snapshot, notifyTeam, teamRecipients, notifyJv, applyBotUpdate, audit, slack,
   };

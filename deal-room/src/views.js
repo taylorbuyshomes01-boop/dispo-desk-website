@@ -133,12 +133,19 @@ function dealCard(deal, { unread, team, coe }) {
   </a>`;
 }
 
-function partnerList({ user, rows, unread, coeFn }) {
+function viewTabs(base, view, activeCount, archivedCount) {
+  const tab = (v, label, n, href) => `<a class="dr-tab${view === v ? ' is-active' : ''}" href="${href}"${view === v ? ' aria-current="page"' : ''}>${label} (${n})</a>`;
+  return `<nav class="dr-tabs" aria-label="Deal list view">${tab('active', 'Active Deals', activeCount, base)}${tab('archived', 'Closed / Archived', archivedCount, base + '?view=archived')}</nav>`;
+}
+
+function partnerList({ user, rows, unread, coeFn, view = 'active', archivedCount = 0, activeCount = rows.length }) {
   return layout({
     title: 'Your Deals', user, wide: true,
     body: `<section class="dr-wrap"><span class="section-label">Your Deal Rooms</span>
     <h1 class="dr-h1">Your <span class="text-gold">Deals</span></h1>
-    ${rows.length ? `<div class="dr-grid-cards">${rows.map((d) => dealCard(d, { unread: unread[d.id], coe: coeFn(d) })).join('')}</div>` : emptyDeals(user)}</section>`,
+    ${archivedCount || view === 'archived' ? viewTabs('/deal-room', view, activeCount, archivedCount) : ''}
+    ${rows.length ? `<div class="dr-grid-cards">${rows.map((d) => dealCard(d, { unread: unread[d.id], coe: coeFn(d) })).join('')}</div>`
+      : (view === 'archived' ? '<p class="dr-muted">No closed deals yet.</p>' : (archivedCount ? '<p class="dr-muted">No active deals right now. Your closed deals are under Closed / Archived.</p>' : emptyDeals(user)))}</section>`,
   });
 }
 
@@ -167,7 +174,7 @@ function masterRow(r, coe) {
   </tr>`;
 }
 
-function teamDashboard({ user, rows, all, summary, stages, reps = [], filters, unread, coeFn }) {
+function teamDashboard({ user, rows, all, view = 'active', archivedCount = 0, summary, stages, reps = [], filters, unread, coeFn }) {
   const admin = user.tier === 'admin';
   const filtered = !!(filters.q || filters.stage || filters.exit_type || filters.rep || filters.status || filters.title || filters.alert);
   const opt = (v, cur, label) => `<option value="${E(v)}"${v === cur ? ' selected' : ''}>${E(label || v)}</option>`;
@@ -177,22 +184,23 @@ function teamDashboard({ user, rows, all, summary, stages, reps = [], filters, u
     body: `<section class="dr-wrap"><span class="section-label">${admin ? 'Admin Dashboard' : 'My Assigned Deals'}</span>
     <h1 class="dr-h1">${admin ? 'Company' : 'My'} <span class="text-gold">Deal Board</span> <span class="dr-count">${rows.length}${filtered ? ' of ' + all.length : ''}</span></h1>
     ${summaryStrip(summary, '/deal-room')}
+    ${viewTabs('/deal-room', view, summary.total, archivedCount)}
     <form method="get" action="/deal-room" class="dr-filters dr-filters-master">
       <input class="dr-input" type="search" name="q" value="${E(filters.q || '')}" placeholder="Search address or partner" maxlength="100" aria-label="Search">
       <select class="dr-input" name="exit_type" aria-label="Exit type"><option value="">All exit types</option>${opt('cash', filters.exit_type, 'Cash')}${opt('novation', filters.exit_type, 'Novations')}${opt('creative', filters.exit_type, 'Creative')}${opt('wholetail', filters.exit_type, 'Wholetails')}</select>
       <select class="dr-input" name="status" aria-label="Status"><option value="">All statuses</option>${opt('working', filters.status, 'Working / Pre-Title')}${opt('escrow', filters.status, 'In Escrow')}</select>
       <select class="dr-input" name="stage" aria-label="Stage"><option value="">All stages</option>${stages.map((s) => opt(s, filters.stage)).join('')}</select>
       ${admin ? `<select class="dr-input" name="rep" aria-label="Assigned DSM"><option value="">All DSMs</option>${reps.map((n) => opt(n, filters.rep)).join('')}</select>` : ''}
-      ${filters.title ? `<input type="hidden" name="title" value="${E(filters.title)}">` : ''}${filters.alert ? `<input type="hidden" name="alert" value="${E(filters.alert)}">` : ''}
+      ${view === 'archived' ? '<input type="hidden" name="view" value="archived">' : ''}${filters.title ? `<input type="hidden" name="title" value="${E(filters.title)}">` : ''}${filters.alert ? `<input type="hidden" name="alert" value="${E(filters.alert)}">` : ''}
       <button class="btn btn-primary btn-sm" type="submit">Filter</button>
-      ${filtered ? '<a class="btn btn-outline btn-sm" href="/deal-room">Clear</a>' : ''}
+      ${filtered ? `<a class="btn btn-outline btn-sm" href="/deal-room${view === 'archived' ? '?view=archived' : ''}">Clear</a>` : ''}
     </form>
     ${chips.length ? `<p class="dr-small dr-muted">Also filtering: ${chips.map((c) => `<span class="dr-badge dr-badge-gold">${E(c)}</span>`).join(' ')}</p>` : ''}
     ${rows.length ? `<div class="dr-table-wrap"><table class="dr-master-table">
       <thead><tr><th>Property</th><th>Exit</th><th>Stage</th><th>DSM</th><th>Title / Status</th><th>Dual COE</th><th>Outreach</th><th><span class="dr-sr">Open</span></th></tr></thead>
       <tbody>${rows.map((d) => masterRow(d, coeFn(d))).join('')}</tbody></table></div>
     <div class="dr-master-cards"><div class="dr-grid-cards">${rows.map((d) => dealCard(d, { unread: unread[d.id], team: true, coe: coeFn(d) })).join('')}</div></div>`
-    : (filtered ? '<p class="dr-muted">No deals match.</p>' : emptyDeals(user))}</section>`,
+    : (filtered ? '<p class="dr-muted">No deals match.</p>' : (view === 'archived' ? '<p class="dr-muted">No closed deals yet.</p>' : emptyDeals(user)))}</section>`,
   });
 }
 

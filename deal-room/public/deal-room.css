@@ -214,3 +214,8 @@ textarea.dr-input { resize: vertical; min-height: 84px; }
 .dr-team-reminder ul { margin: 0; padding-left: 1.1rem; }
 .dr-team-reminder li { margin: .25rem 0; }
 .dr-team-reminder code { color: var(--gold-light); }
+
+/* Active / Closed-Archived tabs */
+.dr-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+.dr-tab { padding: .5rem 1rem; border: 2px solid var(--gold); color: var(--gold); text-decoration: none; font-weight: 700; font-size: .9rem; }
+.dr-tab:hover, .dr-tab.is-active { background: var(--gold); color: #0A0A0A; }
