@@ -51,6 +51,15 @@ function botRouter(ctx) {
     }
   });
 
+  r.post('/slack/backfill-channels', async (req, res) => {
+    try { const result = await domain.backfillSlackChannels(); await domain.audit('bot', { path: req.path, result }, 'ok'); res.json({ ok: true, ...result }); }
+    catch (e) { console.error('[deal-room] slack backfill failed:', e.message); res.status(500).json({ error: 'Backfill failed' }); }
+  });
+  r.post('/slack/archive-sweep', async (req, res) => {
+    try { const result = await domain.archiveSlackSweep(); await domain.audit('bot', { path: req.path, result }, 'ok'); res.json({ ok: true, ...result }); }
+    catch (e) { console.error('[deal-room] slack archive sweep failed:', e.message); res.status(500).json({ error: 'Archive sweep failed' }); }
+  });
+
   r.post('/deals/:id/daily-report', async (req, res) => {
     const deal = await loadDeal(req, res); if (!deal) return;
     const body = req.body && typeof req.body === 'object' ? req.body : {};

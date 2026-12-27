@@ -207,6 +207,7 @@ function ghlRouter(ctx) {
         assigned_dispo_rep_email: n.assigned_dispo_rep_email, assigned_dispo_rep_name: n.assigned_dispo_rep_name, dsm_crm_phone: n.dsm_crm_phone,
         drive_folder_url: n.drive_folder_url, _updated_by: 'ghl',
       }, { partner: { email: n.email, name: n.name, phone: n.phone, ghl_contact_id: n.contact_id } });
+      await domain.syncSlackForDeal(deal);
       const tcChanged = await domain.syncMilestonesFromGhl(deal, extractMilestones(payload));
       await domain.audit('ghl', payload, created ? 'created' : 'updated');
       if (created && config.sendWelcome) auth.requestLink(partner.email, { welcome: true }).catch((e) => console.error('[deal-room] welcome failed:', e.message));

@@ -88,6 +88,72 @@ function createDomain({ db, config, mailer, slack }) {
   /** closed_at to store when a deal's stage is set: keep the first close time, clear it on return to an active stage. */
   const closedAtFor = (stage, currentClosedAt, now) => (isClosedStage(stage) ? (currentClosedAt || now) : null);
 
+  /** Closed & Funded only (Terminated / Dead never archive their Slack channel). */
+  const isClosedFunded = (stage) => /^\s*closed\s*(&|and)?\s*funded\s*$/i.test(String(stage || ''));
+  const SLACK_ARCHIVE_AFTER_MS = 10 * 24 * 3600 * 1000;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  /** Best-effort, never throws: active deals get their channel created (or the team re-invited so a newly assigned DSM is added). */
+  async function syncSlackForDeal(deal) {
+    try {
+      if (!deal || !slack || !slack.enabled() || isClosedStage(deal.stage)) return;
+      const fresh = (await db.query('SELECT * FROM deals WHERE id = ?', [deal.id]))[0] || deal;
+      if (fresh.slack_channel_id) await slack.ensureChannelMembers(fresh.slack_channel_id, fresh);
+      else await slack.ensureChannel(db, fresh);
+    } catch (e) { console.warn('[deal-room] slack sync failed:', e.message); }
+  }
+
+  /** Create channels for every active deal that has none. Sequential with a delay for Slack rate limits. Idempotent. */
+  async function backfillSlackChannels({ delayMs = 1200 } = {}) {
+    const out = { checked: 0, created: 0, failed: 0 };
+    if (!slack || !slack.enabled()) return { ...out, skipped: 'slack disabled' };
+    const rows = (await db.query('SELECT * FROM deals WHERE slack_channel_id IS NULL ORDER BY created_at')).filter((d) => !isClosedStage(d.stage));
+    for (let i = 0; i < rows.length; i++) {
+      out.checked += 1;
+      try {
+        // eslint-disable-next-line no-await-in-loop
+        const id = await slack.ensureChannel(db, rows[i]);
+        if (id) out.created += 1; else out.failed += 1;
+      } catch (e) { out.failed += 1; console.warn('[deal-room] slack backfill failed:', e.message); }
+      // eslint-disable-next-line no-await-in-loop
+      if (delayMs && i < rows.length - 1) await sleep(delayMs);
+    }
+    if (out.checked) console.log('[deal-room] slack backfill:', JSON.stringify(out));
+    return out;
+  }
+
+  /** Archive channels of deals Closed & Funded 10+ days ago. Terminated / Dead are never archived. */
+  async function archiveSlackSweep({ nowMs = Date.now(), delayMs = 1200 } = {}) {
+    const out = { checked: 0, archived: 0, failed: 0 };
+    if (!slack || !slack.enabled()) return { ...out, skipped: 'slack disabled' };
+    const rows = (await db.query('SELECT * FROM deals WHERE slack_channel_id IS NOT NULL AND slack_archived_at IS NULL AND closed_at IS NOT NULL'))
+      .filter((d) => isClosedFunded(d.stage) && nowMs - Date.parse(d.closed_at) >= SLACK_ARCHIVE_AFTER_MS);
+    for (let i = 0; i < rows.length; i++) {
+      out.checked += 1;
+      // eslint-disable-next-line no-await-in-loop
+      const r = await slack.archiveChannel(rows[i].slack_channel_id, 'This deal closed 10 days ago \u2014 archiving this channel to keep Slack clean. All message history stays searchable.');
+      if (r.archived) {
+        // eslint-disable-next-line no-await-in-loop
+        await db.run('UPDATE deals SET slack_archived_at = ? WHERE id = ?', [new Date(nowMs).toISOString(), rows[i].id]);
+        out.archived += 1;
+      } else out.failed += 1;
+      // eslint-disable-next-line no-await-in-loop
+      if (delayMs && i < rows.length - 1) await sleep(delayMs);
+    }
+    if (out.checked) console.log('[deal-room] slack archive sweep:', JSON.stringify(out));
+    return out;
+  }
+
+  /** Called once from the real server entry point (never in tests): backfill ~10s after boot, sweep ~15s after boot then every 6h. */
+  function startSlackJobs({ backfillDelayMs = 10000, sweepEveryMs = 6 * 3600 * 1000 } = {}) {
+    const run = (fn, label) => fn().catch((e) => console.warn(`[deal-room] slack ${label} failed:`, e.message));
+    const t1 = setTimeout(() => run(backfillSlackChannels, 'backfill'), backfillDelayMs);
+    const t2 = setTimeout(() => run(archiveSlackSweep, 'archive sweep'), backfillDelayMs + 5000);
+    const t3 = setInterval(() => run(archiveSlackSweep, 'archive sweep'), sweepEveryMs);
+    [t1, t2, t3].forEach((t) => t.unref && t.unref());
+    return () => { clearTimeout(t1); clearTimeout(t2); clearInterval(t3); };
+  }
+
   const DEAL_FIELDS = ['stage', 'ghl_pipeline_id', 'property_address', 'city_state', 'exit_type', 'seller_coe_date', 'jv_buyer_coe_date',
     'is_foreclosure', 'title_opened_date', 'assigned_realtor', 'drive_folder_url', 'slack_channel_id', 'assigned_dispo_rep_email', 'assigned_dispo_rep_name', 'dsm_crm_phone', 'in_escrow'];
 
@@ -108,7 +174,7 @@ function createDomain({ db, config, mailer, slack }) {
             vals.push(BOOL_FIELDS.has(k) ? (fields[k] ? 1 : 0) : (k === 'assigned_dispo_rep_email' ? U.normEmail(fields[k]) : fields[k]));
           }
         }
-        if (fields.stage !== undefined && fields.stage !== null && fields.stage !== '') { sets.push('closed_at = ?'); vals.push(closedAtFor(fields.stage, deal.closed_at, now)); }
+        if (fields.stage !== undefined && fields.stage !== null && fields.stage !== '') { sets.push('closed_at = ?'); vals.push(closedAtFor(fields.stage, deal.closed_at, now)); if (!isClosedFunded(fields.stage)) sets.push('slack_archived_at = NULL'); }
         await d.run(`UPDATE deals SET ${sets.join(', ')} WHERE id = ?`, [...vals, deal.id]);
         deal = (await d.query('SELECT * FROM deals WHERE id = ?', [deal.id]))[0];
         return { deal, partner: p, created: false };
@@ -583,6 +649,7 @@ function createDomain({ db, config, mailer, slack }) {
         if (Object.prototype.hasOwnProperty.call(body.deal, 'stage')) {
           const cur = (await d.query('SELECT closed_at FROM deals WHERE id = ?', [deal.id]))[0];
           sets.push('closed_at = ?'); vals.push(closedAtFor(body.deal.stage, cur && cur.closed_at, U.nowIso()));
+          if (!isClosedFunded(body.deal.stage)) sets.push('slack_archived_at = NULL');
         }
         if (sets.length) await d.run(`UPDATE deals SET ${sets.join(', ')}, updated_at = ? WHERE id = ?`, [...vals, U.nowIso(), deal.id]);
       }
@@ -597,6 +664,7 @@ function createDomain({ db, config, mailer, slack }) {
       if (messageRow.visibility === 'public_to_jv') notifyJv(deal, 'New message');
     }
     bus.emit('deal:' + deal.id, { type: 'update' });
+    if (body.deal !== undefined) await syncSlackForDeal(deal);
     return { message: messageRow };
   }
 
@@ -610,7 +678,7 @@ function createDomain({ db, config, mailer, slack }) {
 
   return {
     db, bus, HttpError, COUNTERS, MILESTONES, MILESTONE_STATUSES, SENDER_ROLES,
-    isClosedStage, isArchivedDeal, splitArchived, upsertPartner, upsertDeal, findDealByRef, getDealForUser, listDealsForUser, distinctStages, distinctReps, scopeFor, deriveStatus, masterSummary, filterMaster, sortMaster, EXIT_TYPES, coeInfo, getStats, getStatsForRole, withTotal, setMilestone,
+    isClosedStage, isClosedFunded, syncSlackForDeal, backfillSlackChannels, archiveSlackSweep, startSlackJobs, isArchivedDeal, splitArchived, upsertPartner, upsertDeal, findDealByRef, getDealForUser, listDealsForUser, distinctStages, distinctReps, scopeFor, deriveStatus, masterSummary, filterMaster, sortMaster, EXIT_TYPES, coeInfo, getStats, getStatsForRole, withTotal, setMilestone,
     saveDailyReport, setReportPublished, listReports, recomputeCumulative, listMilestones, updateMilestone, syncMilestonesFromGhl,
     listMessages, addMessage, markRead, unreadCounts, snapshot, notifyTeam, teamRecipients, notifyJv, applyBotUpdate, audit, slack,
   };

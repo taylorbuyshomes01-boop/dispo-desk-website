@@ -84,6 +84,19 @@ function createSlack(config, opts = {}) {
     return null;
   }
 
+  /** Post a farewell note then archive the channel. Never throws. Returns { archived, error }. archived is true for ok / already_archived. */
+  async function archiveChannel(channelId, text) {
+    try {
+      if (!enabled()) return { archived: false, error: 'disabled' };
+      try { await api('chat.postMessage', { channel: channelId, text }); } catch (e) { console.warn('[deal-room] slack archive notice failed:', e.message); }
+      const res = await api('conversations.archive', { channel: channelId });
+      if (res.ok || res.error === 'already_archived') return { archived: true, error: res.ok ? null : res.error };
+      if (res.error === 'missing_scope') console.warn('[deal-room] slack archive needs the groups:write scope (missing_scope)');
+      else console.warn('[deal-room] slack archive failed:', res.error);
+      return { archived: false, error: res.error };
+    } catch (e) { console.warn('[deal-room] slack archive error:', e.message); return { archived: false, error: e.message }; }
+  }
+
   /** Mirror a JV partner's post into the deal's Slack channel. Never throws. */
   async function mirrorJvMessage(db, deal, partner, message) {
     try {
@@ -109,6 +122,6 @@ function createSlack(config, opts = {}) {
     const expected = 'v0=' + crypto.createHmac('sha256', config.slackSigningSecret).update(base).digest('hex');
     return safeEqual(expected, String(signature));
   }
-  return { enabled, mirrorJvMessage, ensureChannel, ensureChannelMembers, convertMentions, inviteIds, verifySignature };
+  return { enabled, mirrorJvMessage, ensureChannel, ensureChannelMembers, archiveChannel, convertMentions, inviteIds, verifySignature };
 }
 module.exports = { createSlack };

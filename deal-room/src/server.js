@@ -65,5 +65,6 @@ if (require.main === module) {
   (async () => {
     const { app, ctx } = await createApp();
     app.listen(ctx.config.port, () => console.log(`Dispo Desk server listening on :${ctx.config.port} (site root: ${ctx.config.siteRoot})`));
+    ctx.domain.startSlackJobs();
   })().catch((e) => { console.error(e); process.exit(1); });
 }
