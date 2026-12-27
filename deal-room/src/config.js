@@ -49,6 +49,19 @@ function loadConfig(env = process.env) {
     slackBotToken: env.SLACK_BOT_TOKEN || '',
     slackSigningSecret: env.SLACK_SIGNING_SECRET || '',
     slackAutoCreate: env.SLACK_AUTO_CREATE_CHANNELS === 'true',
+    // Slack team roster. Always invited to every #deal-<address> channel (Joey's ID also gives the Grok bots access).
+    // Override with SLACK_ALWAYS_INVITE_IDS="U1,U2" and SLACK_REP_USER_MAP="email:U1,email:U2".
+    slackAlwaysInviteIds: env.SLACK_ALWAYS_INVITE_IDS
+      ? env.SLACK_ALWAYS_INVITE_IDS.split(',').map((x) => x.trim()).filter(Boolean)
+      : ['U08SHBCRW15', 'U0BKC3YF1TL', 'U0CV7SCJ908', 'U0B1J6M824T'],
+    slackRepUserMap: env.SLACK_REP_USER_MAP
+      ? Object.fromEntries(env.SLACK_REP_USER_MAP.split(',').map((p) => p.split(':').map((x) => x.trim())).filter((p) => p[0] && p[1]).map(([e, id]) => [e.toLowerCase(), id]))
+      : {
+        'saadehmo@gmail.com': 'U0AV63PBAHK',
+        'taylorbuyshomes01@gmail.com': 'U0B7KT6QZPB',
+        'kevin4stevens@gmail.com': 'U0B8KKGGT7D',
+        'joey@lschomeinvestments.org': 'U08SHBCRW15',
+      },
     resendKey: env.RESEND_API_KEY || '',
     smtp: { host: env.SMTP_HOST || '', port: parseInt(env.SMTP_PORT || '587', 10), user: env.SMTP_USER || '', pass: env.SMTP_PASS || '' },
     emailFrom: env.EMAIL_FROM || 'Dispo Desk Deal Room <team@lschomeinvestments.org>',
@@ -56,6 +69,8 @@ function loadConfig(env = process.env) {
     repEmails,
     teamRoles,
     teamNotifyEmail: env.TEAM_NOTIFY_EMAIL || 'team@lschomeinvestments.org',
+    novationNotifyEmail: env.NOVATION_NOTIFY_EMAIL || 'team@lschomeinvestments.org',
+    cashNotifyEmail: env.CASH_NOTIFY_EMAIL || 'dispo@lschomeinvestments.org',
     sendWelcome: env.DEAL_ROOM_SEND_WELCOME === 'true',
     baseUrl: (env.APP_BASE_URL || `http://localhost:${port}`).replace(/\/+$/, ''),
     canonicalHost: env.CANONICAL_HOST || 'www.godispodesk.com',

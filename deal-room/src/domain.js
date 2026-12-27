@@ -464,13 +464,28 @@ function createDomain({ db, config, mailer, slack }) {
   const channels = [{ name: 'email', send: (to, subject, text) => mailer.send({ to, subject, text }) }];
   async function notify(to, subject, text) { for (const ch of channels) await ch.send(to, subject, text); }
 
+  /** Recipients for a team alert: novations -> novation inbox; every other exit -> dispo inbox; plus the assigned DSM. Deduplicated. */
+  function teamRecipients(deal) {
+    const list = [deal.exit_type === 'novation' ? config.novationNotifyEmail : config.cashNotifyEmail];
+    if (deal.assigned_dispo_rep_email) list.push(deal.assigned_dispo_rep_email);
+    const seen = new Set();
+    return list.map((e) => String(e || '').trim()).filter((e) => {
+      const k = e.toLowerCase();
+      if (!e || seen.has(k)) return false;
+      seen.add(k); return true;
+    });
+  }
   async function notifyTeam(deal, what) {
-    try {
-      if (!(await throttleOk(deal.id, config.teamNotifyEmail))) return false;
-      await notify(config.teamNotifyEmail, `Deal Room: ${what} on ${deal.property_address}`,
-        `${what} on ${deal.property_address}.\n\nOpen: ${config.baseUrl}/deal-room/${deal.slug}\n`);
-      return true;
-    } catch (e) { console.error('[deal-room] notifyTeam failed:', e.message); return false; }
+    let sent = false;
+    for (const to of teamRecipients(deal)) {
+      try {
+        if (!(await throttleOk(deal.id, to))) continue;
+        await notify(to, `Deal Room: ${what} on ${deal.property_address}`,
+          `${what} on ${deal.property_address}.\n\nOpen: ${config.baseUrl}/deal-room/${deal.slug}\n`);
+        sent = true;
+      } catch (e) { console.error('[deal-room] notifyTeam failed for', to + ':', e.message); }
+    }
+    return sent;
   }
   async function notifyJv(deal, what) {
     try {
@@ -557,7 +572,7 @@ function createDomain({ db, config, mailer, slack }) {
     db, bus, HttpError, COUNTERS, MILESTONES, MILESTONE_STATUSES, SENDER_ROLES,
     upsertPartner, upsertDeal, findDealByRef, getDealForUser, listDealsForUser, distinctStages, distinctReps, scopeFor, deriveStatus, masterSummary, filterMaster, sortMaster, EXIT_TYPES, coeInfo, getStats, getStatsForRole, withTotal, setMilestone,
     saveDailyReport, setReportPublished, listReports, recomputeCumulative, listMilestones, updateMilestone,
-    listMessages, addMessage, markRead, unreadCounts, snapshot, notifyTeam, notifyJv, applyBotUpdate, audit, slack,
+    listMessages, addMessage, markRead, unreadCounts, snapshot, notifyTeam, teamRecipients, notifyJv, applyBotUpdate, audit, slack,
   };
 }
 
