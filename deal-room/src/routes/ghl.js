@@ -50,6 +50,60 @@ function customFieldById(payload, id) {
   }
   return undefined;
 }
+/** GHL "TC Milestone" opportunity custom fields -> Deal Room tc_milestones keys. */
+const TC_FIELDS = {
+  jv_agreement: { field: 'tc_1_signed_jv_agreement_paperwork', id: 'OuEoV46cOJV24DqBpntM' },
+  seller_intro: { field: 'tc_2_2448h_seller_intro_call_complete', id: '8DG7RPzla5ksmt2kH5uO' },
+  title_opened: { field: 'tc_3_title_opened_day_4_foreclosure', id: 'E4hgMEb1DFjVkJuRvQrY' },
+  seller_info_sheet: { field: 'tc_4_seller_info_sheet_returned', id: 'FZql7QC8UlTuyKUhelNl' },
+  alta_payoffs: { field: 'tc_5_alta_payoffs_hoa_liens_ordered', id: '0h7yjYzogTi0wDKYpbzj' },
+  prep_photos_mls: { field: 'tc_6_prep_photos_mls_marketing_live', id: 'I8f52JFmKv0WXqmGlXLc' },
+  buyer_contract: { field: 'tc_7_retail_cash_buyer_under_contract', id: 'KVu5KHmfkdaQPjNRvHrL' },
+  clear_to_close: { field: 'tc_8_final_settlement_clear_to_close', id: 'Edfxwvl34bu1ZXvrzrm4' },
+};
+const MILESTONE_VALUES = ['pending', 'in_progress', 'complete', 'blocked'];
+/** 'In Progress' / 'in-progress' -> 'in_progress'; anything unrecognised (or blank) -> undefined. */
+function normMilestoneStatus(v) {
+  if (v === undefined || v === null || typeof v === 'object') return undefined;
+  const t = String(v).trim().toLowerCase().replace(/[\s-]+/g, '_');
+  return MILESTONE_VALUES.includes(t) ? t : undefined;
+}
+const slugKey = (s) => String(s || '').toLowerCase().replace(/^opportunity\./, '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+/** Pull milestone statuses out of a webhook payload: by key (top level, customData, opportunity, customFields object), by field id, or by label. */
+function extractMilestones(payload) {
+  const out = {};
+  const containers = [payload, payload.customData, payload.custom_data, payload.opportunity, payload.customFields, payload.custom_fields,
+    payload.opportunity && payload.opportunity.customFields].filter((c) => c && typeof c === 'object' && !Array.isArray(c));
+  const lists = [payload.customFields, payload.custom_fields, payload.customData, payload.opportunity && payload.opportunity.customFields,
+    payload.opportunity && payload.opportunity.custom_fields].filter(Array.isArray);
+  for (const [key, def] of Object.entries(TC_FIELDS)) {
+    const names = [def.field, 'opportunity.' + def.field, def.id].map(slugKey);
+    const labelPrefix = def.field.split('_').slice(0, 2).join('_'); // e.g. tc_1
+    let val;
+    for (const c of containers) {
+      for (const [k, v] of Object.entries(c)) {
+        const sk = slugKey(k);
+        if ((names.includes(sk) || sk === def.id.toLowerCase()) && normMilestoneStatus(v)) { val = v; break; }
+      }
+      if (val !== undefined) break;
+    }
+    if (val === undefined) {
+      for (const list of lists) {
+        const hit = list.find((f) => {
+          if (!f || typeof f !== 'object') return false;
+          if ([f.id, f.field_id, f.fieldId].includes(def.id)) return true;
+          const labels = [f.key, f.fieldKey, f.field_key, f.name, f.label, f.fieldName].filter(Boolean).map(slugKey);
+          return labels.includes(slugKey(def.field)) || labels.some((l) => l.startsWith(labelPrefix + '_') && l.replace(/_/g, '') === slugKey(def.field).replace(/_/g, ''));
+        });
+        const hv = hit && (hit.fieldValue !== undefined ? hit.fieldValue : (hit.value !== undefined ? hit.value : hit.field_value));
+        if (normMilestoneStatus(hv)) { val = hv; break; }
+      }
+    }
+    const st = normMilestoneStatus(val);
+    if (st) out[key] = st;
+  }
+  return out;
+}
 function toDate(v) {
   if (!v) return undefined;
   const s = String(v).trim();
@@ -153,9 +207,10 @@ function ghlRouter(ctx) {
         assigned_dispo_rep_email: n.assigned_dispo_rep_email, assigned_dispo_rep_name: n.assigned_dispo_rep_name, dsm_crm_phone: n.dsm_crm_phone,
         drive_folder_url: n.drive_folder_url, _updated_by: 'ghl',
       }, { partner: { email: n.email, name: n.name, phone: n.phone, ghl_contact_id: n.contact_id } });
+      const tcChanged = await domain.syncMilestonesFromGhl(deal, extractMilestones(payload));
       await domain.audit('ghl', payload, created ? 'created' : 'updated');
       if (created && config.sendWelcome) auth.requestLink(partner.email, { welcome: true }).catch((e) => console.error('[deal-room] welcome failed:', e.message));
-      return res.status(created ? 201 : 200).json({ ok: true, created, deal: { id: deal.id, slug: deal.slug, stage: deal.stage, exit_type: deal.exit_type } });
+      return res.status(created ? 201 : 200).json({ ok: true, created, milestones_updated: tcChanged, deal: { id: deal.id, slug: deal.slug, stage: deal.stage, exit_type: deal.exit_type } });
     } catch (e) {
       console.error('[deal-room] ghl sync failed:', e.message);
       await domain.audit('ghl', payload, 'error');
@@ -164,4 +219,4 @@ function ghlRouter(ctx) {
   });
   return r;
 }
-module.exports = { ghlRouter, normalize, parseExit, DEFAULT_MAP };
+module.exports = { ghlRouter, normalize, extractMilestones, normMilestoneStatus, TC_FIELDS, parseExit, DEFAULT_MAP };

@@ -401,6 +401,25 @@ function createDomain({ db, config, mailer, slack }) {
       [status !== undefined ? status : m.status, notes !== undefined ? String(notes).slice(0, 1000) : m.notes, by, U.nowIso(), m.id]);
   }
 
+  /** GHL sync: apply non-blank statuses only; notes untouched; no write unless the status actually changed. Returns changed keys. */
+  async function syncMilestonesFromGhl(deal, statuses) {
+    const changed = [];
+    const entries = Object.entries(statuses || {}).filter(([k, v]) => MILESTONES.some(([mk]) => mk === k) && MILESTONE_STATUSES.includes(v));
+    if (!entries.length) return changed;
+    await db.tx(async (d) => {
+      for (const [key, status] of entries) {
+        // eslint-disable-next-line no-await-in-loop
+        const m = (await d.query('SELECT * FROM tc_milestones WHERE deal_id = ? AND key = ?', [deal.id, key]))[0];
+        if (!m || m.status === status) continue;
+        // eslint-disable-next-line no-await-in-loop
+        await d.run('UPDATE tc_milestones SET status = ?, updated_by = ?, updated_at = ? WHERE id = ?', [status, 'ghl-sync', U.nowIso(), m.id]);
+        changed.push(key);
+      }
+    });
+    if (changed.length) { await db.run('UPDATE deals SET updated_at = ? WHERE id = ?', [U.nowIso(), deal.id]); bus.emit('deal:' + deal.id, { type: 'update' }); }
+    return changed;
+  }
+
   /** Admin UI: set one milestone's status/notes (same validation as the bot API). */
   async function setMilestone(deal, key, { status, notes }, by) {
     await db.tx(async (d) => { await updateMilestone(d, deal.id, { key, status, notes }, by); });
@@ -592,7 +611,7 @@ function createDomain({ db, config, mailer, slack }) {
   return {
     db, bus, HttpError, COUNTERS, MILESTONES, MILESTONE_STATUSES, SENDER_ROLES,
     isClosedStage, isArchivedDeal, splitArchived, upsertPartner, upsertDeal, findDealByRef, getDealForUser, listDealsForUser, distinctStages, distinctReps, scopeFor, deriveStatus, masterSummary, filterMaster, sortMaster, EXIT_TYPES, coeInfo, getStats, getStatsForRole, withTotal, setMilestone,
-    saveDailyReport, setReportPublished, listReports, recomputeCumulative, listMilestones, updateMilestone,
+    saveDailyReport, setReportPublished, listReports, recomputeCumulative, listMilestones, updateMilestone, syncMilestonesFromGhl,
     listMessages, addMessage, markRead, unreadCounts, snapshot, notifyTeam, teamRecipients, notifyJv, applyBotUpdate, audit, slack,
   };
 }
