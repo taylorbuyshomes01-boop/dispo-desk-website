@@ -99,7 +99,7 @@ pdf(
     related=[
         ("How to JV a Novation", "The full web version of this playbook with every step.", "/how-to-jv-a-novation"),
         ("Novations Hub", "Everything on novations for wholesalers and realtors.", "/novations"),
-        ("JV Splits Explained", "How the 50/50 and 60/40 splits work.", "/jv/splits"),
+        ("JV Splits Explained", "How the 60/40 cash and 50/50 splits work.", "/jv/splits"),
         ("JV Agreement Overview", "What goes into a wholesale JV agreement.", "/jv/agreement"),
     ],
 )
@@ -382,7 +382,7 @@ HUB_BODY = '''<p>Everything on this page is free. Dispo Desk built these resourc
 <p>Run the math before you promise a seller or a buyer anything.</p>
 ''' + cards([
     ("Wholesaler Calculators", "MAO, assignment fee, flip, rental and novation calculators in one place, so you can compare exits side by side.", "/calculators", "Open calculators &rarr;"),
-    ("JV Split Calculator", "See your net payout under the 50/50 non-exclusive, 60/40 exclusive and 50/50 creative JV splits.", "/resources/jv-split-calculator", "Open calculator &rarr;"),
+    ("JV Split Calculator", "See your net payout under the 60/40 cash, 50/50 cash and 50/50 novation / Sub2 JV splits.", "/resources/jv-split-calculator", "Open calculator &rarr;"),
     ("Market Report", "A current look at market conditions to sanity-check your comps and your timeline.", "/market-report", "View report &rarr;"),
     ("Comp My Deal", "Send us a property and get a second set of eyes on your comp set and numbers.", "/comp-my-deal", "Comp a deal &rarr;"),
 ]) + '''
@@ -422,7 +422,7 @@ HUB_BODY = '''<p>Everything on this page is free. Dispo Desk built these resourc
 <p>Understand how a JV with Dispo Desk works before you submit a deal.</p>
 ''' + cards([
     ("JV How It Works", "Step by step from contract upload to closing wire.", "/jv/how-it-works"),
-    ("JV Splits", "The 50/50, 60/40 and creative splits explained.", "/jv/splits"),
+    ("JV Splits", "The 60/40 cash and 50/50 cash and creative splits explained.", "/jv/splits"),
     ("JV Agreement", "What goes into a wholesale JV agreement.", "/jv/agreement"),
     ("JV FAQ", "Answers to common JV dispo questions.", "/jv/faq"),
 ]) + '''

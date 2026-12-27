@@ -2083,6 +2083,8 @@ strong { font-weight: 600; color: var(--white); }
   margin: 0 0.1em;
 }
 
+.split-pct--text { font-size: clamp(2rem, 3.4vw, 2.6rem); padding-top: 0.6rem; }
+
 .split-type {
   font-family: 'Oswald', sans-serif;
   font-size: 1.05rem;
