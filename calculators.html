@@ -6,7 +6,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com https://*.googletagmanager.com; script-src 'self' https://www.googletagmanager.com; connect-src https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com;">
+        content="default-src 'self'; frame-src https://www.youtube-nocookie.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com https://*.googletagmanager.com; script-src 'self' https://www.googletagmanager.com; connect-src https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com;">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="description" content="Free deal calculators for wholesalers: MAO, assignment fee, flip, rental, wholetail and novation. Run your numbers, then submit your deal for JV.">
   <meta name="keywords" content="wholesaler calculator, MAO calculator, assignment fee calculator, flip calculator, rental calculator, BRRRR calculator, wholetail calculator, novation calculator, subject-to calculator, creative finance calculator, seller finance calculator, ARV calculator, cash on cash return calculator">
@@ -169,6 +169,20 @@
         "Real estate novations",
         "Creative finance"
       ]
+    },
+    {
+      "@type": "VideoObject",
+      "@id": "https://www.godispodesk.com/calculators#video-x3z2yTTFELE",
+      "name": "How to Use the Free Dispo Desk Wholesaler Deal Calculator",
+      "description": "Foxy & Dakota walk a real deal through every tab of the free Dispo Desk Wholesaler Deal Calculator, step by step with circled callouts.",
+      "thumbnailUrl": "https://www.godispodesk.com/images/yt/x3z2yTTFELE.webp",
+      "uploadDate": "2026-12-27T22:25:25-08:00",
+      "duration": "PT6M46S",
+      "embedUrl": "https://www.youtube-nocookie.com/embed/x3z2yTTFELE",
+      "contentUrl": "https://www.youtube.com/watch?v=x3z2yTTFELE",
+      "publisher": {
+        "@id": "https://www.godispodesk.com/#organization"
+      }
     }
   ]
 }
@@ -177,7 +191,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/styles.css?v=93">
-  <link rel="stylesheet" href="/css/calculators.css?v=48">
+  <link rel="stylesheet" href="/css/calculators.css?v=49">
   <script src="/js/site-config.js?v=1"></script>
   <script src="/js/analytics.js?v=1" defer></script>
 </head>
@@ -250,6 +264,19 @@
         <a class="calc-button calc-button-quiet" href="/resources">Free guides, checklists &amp; templates</a>
         <a class="calc-button calc-button-quiet" href="/novations">Novation guide</a>
       </p>
+    </section>
+
+    <section class="calc-walkthrough" aria-label="Calculator video walkthrough">
+      <button type="button" class="calc-walkthrough-thumb" data-walkthrough-open aria-label="Play the calculator walkthrough video">
+        <img src="/images/yt/x3z2yTTFELE.webp" width="1280" height="720" alt="Foxy and Dakota calculator walkthrough video thumbnail" loading="lazy" decoding="async">
+        <span class="calc-walkthrough-play" aria-hidden="true">&#9654;</span>
+      </button>
+      <div class="calc-walkthrough-copy">
+        <p class="calc-walkthrough-eyebrow">New here? Watch the walkthrough</p>
+        <p class="calc-walkthrough-title">Foxy &amp; Dakota walk a real deal through every tab</p>
+        <p class="calc-walkthrough-sub">6:45 &middot; Step-by-step with circled callouts</p>
+      </div>
+      <button type="button" class="calc-button calc-button-primary calc-walkthrough-btn" data-walkthrough-open>&#9654; Watch Walkthrough</button>
     </section>
 
     <nav class="calc-tabs" aria-label="Choose a calculator" role="tablist">
@@ -1133,7 +1160,22 @@
     </section>
   </main>
 
-  <script src="/js/calculators.js?v=139"></script>
+  <div class="calc-video-modal" id="walkthrough-modal" role="dialog" aria-modal="true" aria-labelledby="walkthrough-modal-title" hidden>
+    <div class="calc-video-backdrop" data-walkthrough-close></div>
+    <div class="calc-video-dialog">
+      <div class="calc-video-head">
+        <p class="calc-video-title" id="walkthrough-modal-title">Calculator Walkthrough: Foxy &amp; Dakota</p>
+        <button type="button" class="calc-video-close" data-walkthrough-close aria-label="Close video">&#10005;</button>
+      </div>
+      <div class="calc-video-frame" id="walkthrough-frame"></div>
+      <div class="calc-video-footer">
+        <a class="calc-button calc-button-primary" href="/comp-my-deal">Second Eyes: Comp Portal &rarr;</a>
+        <a class="calc-button calc-button-outline" href="/jv">Submit Locked Deal (JV) &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/calculators.js?v=140"></script>
   <script src="/js/arv-calculator.js?v=9"></script>
   <script src="/js/promo-popup.js?v=6" defer></script>
 </body>

@@ -3280,3 +3280,50 @@
   const validStrategy = ['compare', 'reference', 'arv', ...Object.keys(strategies)].includes(initialStrategy);
   selectStrategy(validStrategy ? initialStrategy : 'compare', false);
 })();
+
+// Walkthrough video lightbox
+(function () {
+  'use strict';
+  const modal = document.getElementById('walkthrough-modal');
+  const frame = document.getElementById('walkthrough-frame');
+  if (!modal || !frame) return;
+  const openers = document.querySelectorAll('[data-walkthrough-open]');
+  let lastFocus = null;
+
+  function open() {
+    lastFocus = document.activeElement;
+    const iframe = document.createElement('iframe');
+    iframe.src = 'https://www.youtube-nocookie.com/embed/x3z2yTTFELE?autoplay=1&rel=0';
+    iframe.title = 'How to Use the Free Dispo Desk Wholesaler Deal Calculator';
+    iframe.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.appendChild(iframe);
+    modal.hidden = false;
+    document.body.classList.add('calc-video-open');
+    modal.querySelector('.calc-video-close').focus();
+  }
+
+  function close() {
+    if (modal.hidden) return;
+    const iframe = frame.querySelector('iframe');
+    if (iframe) { iframe.src = ''; iframe.remove(); }
+    modal.hidden = true;
+    document.body.classList.remove('calc-video-open');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  openers.forEach(function (el) { el.addEventListener('click', open); });
+  modal.querySelectorAll('[data-walkthrough-close]').forEach(function (el) { el.addEventListener('click', close); });
+  document.addEventListener('keydown', function (e) {
+    if (modal.hidden) return;
+    if (e.key === 'Escape') { close(); return; }
+    if (e.key === 'Tab') {
+      const f = Array.from(modal.querySelectorAll('button, a[href], iframe')).filter(function (n) { return !n.disabled; });
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+})();
