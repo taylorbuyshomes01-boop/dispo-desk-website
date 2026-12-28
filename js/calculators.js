@@ -324,6 +324,7 @@
   // ARV, CMV and the Rental repair budget start from the Flip tab (the base) and then run
   // independently: editing them on Rental, Wholetail or Novation never changes the other tabs.
   const independentTabs = ['rental', 'wholetail', 'novation'];
+  const ownFeeTabs = ['rental', 'wholetail', 'novation', 'multifamily'];
   const baseDealValues = { arv: 0, cmv: 0 };
   const tabDealOverrides = { rental: {}, wholetail: {}, novation: {} };
   let rentalRepairOverride = null;
@@ -346,6 +347,7 @@
   let novationFee = 35000;
   let wholetailFee = 5000;
   let rentalFee = 15000;
+  let multifamilyFee = 10000;
   let sharedAssignmentFee = 15000;
   let rentalSnapshot = null;
   const strategySnapshots = {};
@@ -386,7 +388,7 @@
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
   });
-  const assignmentFeeDefaults = { flip: 25000, rental: 15000, wholetail: 5000, novation: 35000 };
+  const assignmentFeeDefaults = { flip: 25000, rental: 15000, wholetail: 5000, novation: 35000, multifamily: 10000 };
   const novationRehabOptions = [
     { value: '5000', label: 'Light - $5,000' },
     { value: '10000', label: 'Medium - $10,000' },
@@ -533,6 +535,8 @@
       assignmentFeeInput.value = String(wholetailFee);
     } else if (strategy === 'novation') {
       assignmentFeeInput.value = String(novationFee);
+    } else if (strategy === 'multifamily') {
+      assignmentFeeInput.value = String(multifamilyFee);
     } else if (!assignmentFeeWasManuallyEdited) {
       assignmentFeeInput.value = String(suggestedFee);
     }
@@ -544,6 +548,8 @@
         ? `Rental fee auto-fills to ${amount(suggestedFee)}. Type any non-negative amount to override it.`
       : strategy === 'novation'
         ? `Novation fee auto-fills to ${amount(suggestedFee)}. Type any non-negative amount to override it.`
+      : strategy === 'multifamily'
+        ? `Multifamily fee auto-fills to ${amount(suggestedFee)} and stays separate from the Flip fee. Type any non-negative amount to override it.`
         : '';
   }
 
@@ -718,7 +724,9 @@
     const collected = annualGross * (1 - options.vacancy / 100);
     const noi = collected * (1 - options.operatingCosts / 100);
     const acquisitionBasis = deal.contract + deal.fee + deal.repairs;
-    const capRate = acquisitionBasis > 0 ? noi / acquisitionBasis * 100 : 0;
+    // Blank ARV or contract price: default rent alone must not produce bogus metrics.
+    const hasDealInputs = deal.arv > 0 && deal.contract > 0;
+    const capRate = hasDealInputs && acquisitionBasis > 0 ? noi / acquisitionBasis * 100 : 0;
     const costRate = (deal.closing + deal.holding) / 100;
     const capValue = options.targetCap > 0 ? noi / (options.targetCap / 100) : 0;
     const capMaxOffer = options.targetCap > 0 ? (capValue - deal.repairs) / (1 + costRate) - deal.fee : 0;
@@ -745,19 +753,19 @@
     const dscrNote = 'NOI divided by yearly loan payments. 1.00x is break-even; lenders usually want 1.20x or higher.';
     const cashInvested = priceAndFee * options.downPayment / 100 + deal.repairs +
       closingAndHolding + buyerAgentFee;
-    const coc = cashInvested > 0 ? annualCashFlow / cashInvested * 100 : 0;
+    const coc = hasDealInputs && cashInvested > 0 ? annualCashFlow / cashInvested * 100 : 0;
     const allInCost = priceAndFee + deal.repairs + closingAndHolding + buyerAgentFee;
-    const rentToAllIn = allInCost > 0 ? options.monthlyRent / allInCost * 100 : 0;
+    const rentToAllIn = hasDealInputs && allInCost > 0 ? options.monthlyRent / allInCost * 100 : 0;
     const rentTargetPercent = `${options.rentTarget}%`;
     const rentStatus = rentToAllIn < 1
       ? 'Below 1% minimum'
       : rentToAllIn < options.rentTarget
         ? `Meets 1% minimum; below ${rentTargetPercent} target`
         : `Meets ${rentTargetPercent} target`;
-    const equity = deal.arv - allInCost;
+    const equity = hasDealInputs ? deal.arv - allInCost : 0;
     const refinanceCash = grossRefinanceProceeds - refinanceCosts - allInCost;
-    const isBrrrr = allInCost > 0 && refinanceCash >= 0;
-    const brrrrResult = allInCost <= 0
+    const isBrrrr = hasDealInputs && allInCost > 0 && refinanceCash >= 0;
+    const brrrrResult = !hasDealInputs || allInCost <= 0
       ? 'Enter ARV and costs to evaluate'
       : isBrrrr
         ? `Yes · ${amount(refinanceCash)} potential cash out`
@@ -776,7 +784,7 @@
     const dscrTargetRentAfter = rentForDebt(refinanceAnnualDebt * 1.2);
     const rentNote = `Total monthly rent across ${units} unit${units === 1 ? '' : 's'}. You enter ${amount(options.monthlyRent * units)}.`;
     const dealChecks = [
-      { label: 'COC Return', value: percent(coc), detail: 'Minimum 10%', qualifies: coc >= 10 },
+      { label: 'COC Return', value: hasDealInputs ? percent(coc) : 'N/A', detail: hasDealInputs ? 'Minimum 10%' : 'Enter ARV and contract price', qualifies: hasDealInputs && coc >= 10 },
       {
         label: 'BRRRR',
         value: brrrrResult,
@@ -785,21 +793,21 @@
       },
       {
         label: 'Equity before BRRRR',
-        value: amount(equity),
-        detail: 'Minimum $10,000 before refinance',
-        qualifies: equity >= 10000
+        value: hasDealInputs ? amount(equity) : 'N/A',
+        detail: hasDealInputs ? 'Minimum $10,000 before refinance' : 'Enter ARV and contract price',
+        qualifies: hasDealInputs && equity >= 10000
       },
       {
         label: 'Rent %',
-        value: `${rentToAllIn.toFixed(2)}%`,
-        detail: rentStatus,
-        qualifies: rentToAllIn >= 1
+        value: hasDealInputs ? `${rentToAllIn.toFixed(2)}%` : 'N/A',
+        detail: hasDealInputs ? rentStatus : 'Enter ARV and contract price',
+        qualifies: hasDealInputs && rentToAllIn >= 1
       },
       {
         label: 'DSCR after refinance',
         value: dscrText(dscrAfter),
         detail: 'Minimum 1.20x (lender standard)',
-        qualifies: dscrAfter !== null && dscrAfter >= 1.2
+        qualifies: hasDealInputs && dscrAfter !== null && dscrAfter >= 1.2
       }
     ];
     const qualifiedChecks = dealChecks.filter((check) => check.qualifies).length;
@@ -808,7 +816,10 @@
     const askWithinCeiling = deal.ask > 0 && maxOffer > 0 && deal.ask <= maxOffer;
     let dealRecommendation;
     let decisionNote;
-    if (qualifiedChecks >= 4) {
+    if (!hasDealInputs) {
+      dealRecommendation = 'KEEP EVALUATING';
+      decisionNote = 'Enter the ARV and the contract price to evaluate this rental. Default rent alone is not enough to judge a deal.';
+    } else if (qualifiedChecks >= 4) {
       dealRecommendation = 'GREAT DEAL';
       decisionNote = `${qualifiedChecks} of 5 rental benchmarks met.`;
     } else if (checksCloseIt) {
@@ -825,6 +836,12 @@
     } else {
       dealRecommendation = 'KEEP EVALUATING';
       decisionNote = `${qualifiedChecks} of 5 benchmarks met. Enter the seller asking price to get a Close It or Kill It decision.`;
+    }
+    // The entered contract price can never beat the seller price ceiling and still read as a Close It.
+    const contractOverCeiling = hasDealInputs && deal.contract > Math.max(0, maxOffer);
+    if (contractOverCeiling && (dealRecommendation === 'GREAT DEAL' || dealRecommendation === 'CLOSE IT')) {
+      dealRecommendation = 'KILL IT';
+      decisionNote = `Your contract price of ${amount(deal.contract)} is ${amount(deal.contract - Math.max(0, maxOffer))} above the seller price ceiling of ${amount(Math.max(0, maxOffer))}. Renegotiate the price down before you close.`;
     }
     const decisionClose = dealRecommendation === 'GREAT DEAL' || dealRecommendation === 'CLOSE IT';
     const decisionModifier = decisionClose
@@ -903,10 +920,10 @@
         swapCeiling: true,
         metricTone: 'gold',
         value: noi,
-        status: capRate >= options.targetCap ? 'At target' : 'Below target',
+        status: !hasDealInputs ? 'Enter deal' : capRate >= options.targetCap ? 'At target' : 'Below target',
         context: `Cap rate ${percent(capRate)}`,
         ceilingLabel: 'Suggested Max Seller Offer',
-        ceiling: Math.max(0, cashBuyerMaxOffer)
+        ceiling: Math.max(0, maxOffer)
       }
     };
   }
@@ -1044,7 +1061,12 @@
       const feeLeft = scenarioResale - sellingCosts - stressBasis - deal.repairs;
       return { label, drop, resale: scenarioResale, sellingCosts, feeLeft, yourNet: feeLeft * shareRate };
     });
-    const payoffGap = sellerPayoff > 0 ? maxPriceCoversPayoff - suggestedSellerNet : 0;
+    // With a contract price entered, check the payoff against the ACTUAL price (less seller closing costs); otherwise against the suggested price.
+    const checksActualPrice = hasContract && sellerPayoff > 0;
+    const actualShortfall = checksActualPrice ? Math.max(0, -sellerNetProceeds) : 0;
+    const payoffGap = sellerPayoff > 0
+      ? (checksActualPrice ? maxPriceCoversPayoff - deal.contract : maxPriceCoversPayoff - suggestedSellerNet)
+      : 0;
     const payoffTooHigh = payoffGap > NOVATION_RENEGOTIATE_MARGIN;
     const payoffTight = payoffGap > 0 && !payoffTooHigh;
     let decision = bufferZone >= 0
@@ -1059,7 +1081,9 @@
       : bufferZone >= -NOVATION_RENEGOTIATE_MARGIN
         ? `Contract price is ${amount(-bufferZone)} over the suggested seller price. Try to bring it down.`
         : `Contract price is ${amount(-bufferZone)} over the suggested seller price.`;
-    if (payoffTooHigh) {
+    if (checksActualPrice && payoffGap > 0) {
+      decisionNote = `Payoff shortfall: at your ${amount(deal.contract)} contract price the seller is short ${amount(actualShortfall)} after closing costs. The price must be at least ${amount(maxPriceCoversPayoff)} to clear the ${amount(sellerPayoff)} payoff.${bufferZone < 0 ? ` The contract is also ${amount(-bufferZone)} over the suggested seller price.` : ''}`;
+    } else if (payoffTooHigh) {
       decisionNote = `The seller's ${amount(sellerPayoff)} payoff needs a contract price of at least ${amount(maxPriceCoversPayoff)}, but the most this deal can pay is ${amount(suggestedSellerNet)}.`;
     } else if (payoffTight) {
       decisionNote += ` The seller's payoff needs a price of at least ${amount(maxPriceCoversPayoff)}, slightly above the suggested ${amount(suggestedSellerNet)}.`;
@@ -1099,10 +1123,14 @@
         [`Holding costs (${percent(deal.holding)} of contract)`, amount(holdingCosts)],
         ...(sellerPayoff > 0 ? [[
           'Seller payoff check',
-          payoffGap <= 0 ? 'Payoff fits' : `Short ${amount(payoffGap)}`,
-          payoffGap <= 0
-            ? `The suggested price (${amount(suggestedSellerNet)}) clears the seller's ${amount(sellerPayoff)} payoff after their closing costs, with ${amount(-payoffGap)} to spare.`
-            : `To clear the ${amount(sellerPayoff)} payoff the seller needs ${amount(maxPriceCoversPayoff)}, but this deal can only pay ${amount(suggestedSellerNet)}. Options: the seller brings cash to closing, the lender accepts less (short sale), or you take a smaller fee.`,
+          payoffGap <= 0 ? 'Payoff fits' : `Short ${amount(checksActualPrice ? actualShortfall : payoffGap)}`,
+          checksActualPrice
+            ? (payoffGap <= 0
+              ? `Your ${amount(deal.contract)} contract price clears the seller's ${amount(sellerPayoff)} payoff after their closing costs (${amount(sellerClosingCosts)}), with ${amount(sellerNetProceeds)} to the seller.`
+              : `Your ${amount(deal.contract)} contract price, less ${amount(sellerClosingCosts)} seller closing costs, leaves the seller short ${amount(actualShortfall)} on the ${amount(sellerPayoff)} payoff. The price must be at least ${amount(maxPriceCoversPayoff)}. Options: the seller brings cash to closing, the lender accepts less (short sale), or you take a smaller fee.`)
+            : (payoffGap <= 0
+              ? `The suggested price (${amount(suggestedSellerNet)}) clears the seller's ${amount(sellerPayoff)} payoff after their closing costs, with ${amount(-payoffGap)} to spare.`
+              : `To clear the ${amount(sellerPayoff)} payoff the seller needs ${amount(maxPriceCoversPayoff)}, but this deal can only pay ${amount(suggestedSellerNet)}. Options: the seller brings cash to closing, the lender accepts less (short sale), or you take a smaller fee.`),
           payoffGap > 0 ? 'is-buffer-zone is-buffer-negative' : 'is-buffer-zone'
         ]] : []),
         [
@@ -2710,6 +2738,15 @@
 
   function renderCompare() {
     const deal = commonValues();
+    const hasAnyDealValue = deal.arv > 0 || deal.cmv > 0 || deal.contract > 0 ||
+      ['rental', 'wholetail', 'novation'].some((tab) => tabDealValue(tab, 'arv') > 0 || tabDealValue(tab, 'cmv') > 0);
+    if (!hasAnyDealValue) {
+      const empty = document.createElement('p');
+      empty.className = 'compare-empty';
+      empty.textContent = 'Enter ARV or CMV above to compare exit strategies.';
+      compareResults.replaceChildren(empty);
+      return;
+    }
     const flipSaved = strategySnapshots.flip || {};
     const flipOptions = {
       targetProfitRate: 15,
@@ -2780,8 +2817,9 @@
     if (['flip', 'wholetail', 'novation'].includes(previousStrategy)) {
       strategySnapshots[previousStrategy] = strategyValues();
     }
-    if (independentTabs.includes(previousStrategy) && strategy !== previousStrategy) {
+    if (ownFeeTabs.includes(previousStrategy) && strategy !== previousStrategy) {
       if (previousStrategy === 'rental') rentalFee = readNumber(assignmentFeeInput);
+      else if (previousStrategy === 'multifamily') multifamilyFee = readNumber(assignmentFeeInput);
       else if (previousStrategy === 'wholetail') wholetailFee = readNumber(assignmentFeeInput);
       else novationFee = readNumber(assignmentFeeInput);
       assignmentFeeInput.value = String(sharedAssignmentFee);
@@ -2862,7 +2900,7 @@
         ? '1st Closing Costs'
         : 'Buyer-side closing costs';
     closingCostGuidance.textContent = strategy === 'novation'
-      ? 'Typical closing-cost breakdown: 2% seller closing costs, 6% realtor fees, and 2% buyer concessions (about 10% total). This field covers the 2% seller closing-cost estimate, applied to contract price.'
+      ? 'Typical closing-cost breakdown: 2% seller closing costs, 6% realtor fees, and 2% buyer concessions (about 10% total). This field covers the 2% seller closing-cost estimate. It is taken off the resale when the suggested seller price is built, and off your contract price in the seller payoff check and Seller walks away with.'
       : strategy === 'rental'
         ? 'Auto-populates at the 2% minimum; enter any rate from 0–10%. Covers buyer- and seller-side closing costs plus the transaction coordinator (TC) fee.'
       : strategy === 'flip'
@@ -2946,6 +2984,7 @@
         if (activeStrategy === 'rental') rentalFee = readNumber(input);
         else if (activeStrategy === 'wholetail') wholetailFee = readNumber(input);
         else if (activeStrategy === 'novation') novationFee = readNumber(input);
+        else if (activeStrategy === 'multifamily') multifamilyFee = readNumber(input);
         else assignmentFeeWasManuallyEdited = true;
       }
       if (input.dataset.common === 'arv' || input.dataset.common === 'cmv') {
@@ -3100,6 +3139,7 @@
     flipRepairWasManuallyEdited = false;
     wholetailFee = 5000;
     rentalFee = 15000;
+    multifamilyFee = 10000;
     sharedAssignmentFee = 15000;
     rentalSnapshot = null;
     Object.keys(strategySnapshots).forEach((key) => { delete strategySnapshots[key]; });

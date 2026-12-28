@@ -2755,3 +2755,5 @@
     font-size: 0.64rem;
   }
 }
+
+.compare-empty { grid-column: 1 / -1; margin: 1.5rem 0; padding: 2rem 1rem; text-align: center; color: var(--calc-muted, #9aa59a); border: 1px dashed rgba(201, 162, 39, 0.35); }
