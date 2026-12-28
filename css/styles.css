@@ -4252,6 +4252,10 @@ input[type="date"].form-input::-webkit-calendar-picker-indicator:hover {
   padding: 0 1.5rem 4.5rem;
   text-align: center;
 }
+.comp-video { margin: 1.25rem auto 1.5rem; max-width: 560px; }
+.comp-video-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border: 1px solid var(--gold); box-shadow: 0 0 20px rgba(201, 162, 39, 0.15); overflow: hidden; }
+.comp-video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.comp-video figcaption { margin-top: 0.5rem; font-size: 0.85rem; color: var(--white); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9); }
 .comp-title {
   font-size: clamp(2.25rem, 6vw, 3.5rem);
   color: var(--white);
