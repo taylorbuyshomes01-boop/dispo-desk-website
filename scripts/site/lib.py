@@ -104,7 +104,7 @@ def nav_html(active):
 {desktop}
           <li><a href="https://dealroom.godispodesk.com/deal-room" class="nav-login">Deal Room Login</a></li>
           <li>
-            <a href="https://discord.gg/CZ5xDYwB8x" target="_blank" rel="noopener noreferrer" class="nav-cta">Join Our Community</a>
+            <a href="https://www.skool.com/dispo-desk-marketplace" target="_blank" rel="noopener noreferrer" class="nav-cta">Join Our Community</a>
           </li>
         </ul>
       </nav>
@@ -117,7 +117,7 @@ def nav_html(active):
     <nav class="nav-mobile" id="nav-mobile" aria-label="Mobile navigation">
 {mobile}
       <a href="https://dealroom.godispodesk.com/deal-room" class="btn btn-outline nav-login-mobile">Deal Room Login</a>
-      <a href="https://discord.gg/CZ5xDYwB8x" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Join Our Community</a>
+      <a href="https://www.skool.com/dispo-desk-marketplace" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Join Our Community</a>
     </nav>
   </header>'''
 
