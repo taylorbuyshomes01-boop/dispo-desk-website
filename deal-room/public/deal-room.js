@@ -1,3 +1,24 @@
+/* Light / Dark theme switch. The saved choice is applied before first paint by the inline <head> script. */
+(function () {
+  var btn = document.getElementById('dr-theme-switch');
+  if (!btn) return;
+  var root = document.documentElement;
+  function current() { return root.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; }
+  function sync() { btn.setAttribute('aria-checked', String(current() === 'dark')); }
+  sync();
+  btn.addEventListener('click', function () {
+    var next = current() === 'dark' ? 'light' : 'dark';
+    root.classList.add('dr-theme-anim');
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('dealroom-theme', next); } catch (e) {}
+    sync();
+    window.setTimeout(function () { root.classList.remove('dr-theme-anim'); }, 260);
+  });
+  window.addEventListener('storage', function (e) {
+    if (e.key === 'dealroom-theme') { root.setAttribute('data-theme', e.newValue === 'light' ? 'light' : 'dark'); sync(); }
+  });
+})();
+
 /* Deal Room chat: Server-Sent Events as a "something changed" signal, with 5s polling fallback.
    All message HTML is rendered (and escaped) on the server; visibility is enforced in the DB query. */
 (function () {

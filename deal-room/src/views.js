@@ -9,11 +9,21 @@ const EXIT_LABEL = { cash: 'Cash', novation: 'Novations', creative: 'Creative', 
 const EXIT_CLASS = { cash: 'dr-badge-green', novation: 'dr-badge-gold', creative: 'dr-badge-creative', wholetail: 'dr-badge-wholetail' };
 const STATUS_LABEL = { complete: 'Complete', in_progress: 'In Progress', pending: 'Pending', blocked: 'Blocked' };
 
+// Runs in <head> before first paint so the saved theme never flashes. Allowed by CSP via its sha256 (see THEME_SCRIPT_HASH).
+const THEME_SCRIPT = "(function(){try{var t=localStorage.getItem('dealroom-theme');document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();";
+const THEME_SCRIPT_HASH = "'sha256-" + require('crypto').createHash('sha256').update(THEME_SCRIPT).digest('base64') + "'";
+const THEME_SWITCH = `<button type="button" class="dr-theme-switch" id="dr-theme-switch" role="switch" aria-checked="true" aria-label="Toggle light or dark mode">
+          <svg class="dr-theme-ico dr-theme-ico-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg class="dr-theme-ico dr-theme-ico-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span class="dr-theme-knob" aria-hidden="true"></span>
+        </button>`;
+
 function layout({ title, body, user, wide }) {
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
+  <script>${THEME_SCRIPT}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -24,7 +34,7 @@ function layout({ title, body, user, wide }) {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/styles.css?v=92">
-  <link rel="stylesheet" href="/deal-room/assets/deal-room.css?v=3">
+  <link rel="stylesheet" href="/deal-room/assets/deal-room.css?v=4">
 </head>
 <body class="dr-body">
   <header class="nav scrolled dr-nav" id="nav">
@@ -34,6 +44,7 @@ function layout({ title, body, user, wide }) {
         <div class="nav-logo-text"><span class="nav-logo-main">Dispo Desk</span><span class="nav-logo-sub">Your Profits Partner</span></div>
       </a>
       <div class="dr-nav-actions">
+        ${THEME_SWITCH}
         ${user ? `<span class="dr-nav-user">${E(user.name || user.email)}${user.tier === 'admin' ? ' · Admin' : user.tier === 'rep' ? ' · DSM' : ''}</span>
         <form method="post" action="/deal-room/logout" class="dr-inline-form"><button class="btn btn-outline btn-sm" type="submit">Log out</button></form>`
     : '<a href="/" class="nav-link">godispodesk.com</a>'}
@@ -46,7 +57,7 @@ ${body}
   <footer class="footer" aria-label="Site footer"><div class="footer-bottom">
     <p class="footer-copy">&copy; 2026 Dispo Desk / LSC Home Investments. Private Deal Room &mdash; Faith guides everything.</p>
   </div></footer>
-  <script src="/deal-room/assets/deal-room.js?v=1" defer></script>
+  <script src="/deal-room/assets/deal-room.js?v=2" defer></script>
 </body>
 </html>`;
 }
@@ -418,4 +429,4 @@ function notFoundPage(user) {
   return layout({ title: 'Not found', user, body: '<section class="dr-narrow"><div class="dr-card"><h1 class="dr-h1">Not found</h1><p class="dr-muted">We could not find that page. <a href="/deal-room">Back to the Deal Room</a>.</p></div></section>' });
 }
 
-module.exports = { layout, loginPage, verifyConfirmPage, partnerList, teamDashboard, dealPage, messageHtml, notFoundPage, ROLE_LABELS };
+module.exports = { THEME_SCRIPT_HASH, layout, loginPage, verifyConfirmPage, partnerList, teamDashboard, dealPage, messageHtml, notFoundPage, ROLE_LABELS };

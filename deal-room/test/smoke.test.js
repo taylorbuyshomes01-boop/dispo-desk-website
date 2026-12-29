@@ -276,7 +276,9 @@ test('Slack events: signature, challenge, dedupe, internal by default, !jv goes 
 test('mobile-first CSS present; no inline styles or scripts in Deal Room pages', async () => {
   const cookie = await login('joey@example.com');
   const html = await (await req('/deal-room/' + seeded.cash.slug, as(cookie))).text();
-  assert.doesNotMatch(html, /\sstyle=/); assert.doesNotMatch(html, /<script(?![^>]*src=)/);
+  // The only inline script allowed is the tiny theme bootstrap in <head> (CSP-allowed by its sha256).
+  const noTheme = html.replace(/<script>\(function\(\)\{try\{var t=localStorage\.getItem\('dealroom-theme'\)[^<]*<\/script>/, '');
+  assert.doesNotMatch(html, /\sstyle=/); assert.doesNotMatch(noTheme, /<script(?![^>]*src=)/);
   const css = await (await req('/deal-room/assets/deal-room.css')).text();
   assert.match(css, /@media \(min-width: 960px\)/);
 });
