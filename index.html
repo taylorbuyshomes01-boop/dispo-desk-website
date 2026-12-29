@@ -6,7 +6,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com https://*.googletagmanager.com; script-src 'self' https://www.googletagmanager.com; connect-src https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com;">
+        content="default-src 'self'; frame-src https://www.youtube-nocookie.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com https://*.googletagmanager.com; script-src 'self' https://www.googletagmanager.com; connect-src https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com;">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="description" content="Dispo Desk is a nationwide JV dispo partner for wholesalers, with free deal calculators and guides, plus novation partnerships for realtors. Submit your deal.">
   <meta name="keywords" content="wholesale JV dispo partner, novation partner for realtors, nationwide JV dispo, wholesale novation, cash assignment, creative finance dispo, free wholesaler calculators">
@@ -24,6 +24,22 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/styles.css?v=95">
+  <link rel="stylesheet" href="/css/yt-facade.css?v=2">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  "@id": "https://www.godispodesk.com/#podcast-z_KsDF4Uspc",
+  "name": "How to Grow a Real Estate Wholesaling Business With JV Partners | Joey Zawacki",
+  "description": "Joey Zawacki on the Real Estate Pros Show: how wholesalers grow their business by partnering with a JV dispo team.",
+  "thumbnailUrl": "https://www.godispodesk.com/images/yt/z_KsDF4Uspc.webp",
+  "uploadDate": "2026-11-16T20:40:08-08:00",
+  "duration": "PT23M13S",
+  "embedUrl": "https://www.youtube-nocookie.com/embed/z_KsDF4Uspc",
+  "contentUrl": "https://www.youtube.com/watch?v=z_KsDF4Uspc",
+  "publisher": { "@id": "https://www.godispodesk.com/#organization" }
+}
+  </script>
   <link rel="prefetch" href="/about" as="document">
   <link rel="prefetch" href="/jv" as="document">
   <link rel="prefetch" href="/partnerships" as="document">
@@ -333,6 +349,26 @@
         </div>
       </div>
     </div>
+
+    <!-- ═══════════════════════ PODCAST ═══════════════════════ -->
+    <section class="section section-dark" id="podcast" aria-labelledby="podcast-heading">
+      <div class="container">
+        <div class="section-header centered fade-up">
+          <div class="section-label-wrap">
+            <span class="section-label">As featured on Real Estate Pros Show</span>
+          </div>
+          <h2 id="podcast-heading">HOW TO GROW A WHOLESALING BUSINESS <span class="text-gold">WITH JV PARTNERS</span></h2>
+          <p class="muted-body">Joey sat down with the Real Estate Pros Show to explain how wholesalers and JV partners can move more deals together, split profits fairly, and stop letting contracts die.</p>
+        </div>
+        <div class="yt-facade-grid yt-facade-single">
+<figure class="yt-facade" data-yt-id="z_KsDF4Uspc" data-yt-title="How to Grow a Real Estate Wholesaling Business With JV Partners | Joey Zawacki"><a class="yt-facade-link" href="https://www.youtube.com/watch?v=z_KsDF4Uspc" aria-label="Play video: How to Grow a Real Estate Wholesaling Business With JV Partners | Joey Zawacki"><img src="/images/yt/z_KsDF4Uspc.webp" width="1280" height="720" alt="Video thumbnail: How to Grow a Real Estate Wholesaling Business With JV Partners | Joey Zawacki" loading="lazy" decoding="async"><span class="yt-play" aria-hidden="true"></span></a><figcaption class="yt-facade-caption">How to Grow a Real Estate Wholesaling Business With JV Partners | Joey Zawacki</figcaption></figure>
+        </div>
+        <div class="podcast-actions">
+          <a class="btn btn-outline" href="https://www.youtube.com/watch?v=z_KsDF4Uspc" target="_blank" rel="noopener">Watch on YouTube</a>
+          <a class="btn btn-primary" href="/jv">Submit a Deal on the JV Partner Page</a>
+        </div>
+      </div>
+    </section>
 
     <!-- ═══════════════════════ WHAT WE DO ═══════════════════════ -->
     <section class="section section-dark" id="services" aria-labelledby="services-heading">
@@ -753,6 +789,7 @@
   </footer>
 
   <script src="/js/main.js?v=63"></script>
+  <script src="/js/yt-facade.js?v=1" defer></script>
   <script src="/js/promo-popup.js?v=6" defer></script>
 </body>
 </html>
