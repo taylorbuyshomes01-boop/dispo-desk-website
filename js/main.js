@@ -33,20 +33,96 @@ document.addEventListener('DOMContentLoaded', function () {
   const hamburger = document.getElementById('hamburger');
   const mobileNav = document.getElementById('nav-mobile');
 
+  function setMobileNav(open) {
+    mobileNav.classList.toggle('open', open);
+    hamburger.setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('nav-open', open);
+  }
+
   if (hamburger && mobileNav) {
     hamburger.addEventListener('click', function () {
-      const isOpen = mobileNav.classList.toggle('open');
-      hamburger.setAttribute('aria-expanded', String(isOpen));
+      setMobileNav(!mobileNav.classList.contains('open'));
     });
 
     /* Close mobile nav when a link is clicked */
     mobileNav.querySelectorAll('a').forEach(function (link) {
-      link.addEventListener('click', function () {
-        mobileNav.classList.remove('open');
-        hamburger.setAttribute('aria-expanded', 'false');
+      link.addEventListener('click', function () { setMobileNav(false); });
+    });
+
+    /* Accordion sections */
+    mobileNav.querySelectorAll('.nav-m-toggle').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const panel = document.getElementById(btn.getAttribute('aria-controls'));
+        const open = btn.getAttribute('aria-expanded') !== 'true';
+        btn.setAttribute('aria-expanded', String(open));
+        if (panel) panel.hidden = !open;
       });
     });
+
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 1023 && mobileNav.classList.contains('open')) setMobileNav(false);
+    });
   }
+
+  /* === DESKTOP DROPDOWNS (hover + click, Esc, outside click, keyboard) === */
+  const dds = Array.prototype.slice.call(document.querySelectorAll('.nav-dd'));
+  const canHover = window.matchMedia && window.matchMedia('(hover: hover)').matches;
+  let closeTimer = null;
+
+  function setDd(dd, open) {
+    dd.classList.toggle('open', open);
+    dd.querySelector('.nav-tab').setAttribute('aria-expanded', String(open));
+  }
+  function closeAll(except) {
+    dds.forEach(function (d) { if (d !== except) setDd(d, false); });
+  }
+
+  dds.forEach(function (dd) {
+    const tab = dd.querySelector('.nav-tab');
+    tab.addEventListener('click', function () {
+      const willOpen = !dd.classList.contains('open');
+      closeAll(dd);
+      setDd(dd, willOpen);
+    });
+    tab.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        closeAll(dd);
+        setDd(dd, true);
+        const first = dd.querySelector('.nav-row');
+        if (first) first.focus();
+      }
+    });
+    if (canHover) {
+      dd.addEventListener('mouseenter', function () {
+        clearTimeout(closeTimer);
+        closeAll(dd);
+        setDd(dd, true);
+      });
+      dd.addEventListener('mouseleave', function () {
+        closeTimer = setTimeout(function () { setDd(dd, false); }, 160);
+      });
+    }
+    dd.addEventListener('keydown', function (e) {
+      const rows = Array.prototype.slice.call(dd.querySelectorAll('.nav-row'));
+      const i = rows.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown' && i > -1) { e.preventDefault(); rows[(i + 1) % rows.length].focus(); }
+      if (e.key === 'ArrowUp' && i > -1) { e.preventDefault(); (i === 0 ? tab : rows[i - 1]).focus(); }
+    });
+    dd.addEventListener('focusout', function (e) {
+      if (!dd.contains(e.relatedTarget)) setDd(dd, false);
+    });
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    const openDd = dds.filter(function (d) { return d.classList.contains('open'); })[0];
+    if (openDd) { setDd(openDd, false); openDd.querySelector('.nav-tab').focus(); }
+    if (mobileNav && mobileNav.classList.contains('open')) { setMobileNav(false); hamburger.focus(); }
+  });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.nav-dd')) closeAll(null);
+  });
 
   /* === NAV SCROLL STYLE === */
   const nav = document.getElementById('nav');
@@ -65,11 +141,14 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   /* === ACTIVE NAV LINK === */
-  const currentPath = window.location.pathname.replace(/\/$/, '') || '/';
-  document.querySelectorAll('.nav-link').forEach(function (link) {
-    const href = link.getAttribute('href').replace(/\/$/, '') || '/';
-    if (href === currentPath) {
+  const currentPath = window.location.pathname.replace(/\/$/, '').replace(/\.html$/, '') || '/';
+  document.querySelectorAll('.nav-row, .nav-m-link, .nav-btn-outline').forEach(function (link) {
+    const href = (link.getAttribute('href') || '').replace(/\/$/, '') || '/';
+    if (href.charAt(0) === '/' && href === currentPath) {
       link.classList.add('active');
+      link.setAttribute('aria-current', 'page');
+      const dd = link.closest('.nav-dd');
+      if (dd) dd.querySelector('.nav-tab').classList.add('has-active');
     }
   });
 

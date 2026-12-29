@@ -9,8 +9,8 @@ import os
 
 SITE = "https://www.godispodesk.com"
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-CSS_VER = "93"
-JS_VER = "61"
+CSS_VER = "95"
+JS_VER = "63"
 BUILD_DATE = "2026-12-22"
 
 CALENDLY = "https://calendly.com/thedispojoe/30min"
@@ -37,9 +37,13 @@ NAV = [
 ]
 
 FOOTER_LINKS = [
-    ("JV", "/jv"), ("Novations", "/novations"), ("Resources", "/resources"),
-    ("Calculators", "/calculators"), ("Realtors", "/realtors"), ("Blog", "/blog"),
-    ("Market Report", "/market-report"), ("About", "/about"),
+    ("Home", "/"), ("JV", "/jv"), ("Comp My Deal", "/comp-my-deal"), ("Novations", "/novations"),
+    ("Realtors", "/realtors"), ("Resources", "/resources"), ("Calculators", "/calculators"),
+    ("ARV Guide", "/how-to-calculate-arv"), ("State Laws 2026", "/state-wholesale-regulations-2026"),
+    ("Blog", "/blog"), ("Market Report", "/market-report"), ("About", "/about"),
+    ("Partner Intake", "/collaboration-intake"), ("Buyers List", "/buyers"),
+    ("Scale Your Business", "/partnerships"), ("Deal Room", "https://dealroom.godispodesk.com/deal-room"),
+    ("Community", "https://www.skool.com/dispo-desk-marketplace"),
 ]
 
 ORG_ID = SITE + "/#organization"
@@ -77,19 +81,62 @@ def csp(connect_extra=""):
             "img-src 'self' data: " + GA_IMG + "; script-src 'self' " + GA_SCRIPT + "; connect-src " + connect + ";")
 
 
-def nav_html(active):
-    items = []
-    for label, href, key in NAV:
-        cls = "nav-link"
-        if key == "comp":
-            cls += " nav-link-comp"
-        cur = ""
-        if key == active:
-            cls += " active"
-            cur = ' aria-current="page"'
-        items.append((label, href, cls, cur))
-    desktop = "\n".join(f'          <li><a href="{h}" class="{c}"{cu}>{esc(l)}</a></li>' for l, h, c, cu in items)
-    mobile = "\n".join(f'      <a href="{h}" class="{c}"{cu}>{esc(l)}</a>' for l, h, c, cu in items)
+NAV_GROUPS = [
+    ("Wholesalers", [
+        ("Submit a JV Deal", "Send us your wholesale contract", "/jv", "i-send", False),
+        ("Comp My Deal", "Get comps pulled on your deal", "/comp-my-deal", "i-search", False),
+        ("Deal Room", "Track your live JV deals", "https://dealroom.godispodesk.com/deal-room", "i-key", False),
+    ]),
+    ("Realtors", [
+        ("Novation Partnerships", "Partner with us on listings", "/realtors", "i-handshake", False),
+        ("How Novations Work", "The novation process, step by step", "/novations", "i-flow", False),
+        ("Partner Guide", "JV novation partner guide", "/resources/jv-novation-partner-guide", "i-book", False),
+    ]),
+    ("Calculators & Resources", [
+        ("Deal Calculators", "Run MAO, flip, rental and novation numbers", "/calculators", "i-calc", False),
+        ("ARV Guide", "How to calculate ARV and comp it right", "/how-to-calculate-arv", "i-pin", False),
+        ("State Laws 2026", "Wholesaler rules, state by state", "/state-wholesale-regulations-2026", "i-scale", False),
+        ("Free Templates", "Guides, checklists and templates", "/resources", "i-file", False),
+    ]),
+    ("Community", [
+        ("Skool", "Join the Dispo Desk community", "https://www.skool.com/dispo-desk-marketplace", "i-people", True),
+        ("About Dispo Joe", "Meet the team behind Dispo Desk", "/about", "i-user", False),
+    ]),
+]
+
+
+def _ext(new_tab):
+    return ' target="_blank" rel="noopener noreferrer"' if new_tab else ""
+
+
+def nav_html(active=""):
+    """One identical header for every page (the active tab is highlighted by js/main.js)."""
+    tabs = []
+    mobile = []
+    for gi, (name, rows) in enumerate(NAV_GROUPS):
+        gid = "dd-" + "".join(ch for ch in name.lower().replace(" & ", "-") if ch.isalnum() or ch == "-")
+        r_html = "\n".join(
+            f'''            <a class="nav-row" href="{h}"{_ext(nt)}>
+              <svg class="nav-ico" aria-hidden="true" focusable="false"><use href="/images/nav-icons.svg#{ic}"/></svg>
+              <span class="nav-row-text"><strong>{esc(l)}</strong><small>{esc(d)}</small></span>
+              <span class="nav-row-arrow" aria-hidden="true">&rarr;</span>
+            </a>''' for l, d, h, ic, nt in rows)
+        tabs.append(f'''          <li class="nav-dd">
+            <button type="button" class="nav-tab" aria-expanded="false" aria-haspopup="true" aria-controls="{gid}">{esc(name)}<svg class="nav-chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="nav-panel" id="{gid}">
+              <p class="nav-panel-head">{esc(name)}</p>
+{r_html}
+            </div>
+          </li>''')
+        m_rows = "\n".join(f'            <a class="nav-m-link" href="{h}"{_ext(nt)}>{esc(l)}<small>{esc(d)}</small></a>' for l, d, h, ic, nt in rows)
+        mobile.append(f'''      <div class="nav-m-group">
+        <button type="button" class="nav-m-toggle" aria-expanded="false" aria-controls="m-{gid}">{esc(name)}<svg class="nav-chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="nav-m-panel" id="m-{gid}" hidden>
+{m_rows}
+        </div>
+      </div>''')
+    tabs_s = "\n".join(tabs)
+    mob_s = "\n".join(mobile)
     return f'''  <header class="nav" id="nav">
     <div class="nav-inner">
       <a href="/" class="nav-logo" aria-label="Dispo Desk Home">
@@ -99,25 +146,29 @@ def nav_html(active):
           <span class="nav-logo-sub">Your Profits Partner</span>
         </div>
       </a>
-      <nav aria-label="Primary navigation">
-        <ul class="nav-links">
-{desktop}
-          <li><a href="https://dealroom.godispodesk.com/deal-room" class="nav-login">Deal Room Login</a></li>
-          <li>
-            <a href="https://www.skool.com/dispo-desk-marketplace" target="_blank" rel="noopener noreferrer" class="nav-cta">Join Our Community</a>
-          </li>
+      <nav class="nav-main" aria-label="Primary navigation">
+        <ul class="nav-tabs">
+{tabs_s}
         </ul>
+        <span class="nav-divider" aria-hidden="true"></span>
+        <div class="nav-actions">
+          <a href="/comp-my-deal" class="nav-btn nav-btn-outline">Comp My Deal</a>
+          <a href="/jv" class="nav-btn nav-btn-solid">Submit a Deal</a>
+        </div>
       </nav>
-      <button class="nav-hamburger" id="hamburger" aria-label="Toggle navigation menu" aria-expanded="false">
+      <a href="/jv" class="nav-btn nav-btn-solid nav-submit-mobile">Submit a Deal</a>
+      <button class="nav-hamburger" id="hamburger" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-mobile">
         <span></span>
         <span></span>
         <span></span>
       </button>
     </div>
     <nav class="nav-mobile" id="nav-mobile" aria-label="Mobile navigation">
-{mobile}
-      <a href="https://dealroom.godispodesk.com/deal-room" class="btn btn-outline nav-login-mobile">Deal Room Login</a>
-      <a href="https://www.skool.com/dispo-desk-marketplace" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Join Our Community</a>
+      <div class="nav-m-actions">
+        <a href="/jv" class="nav-btn nav-btn-solid">Submit a Deal</a>
+        <a href="/comp-my-deal" class="nav-btn nav-btn-outline">Comp My Deal</a>
+      </div>
+{mob_s}
     </nav>
   </header>'''
 

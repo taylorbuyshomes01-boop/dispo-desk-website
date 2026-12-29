@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css?v=93">
+  <link rel="stylesheet" href="/css/styles.css?v=95">
   <link rel="prefetch" href="/" as="document">
   <link rel="prefetch" href="/deals" as="document">
   <meta name="twitter:card" content="summary_large_image">
@@ -73,49 +73,143 @@
           <span class="nav-logo-sub">Your Profits Partner</span>
         </div>
       </a>
-      <nav aria-label="Primary navigation">
-        <ul class="nav-links">
-          <li><a href="/" class="nav-link">Home</a></li>
-          <li><a href="/about" class="nav-link">About</a></li>
-          <li><a href="/jv" class="nav-link">JV</a></li>
-          <li><a href="/novations" class="nav-link">Novations</a></li>
-          <li><a href="/resources" class="nav-link">Resources</a></li>
-          <li><a href="/collaboration-intake" class="nav-link">Partner Intake</a></li>
-          <li><a href="/buyers" class="nav-link active" aria-current="page">Join Our Buyers List</a></li>
-          <li><a href="/realtors" class="nav-link">Realtors</a></li>
-          <li><a href="/partnerships" class="nav-link">Scale Your Business</a></li>
-          <li><a href="/blog" class="nav-link">Blog</a></li>
-          <li><a href="/comp-my-deal" class="nav-link nav-link-comp">Comp My Deal</a></li>
-          <li><a href="/calculators" class="nav-link">Calculators</a></li>
-          <li><a href="/market-report" class="nav-link">Market Report</a></li>
-          <li><a href="https://dealroom.godispodesk.com/deal-room" class="nav-login">Deal Room Login</a></li>
-          <li>
-            <a href="https://www.skool.com/dispo-desk-marketplace" target="_blank" rel="noopener noreferrer" class="nav-cta">Join Our Community</a>
+      <nav class="nav-main" aria-label="Primary navigation">
+        <ul class="nav-tabs">
+          <li class="nav-dd">
+            <button type="button" class="nav-tab" aria-expanded="false" aria-haspopup="true" aria-controls="dd-wholesalers">Wholesalers<svg class="nav-chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="nav-panel" id="dd-wholesalers">
+              <p class="nav-panel-head">Wholesalers</p>
+            <a class="nav-row" href="/jv">
+              <svg class="nav-ico" aria-hidden="true" focusable="false"><use href="/images/nav-icons.svg#i-send"/></svg>
+              <span class="nav-row-text"><strong>Submit a JV Deal</strong><small>Send us your wholesale contract</small></span>
+              <span class="nav-row-arrow" aria-hidden="true">&rarr;</span>
+            </a>
+            <a class="nav-row" href="/comp-my-deal">
+              <svg class="nav-ico" aria-hidden="true" focusable="false"><use href="/images/nav-icons.svg#i-search"/></svg>
+              <span class="nav-row-text"><strong>Comp My Deal</strong><small>Get comps pulled on your deal</small></span>
+              <span class="nav-row-arrow" aria-hidden="true">&rarr;</span>
+            </a>
+            <a class="nav-row" href="https://dealroom.godispodesk.com/deal-room">
+              <svg class="nav-ico" aria-hidden="true" focusable="false"><use href="/images/nav-icons.svg#i-key"/></svg>
+              <span class="nav-row-text"><strong>Deal Room</strong><small>Track your live JV deals</small></span>
+              <span class="nav-row-arrow" aria-hidden="true">&rarr;</span>
+            </a>
+            </div>
+          </li>
+          <li class="nav-dd">
+            <button type="button" class="nav-tab" aria-expanded="false" aria-haspopup="true" aria-controls="dd-realtors">Realtors<svg class="nav-chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="nav-panel" id="dd-realtors">
+              <p class="nav-panel-head">Realtors</p>
+            <a class="nav-row" href="/realtors">
+              <svg class="nav-ico" aria-hidden="true" focusable="false"><use href="/images/nav-icons.svg#i-handshake"/></svg>
+              <span class="nav-row-text"><strong>Novation Partnerships</strong><small>Partner with us on listings</small></span>
+              <span class="nav-row-arrow" aria-hidden="true">&rarr;</span>
+            </a>
+            <a class="nav-row" href="/novations">
+              <svg class="nav-ico" aria-hidden="true" focusable="false"><use href="/images/nav-icons.svg#i-flow"/></svg>
+              <span class="nav-row-text"><strong>How Novations Work</strong><small>The novation process, step by step</small></span>
+              <span class="nav-row-arrow" aria-hidden="true">&rarr;</span>
+            </a>
+            <a class="nav-row" href="/resources/jv-novation-partner-guide">
+              <svg class="nav-ico" aria-hidden="true" focusable="false"><use href="/images/nav-icons.svg#i-book"/></svg>
+              <span class="nav-row-text"><strong>Partner Guide</strong><small>JV novation partner guide</small></span>
+              <span class="nav-row-arrow" aria-hidden="true">&rarr;</span>
+            </a>
+            </div>
+          </li>
+          <li class="nav-dd">
+            <button type="button" class="nav-tab" aria-expanded="false" aria-haspopup="true" aria-controls="dd-calculators-resources">Calculators &amp; Resources<svg class="nav-chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="nav-panel" id="dd-calculators-resources">
+              <p class="nav-panel-head">Calculators &amp; Resources</p>
+            <a class="nav-row" href="/calculators">
+              <svg class="nav-ico" aria-hidden="true" focusable="false"><use href="/images/nav-icons.svg#i-calc"/></svg>
+              <span class="nav-row-text"><strong>Deal Calculators</strong><small>Run MAO, flip, rental and novation numbers</small></span>
+              <span class="nav-row-arrow" aria-hidden="true">&rarr;</span>
+            </a>
+            <a class="nav-row" href="/how-to-calculate-arv">
+              <svg class="nav-ico" aria-hidden="true" focusable="false"><use href="/images/nav-icons.svg#i-pin"/></svg>
+              <span class="nav-row-text"><strong>ARV Guide</strong><small>How to calculate ARV and comp it right</small></span>
+              <span class="nav-row-arrow" aria-hidden="true">&rarr;</span>
+            </a>
+            <a class="nav-row" href="/state-wholesale-regulations-2026">
+              <svg class="nav-ico" aria-hidden="true" focusable="false"><use href="/images/nav-icons.svg#i-scale"/></svg>
+              <span class="nav-row-text"><strong>State Laws 2026</strong><small>Wholesaler rules, state by state</small></span>
+              <span class="nav-row-arrow" aria-hidden="true">&rarr;</span>
+            </a>
+            <a class="nav-row" href="/resources">
+              <svg class="nav-ico" aria-hidden="true" focusable="false"><use href="/images/nav-icons.svg#i-file"/></svg>
+              <span class="nav-row-text"><strong>Free Templates</strong><small>Guides, checklists and templates</small></span>
+              <span class="nav-row-arrow" aria-hidden="true">&rarr;</span>
+            </a>
+            </div>
+          </li>
+          <li class="nav-dd">
+            <button type="button" class="nav-tab" aria-expanded="false" aria-haspopup="true" aria-controls="dd-community">Community<svg class="nav-chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="nav-panel" id="dd-community">
+              <p class="nav-panel-head">Community</p>
+            <a class="nav-row" href="https://www.skool.com/dispo-desk-marketplace" target="_blank" rel="noopener noreferrer">
+              <svg class="nav-ico" aria-hidden="true" focusable="false"><use href="/images/nav-icons.svg#i-people"/></svg>
+              <span class="nav-row-text"><strong>Skool</strong><small>Join the Dispo Desk community</small></span>
+              <span class="nav-row-arrow" aria-hidden="true">&rarr;</span>
+            </a>
+            <a class="nav-row" href="/about">
+              <svg class="nav-ico" aria-hidden="true" focusable="false"><use href="/images/nav-icons.svg#i-user"/></svg>
+              <span class="nav-row-text"><strong>About Dispo Joe</strong><small>Meet the team behind Dispo Desk</small></span>
+              <span class="nav-row-arrow" aria-hidden="true">&rarr;</span>
+            </a>
+            </div>
           </li>
         </ul>
+        <span class="nav-divider" aria-hidden="true"></span>
+        <div class="nav-actions">
+          <a href="/comp-my-deal" class="nav-btn nav-btn-outline">Comp My Deal</a>
+          <a href="/jv" class="nav-btn nav-btn-solid">Submit a Deal</a>
+        </div>
       </nav>
-      <button class="nav-hamburger" id="hamburger" aria-label="Toggle navigation menu" aria-expanded="false">
+      <a href="/jv" class="nav-btn nav-btn-solid nav-submit-mobile">Submit a Deal</a>
+      <button class="nav-hamburger" id="hamburger" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-mobile">
         <span></span>
         <span></span>
         <span></span>
       </button>
     </div>
     <nav class="nav-mobile" id="nav-mobile" aria-label="Mobile navigation">
-      <a href="/" class="nav-link">Home</a>
-      <a href="/about" class="nav-link">About</a>
-      <a href="/jv" class="nav-link">JV</a>
-      <a href="/novations" class="nav-link">Novations</a>
-      <a href="/resources" class="nav-link">Resources</a>
-      <a href="/collaboration-intake" class="nav-link">Partner Intake</a>
-      <a href="/buyers" class="nav-link active" aria-current="page">Join Our Buyers List</a>
-      <a href="/realtors" class="nav-link">Realtors</a>
-      <a href="/partnerships" class="nav-link">Scale Your Business</a>
-      <a href="/blog" class="nav-link">Blog</a>
-      <a href="/comp-my-deal" class="nav-link nav-link-comp">Comp My Deal</a>
-      <a href="/calculators" class="nav-link">Calculators</a>
-      <a href="/market-report" class="nav-link">Market Report</a>
-      <a href="https://dealroom.godispodesk.com/deal-room" class="btn btn-outline nav-login-mobile">Deal Room Login</a>
-      <a href="https://www.skool.com/dispo-desk-marketplace" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Join Our Community</a>
+      <div class="nav-m-actions">
+        <a href="/jv" class="nav-btn nav-btn-solid">Submit a Deal</a>
+        <a href="/comp-my-deal" class="nav-btn nav-btn-outline">Comp My Deal</a>
+      </div>
+      <div class="nav-m-group">
+        <button type="button" class="nav-m-toggle" aria-expanded="false" aria-controls="m-dd-wholesalers">Wholesalers<svg class="nav-chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="nav-m-panel" id="m-dd-wholesalers" hidden>
+            <a class="nav-m-link" href="/jv">Submit a JV Deal<small>Send us your wholesale contract</small></a>
+            <a class="nav-m-link" href="/comp-my-deal">Comp My Deal<small>Get comps pulled on your deal</small></a>
+            <a class="nav-m-link" href="https://dealroom.godispodesk.com/deal-room">Deal Room<small>Track your live JV deals</small></a>
+        </div>
+      </div>
+      <div class="nav-m-group">
+        <button type="button" class="nav-m-toggle" aria-expanded="false" aria-controls="m-dd-realtors">Realtors<svg class="nav-chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="nav-m-panel" id="m-dd-realtors" hidden>
+            <a class="nav-m-link" href="/realtors">Novation Partnerships<small>Partner with us on listings</small></a>
+            <a class="nav-m-link" href="/novations">How Novations Work<small>The novation process, step by step</small></a>
+            <a class="nav-m-link" href="/resources/jv-novation-partner-guide">Partner Guide<small>JV novation partner guide</small></a>
+        </div>
+      </div>
+      <div class="nav-m-group">
+        <button type="button" class="nav-m-toggle" aria-expanded="false" aria-controls="m-dd-calculators-resources">Calculators &amp; Resources<svg class="nav-chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="nav-m-panel" id="m-dd-calculators-resources" hidden>
+            <a class="nav-m-link" href="/calculators">Deal Calculators<small>Run MAO, flip, rental and novation numbers</small></a>
+            <a class="nav-m-link" href="/how-to-calculate-arv">ARV Guide<small>How to calculate ARV and comp it right</small></a>
+            <a class="nav-m-link" href="/state-wholesale-regulations-2026">State Laws 2026<small>Wholesaler rules, state by state</small></a>
+            <a class="nav-m-link" href="/resources">Free Templates<small>Guides, checklists and templates</small></a>
+        </div>
+      </div>
+      <div class="nav-m-group">
+        <button type="button" class="nav-m-toggle" aria-expanded="false" aria-controls="m-dd-community">Community<svg class="nav-chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="nav-m-panel" id="m-dd-community" hidden>
+            <a class="nav-m-link" href="https://www.skool.com/dispo-desk-marketplace" target="_blank" rel="noopener noreferrer">Skool<small>Join the Dispo Desk community</small></a>
+            <a class="nav-m-link" href="/about">About Dispo Joe<small>Meet the team behind Dispo Desk</small></a>
+        </div>
+      </div>
     </nav>
   </header>
 
@@ -525,14 +619,23 @@
   <footer class="footer" aria-label="Site footer">
     <div class="footer-bottom">
       <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="/">Home</a>
         <a href="/jv">JV</a>
+        <a href="/comp-my-deal">Comp My Deal</a>
         <a href="/novations">Novations</a>
+        <a href="/realtors">Realtors</a>
         <a href="/resources">Resources</a>
         <a href="/calculators">Calculators</a>
-        <a href="/realtors">Realtors</a>
+        <a href="/how-to-calculate-arv">ARV Guide</a>
+        <a href="/state-wholesale-regulations-2026">State Laws 2026</a>
         <a href="/blog">Blog</a>
         <a href="/market-report">Market Report</a>
         <a href="/about">About</a>
+        <a href="/collaboration-intake">Partner Intake</a>
+        <a href="/buyers">Buyers List</a>
+        <a href="/partnerships">Scale Your Business</a>
+        <a href="https://dealroom.godispodesk.com/deal-room">Deal Room</a>
+        <a href="https://www.skool.com/dispo-desk-marketplace">Community</a>
       </nav>
       <p class="footer-follow"><a href="https://www.facebook.com/profile.php?id=61593679534890" target="_blank" rel="noopener noreferrer">Follow Us on Facebook</a> <span aria-hidden="true">&middot;</span> <a href="https://www.youtube.com/@GoDispoDesk" target="_blank" rel="noopener noreferrer">YouTube</a></p>
       <p class="footer-copy">&copy; 2026 Dispo Desk / LSC Home Investments. All rights reserved. &mdash; Faith guides everything.</p>
@@ -544,6 +647,6 @@
     </div>
   </footer>
 
-  <script src="/js/main.js?v=61"></script>
+  <script src="/js/main.js?v=63"></script>
 </body>
 </html>
