@@ -1,12 +1,10 @@
-/* Applies the saved (or system) light/dark theme before first paint. Loaded blocking in <head>. */
+/* Applies the saved light/dark theme before first paint. Loaded blocking in <head>.
+   First-time visitors (nothing saved) always start in light, regardless of the system setting. */
 (function () {
-  var theme = 'dark';
+  var theme = 'light';
   try {
     var saved = localStorage.getItem('calc-theme');
     if (saved === 'light' || saved === 'dark') theme = saved;
-    else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) theme = 'light';
-  } catch (e) {
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) theme = 'light';
-  }
+  } catch (e) { /* storage unavailable: stay light */ }
   document.documentElement.setAttribute('data-theme', theme);
 })();
