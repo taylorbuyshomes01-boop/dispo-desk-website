@@ -18,10 +18,20 @@
       cta: 'Submit your deal for analysis',
       href: '/comp-my-deal'
     };
-  } else if (isHome || isCalc || isAbout) {
+  } else if (isCalc) {
     promo = {
-      key: isCalc ? 'dd-promo-jv-calc' : 'dd-promo-jv',
-      delay: isCalc ? 30000 : 5000,
+      key: 'dd-promo-video-calc',
+      delay: 30000,
+      eyebrow: 'Deal Calculator',
+      title: 'STOP, WATCH THE VIDEO.',
+      text: 'A complete break down on how to use the Deal Calculator',
+      cta: 'Watch the video',
+      action: 'walkthrough'
+    };
+  } else if (isHome || isAbout) {
+    promo = {
+      key: 'dd-promo-jv',
+      delay: 5000,
       eyebrow: 'JV Portal',
       title: 'Have a deal that needs a buyer? Let’s JV!',
       text: 'Send us your deal and our nationwide dispo team will get it sold.',
@@ -87,10 +97,24 @@
     text.className = 'promo-text';
     text.textContent = promo.text;
 
-    var cta = document.createElement('a');
-    cta.className = 'promo-cta';
-    cta.href = promo.href;
-    cta.textContent = promo.cta;
+    var cta;
+    if (promo.action === 'walkthrough') {
+      /* Calculator page: open the existing walkthrough video lightbox instead of navigating. */
+      cta = document.createElement('button');
+      cta.type = 'button';
+      cta.className = 'promo-cta';
+      cta.textContent = promo.cta;
+      cta.addEventListener('click', function () {
+        var opener = document.querySelector('[data-walkthrough-open]');
+        close();
+        if (opener) opener.click();
+      });
+    } else {
+      cta = document.createElement('a');
+      cta.className = 'promo-cta';
+      cta.href = promo.href;
+      cta.textContent = promo.cta;
+    }
 
     var later = document.createElement('button');
     later.type = 'button';

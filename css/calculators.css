@@ -2992,3 +2992,7 @@ body.calc-video-open { overflow: hidden; }
   .calc-brand-copy span { font-size: 0.56rem; letter-spacing: 0.1em; }
   .calc-app-actions { gap: 0.3rem; }
 }
+
+/* Calculator promo: bold all-caps heading, and the CTA is a <button> that opens the walkthrough lightbox */
+.calculators-page .promo-title { font-weight: 700; text-transform: uppercase; }
+.calculators-page button.promo-cta { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
