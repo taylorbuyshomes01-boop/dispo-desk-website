@@ -202,6 +202,7 @@
 }
   </script>
   <script src="/js/yt-facade.js?v=1" defer></script>
+  <link rel="stylesheet" href="/css/jv-promo.css?v=1">
 </head>
 <body>
 
@@ -527,6 +528,99 @@
       </div>
     </section>
 
+    <!-- ═══════════════════════ PROMOS & REFERRAL PROGRAM ═══════════════════════ -->
+    <section class="section section-dark" id="promos" aria-labelledby="promos-heading">
+      <div class="container">
+        <div class="section-header centered fade-up">
+          <div class="section-label-wrap">
+            <span class="section-label">Promos &amp; Referrals</span>
+          </div>
+          <h2 id="promos-heading">PROMOS &amp; <span class="text-gold">HOW TO QUALIFY</span></h2>
+          <p class="muted-body">Here&rsquo;s exactly how JV splits work, how new partners qualify for 70/30 on their first deal, and how to earn $100 for referring a friend.</p>
+        </div>
+
+        <div class="jv-promos-grid mt-xl">
+
+          <!-- Promos & how to qualify -->
+          <div class="jv-promo-card fade-up delay-1">
+            <span class="jv-promo-badge">New JV Partner Promo</span>
+            <p class="jv-promo-code">LETSJV</p>
+            <p class="jv-promo-lead">
+              New to JV&rsquo;ing with us? On your <strong>first deal</strong>, if the assignment fee (or spread) is
+              <strong>$10,000 or more</strong>, you get <strong>70/30 in your favor</strong>: 70% to you, 30% to us.
+            </p>
+
+            <h3>How to qualify</h3>
+            <ul class="jv-promo-rules">
+              <li><span class="jv-promo-split">1st</span><span>You are a <strong>new JV partner</strong> submitting your <strong>first deal</strong> with us.</span></li>
+              <li><span class="jv-promo-split">$10K+</span><span>The deal is a <strong>cash deal</strong> with an assignment fee (or spread) of <strong>$10,000 or more</strong>.</span></li>
+              <li><span class="jv-promo-split">Code</span><span>Enter promo code <strong>LETSJV</strong>, or the <strong>name of the person who referred you</strong>, on the deal submission form <strong>when you submit</strong>, before the JV agreement is signed. It can&rsquo;t be added after the fact.</span></li>
+            </ul>
+
+            <h3>JV split rules</h3>
+            <ul class="jv-promo-rules">
+              <li><span class="jv-promo-split">50<span>/</span>50</span><span><strong>Cash deals under $10,000</strong> (assignment fee or spread): always 50/50, no matter what.</span></li>
+              <li><span class="jv-promo-split">60<span>/</span>40</span><span><strong>Cash deals of $10,000 or more:</strong> the standard split is 60/40, with 60% to the JV partner and 40% to us. This applies to every deal after your first, and to existing or repeat partners.</span></li>
+              <li><span class="jv-promo-split">70<span>/</span>30</span><span><strong>New partner&rsquo;s first cash deal of $10,000 or more:</strong> 70/30, with 70% to the JV partner, when LETSJV or your referrer&rsquo;s name is entered at submission.</span></li>
+              <li><span class="jv-promo-split">50<span>/</span>50</span><span><strong>Novations and creative finance:</strong> always 50/50.</span></li>
+            </ul>
+
+            <p class="jv-promo-fine">
+              Fine print: One first-deal promo per person, verified by signer name, phone, email and any entity used. Switching LLCs does not make you a new partner.
+              The promo can&rsquo;t be combined with other offers or transferred. It is paid only when the deal closes and funds. We decide eligibility.
+              Splits are governed by your signed JV agreement. JV agreements are made with Psalm 46 Investments LLC.
+            </p>
+          </div>
+
+          <!-- Referral partner program -->
+          <div class="jv-referral-card fade-up delay-2" id="referral-program">
+            <span class="jv-promo-badge">Referral Partner Program</span>
+            <p class="jv-referral-bonus">$100<small>per new client you refer</small></p>
+            <p class="jv-promo-lead">
+              Word of mouth is king. Get your own personal referral link and share it with anyone who has a deal.
+              When a new client you referred closes, you earn a one-time $100 referral bonus.
+            </p>
+
+            <form class="jv-referral-form" id="jv-referral-form" aria-label="Get your referral link">
+              <div class="form-group">
+                <label class="form-label" for="referral-partner-name">Your Name <span class="required-star">*</span></label>
+                <input class="form-input" type="text" id="referral-partner-name" name="referral_partner_name" placeholder="Full name" required autocomplete="name" maxlength="80">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="referral-partner-email">Your Email <span class="required-star">*</span></label>
+                <input class="form-input" type="email" id="referral-partner-email" name="referral_partner_email" placeholder="you@email.com" required autocomplete="email" maxlength="120">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="referral-partner-phone">Your Phone <span class="required-star">*</span></label>
+                <input class="form-input" type="tel" id="referral-partner-phone" name="referral_partner_phone" placeholder="(555) 555-5555" required autocomplete="tel" maxlength="30">
+              </div>
+              <button type="submit" class="btn btn-primary">Get My Referral Link</button>
+            </form>
+
+            <div class="jv-referral-result" id="jv-referral-result" hidden aria-live="polite">
+              <label class="form-label" for="jv-referral-link">Your Personal Referral Link</label>
+              <div class="jv-referral-link-row">
+                <input class="form-input" type="text" id="jv-referral-link" readonly aria-label="Your personal referral link">
+                <button type="button" class="btn btn-primary" id="jv-referral-copy">Copy Link</button>
+              </div>
+              <div class="jv-referral-actions">
+                <button type="button" class="btn btn-outline" id="jv-referral-share" hidden>Share&hellip;</button>
+                <button type="button" class="btn btn-outline" id="jv-referral-sms">Text It</button>
+                <button type="button" class="btn btn-outline" id="jv-referral-email">Email It</button>
+              </div>
+              <p class="jv-referral-status" id="jv-referral-status" role="status"></p>
+            </div>
+
+            <p class="jv-promo-fine">
+              Terms: A one-time $100 referral bonus for each new client you refer, paid at close of escrow when that client&rsquo;s deal closes.
+              The referred client must be new to us and submit their deal through your link, or name you as the person who referred them, on the submission form.
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
     <!-- ═══════════════════════ FORM ═══════════════════════ -->
     <section class="section" aria-labelledby="form-heading">
       <div class="container">
@@ -548,6 +642,8 @@
             <div class="form-progress-fill" id="progress-fill"></div>
           </div>
         </div>
+        <p class="jv-ref-banner fade-up" id="jv-ref-banner" hidden>You were referred with code <strong data-ref-code></strong>. We filled in &ldquo;Referred by&rdquo; on step 1 for you.</p>
+
         <div class="form-card fade-up">
 
           <!-- TODO: Replace action="#" with your GHL webhook URL when ready -->
@@ -581,6 +677,21 @@
                   <label class="form-label" for="business-name">Business / LLC Name (Optional)</label>
                   <input class="form-input" type="text" id="business-name" name="business_name"
                          placeholder="ABC Holdings LLC" autocomplete="organization">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="promo-code">Promo Code (Optional)</label>
+                  <input class="form-input" type="text" id="promo-code" name="promo_code"
+                         placeholder="e.g. LETSJV" maxlength="40" autocomplete="off" autocapitalize="characters"
+                         aria-describedby="promo-code-hint">
+                  <span class="form-hint" id="promo-code-hint">New JV partner? Enter <strong>LETSJV</strong> to claim the 70/30 first-deal promo. Must be entered here when you submit, before the JV agreement is signed.</span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="referred-by">Referred By (Name) (Optional)</label>
+                  <input class="form-input" type="text" id="referred-by" name="referred_by"
+                         placeholder="Name of the person who referred you" maxlength="80"
+                         aria-describedby="referred-by-hint">
+                  <span class="form-hint" id="referred-by-hint">Filled in automatically if you came from a referral link. You can also type the name of the person who referred you.</span>
+                  <input type="hidden" id="referral-code" name="referral_code" value="">
                 </div>
                 <div class="form-group form-grid-full">
                   <label class="form-label" for="rep">Pick Your Rep <span class="required-star">*</span></label>
@@ -1148,5 +1259,6 @@
   </footer>
 
   <script src="/js/main.js?v=63"></script>
+  <script src="/js/jv-promo.js?v=1" defer></script>
 </body>
 </html>
