@@ -3,10 +3,11 @@
      "Referred by" field (and the hidden referral_code field) on the JV form.
    - Builds a personal referral link from the referrer's name, email and phone.
    Nothing here submits the JV deal form. Referral sign-ups are posted to the
-  GHL Referral Partner Sign-up webhook. */
+   GHL Referral Partner Sign-up webhook. */
 (function () {
-  var REFERRAL_SIGNUP_WEBHOOK = 'https://services.leadconnectorhq.com/hooks/JWrxhCfzKypakgaWZVom/webhook-trigger/d7c3c4c9-1e45-429c-a4ed-512d1c9fc372';
   'use strict';
+
+  var REFERRAL_SIGNUP_WEBHOOK = 'https://services.leadconnectorhq.com/hooks/JWrxhCfzKypakgaWZVom/webhook-trigger/d7c3c4c9-1e45-429c-a4ed-512d1c9fc372';
 
   var REF_KEY = 'dd_jv_ref';
   var PARTNER_KEY = 'dd_jv_referral_partner';
