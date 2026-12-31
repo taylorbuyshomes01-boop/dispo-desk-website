@@ -1,0 +1,193 @@
+/* === JV PROMOS & REFERRAL PROGRAM (/jv) === */
+.jv-promos-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 2rem;
+  align-items: start;
+  max-width: 1100px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.jv-promo-card,
+.jv-referral-card {
+  background: var(--card);
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 20px rgba(201, 162, 39, 0.15), 0 0 5px rgba(201, 162, 39, 0.08);
+  padding: 2.25rem 2rem;
+}
+
+.jv-promo-card h3,
+.jv-referral-card h3 {
+  font-family: 'Oswald', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--white);
+  margin: 1.25rem 0 0.6rem;
+}
+
+.jv-promo-badge {
+  display: inline-block;
+  background: var(--gold);
+  color: #000;
+  font-family: 'Oswald', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.8rem;
+  border-radius: 4px;
+}
+
+.jv-promo-code {
+  font-family: 'Oswald', sans-serif;
+  font-size: clamp(2rem, 5vw, 2.8rem);
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+  margin: 0.6rem 0 0.4rem;
+}
+
+.jv-promo-lead {
+  color: var(--text);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.jv-promo-rules {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+}
+
+.jv-promo-rules li {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 0.9rem;
+  align-items: start;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--border-light);
+  font-size: 0.9rem;
+  color: var(--muted-light);
+  line-height: 1.6;
+}
+
+.jv-promo-rules li strong { color: var(--white); }
+
+.jv-promo-split {
+  font-family: 'Oswald', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--gold);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.jv-promo-fine {
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border-light);
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.jv-referral-bonus {
+  font-family: 'Oswald', sans-serif;
+  font-size: clamp(2.4rem, 6vw, 3.4rem);
+  font-weight: 700;
+  color: var(--gold);
+  line-height: 1;
+  margin: 0.6rem 0 0.3rem;
+}
+
+.jv-referral-bonus small {
+  display: block;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-light);
+  margin-top: 0.35rem;
+}
+
+.jv-referral-form { margin-top: 1.25rem; }
+.jv-referral-form .form-group { margin-bottom: 1rem; }
+.jv-referral-form .btn { width: 100%; }
+
+.jv-referral-result {
+  margin-top: 1.25rem;
+  padding: 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--gold-dim);
+}
+
+.jv-referral-result[hidden] { display: none; }
+
+.jv-referral-link-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.jv-referral-link-row .form-input {
+  width: 100%;
+  min-width: 0;
+  font-size: 0.78rem;
+}
+
+.jv-referral-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.jv-referral-actions .btn {
+  flex: 1 1 auto;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.jv-referral-status {
+  min-height: 1.2em;
+  margin-top: 0.6rem;
+  font-size: 0.8rem;
+  color: var(--gold-light);
+}
+
+.jv-ref-banner {
+  max-width: 860px;
+  margin: 0 auto 1.25rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--gold-dim);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.jv-ref-banner[hidden] { display: none; }
+.jv-ref-banner strong { color: var(--gold); }
+
+.form-hint {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+  .jv-promos-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 560px) {
+  .jv-promo-card,
+  .jv-referral-card { padding: 1.5rem 1.1rem; }
+  .jv-promo-rules li { grid-template-columns: 1fr; gap: 0.25rem; }
+}
