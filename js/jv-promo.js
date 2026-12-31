@@ -2,8 +2,10 @@
    - Captures ?ref=<code> on /jv, stores it in localStorage, and fills the
      "Referred by" field (and the hidden referral_code field) on the JV form.
    - Builds a personal referral link from the referrer's name, email and phone.
-   Nothing here submits the JV deal form. */
+   Nothing here submits the JV deal form. Referral sign-ups are posted to the
+  GHL Referral Partner Sign-up webhook. */
 (function () {
+  var REFERRAL_SIGNUP_WEBHOOK = 'https://services.leadconnectorhq.com/hooks/JWrxhCfzKypakgaWZVom/webhook-trigger/d7c3c4c9-1e45-429c-a4ed-512d1c9fc372';
   'use strict';
 
   var REF_KEY = 'dd_jv_ref';
@@ -114,6 +116,16 @@
     var phone = form.querySelector('[name="referral_partner_phone"]').value.trim();
     var code = makeCode(name, email, phone);
     store(PARTNER_KEY, JSON.stringify({ name: name, email: email, phone: phone, code: code }));
+    /* Record the referral partner in GHL (Referral Partner Sign-up workflow) so
+       the code can be matched to its owner for the $100 payout. Best effort:
+       the link still shows even if this call fails. */
+    try {
+      fetch(REFERRAL_SIGNUP_WEBHOOK, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name, email: email, phone: phone, referral_code: code, source: 'godispodesk.com/jv referral sign-up' })
+      }).catch(function () { /* ignore network errors */ });
+    } catch (err) { /* ignore */ }
     showLink(code, name);
     say('Your link is ready. Copy it and share it with anyone who has a deal.');
     result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
